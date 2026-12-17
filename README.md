@@ -3,9 +3,11 @@
   <h1>dsh-remote-ssh</h1>
   <p>为 DeepSeek Harness 打造的远程服务器访问插件：原生 Agent 工具 + 完整操作工作台。</p>
 
-[![build](https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml/badge.svg)](https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml)
-[![release](https://img.shields.io/github/v/release/YKONGCO/dsh-remote-ssh)](https://github.com/YKONGCO/dsh-remote-ssh/releases)
-[![license](https://img.shields.io/github/license/YKONGCO/dsh-remote-ssh)](LICENSE)
+  <p>
+    <a href="https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml"><img src="https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml/badge.svg" alt="build" /></a>
+    <a href="https://github.com/YKONGCO/dsh-remote-ssh/releases"><img src="https://img.shields.io/github/v/release/YKONGCO/dsh-remote-ssh" alt="release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/YKONGCO/dsh-remote-ssh" alt="license" /></a>
+  </p>
 
 </div>
 
