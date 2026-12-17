@@ -1,50 +1,129 @@
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import App from "./App";
 import { setRpcHandler } from "./rpc";
 import { REMOTE_SSH_INVOCATIONS } from "../wire";
+import appIcon from "./assets/app-icon.svg";
 import "./styles.css";
 
 export const name = "dsh-remote-ssh";
 export const inject = ["slots", "remote", "locale"];
 
 const NS = "settings.remoteSsh";
+const SECTION_ID = "remote-ssh";
 
 const dictionaries = {
-  zh: { tab: "Remote SSH" },
-  en: { tab: "Remote SSH" },
+  zh: { tab: "Remote SSH", section: "Remote SSH" },
+  en: { tab: "Remote SSH", section: "Remote SSH" },
 };
 
 /**
  * Tab slots this plugin registers into.
  *
- * DSH 0.3.0 dropped `settings.plugins.tab` and renders the Plugins page's
- * contributed tabs through `plugins.tab`, which
- * `@deepseek-ai/dsh-client-ui-plugin-manager` declares as
- * `{ kind: 'list', scope: 'root', owner: PluginTabProps }`. `slots.inject`
- * fires only for a slot the host declares, so registering into both keeps
- * older hosts working while the undeclared slot simply never fires.
+ * DSH 0.3.0 renders the Plugins page's contributed tabs through `plugins.tab`;
+ * `settings.plugins.tab` is the pre-0.3.0 name. `slots.inject` fires only for a
+ * slot the host declares, so registering into both keeps older hosts working
+ * while the undeclared slot simply never fires.
  */
 const TAB_SLOTS = ["plugins.tab", "settings.plugins.tab"] as const;
 
-interface SlotsRegistry {
-  inject(slot: string, callback: () => unknown): void;
-  register(
-    options: {
-      name: string;
-      id: string;
-      order: number;
-      label: () => string;
-      locale: string;
-      inject: () => Record<string, unknown>;
-    },
-    component: unknown,
-  ): () => void;
+interface RegisterOptions {
+  name: string;
+  id: string;
+  order?: number;
+  label?: () => string;
+  locale?: string;
+  inject?: () => Record<string, unknown>;
 }
 
-function RemoteSshTab() {
+interface SlotsRegistry {
+  inject(slot: string, callback: () => unknown): unknown;
+  register(options: RegisterOptions, component: unknown): () => void;
+}
+
+function disposeAll(disposers: unknown[]): void {
+  for (const dispose of disposers) {
+    if (typeof dispose !== "function") continue;
+    try {
+      dispose();
+    } catch {
+      /* a failed disposer must not block the others */
+    }
+  }
+}
+
+/**
+ * Keeps a render failure inside our own surface.
+ *
+ * The host wraps every slot entry in an error boundary that retires the entry
+ * from its cell and leaves an empty `data-slot-error` anchor behind, so a crash
+ * shows up as a blank tab with no explanation. Catching it here keeps the entry
+ * mounted and prints the cause where the person can read it.
+ */
+class SurfaceBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: unknown): { error: Error } {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
+
+  componentDidCatch(error: unknown, info: ErrorInfo): void {
+    console.error("[dsh-remote-ssh] 界面渲染失败", error, info.componentStack);
+  }
+
+  render(): ReactNode {
+    const { error } = this.state;
+    if (error === null) return this.props.children;
+    return (
+      <div
+        className="dsh-remote-ssh-error"
+        role="alert"
+        style={{
+          padding: "16px",
+          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          fontSize: "12px",
+          lineHeight: 1.6,
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          color: "#b42318",
+        }}
+      >
+        <strong>Remote SSH 界面渲染失败</strong>
+        {"\n\n"}
+        {error.stack ?? error.message}
+      </div>
+    );
+  }
+}
+
+function RemoteSshSurface() {
   return (
     <div className="dsh-remote-ssh-root" data-dsh-remote-ssh="">
-      <App />
+      <SurfaceBoundary>
+        <App />
+      </SurfaceBoundary>
     </div>
+  );
+}
+
+/** Navigation glyph for the settings row, addressed by the section id. */
+function RemoteSshNavIcon(props: { size?: number; active?: boolean }) {
+  const size = typeof props?.size === "number" ? props.size : 16;
+  return (
+    <img
+      src={appIcon}
+      width={size}
+      height={size}
+      alt=""
+      draggable={false}
+      style={{
+        borderRadius: "4px",
+        display: "block",
+        opacity: props?.active === false ? 0.75 : 1,
+      }}
+    />
   );
 }
 
@@ -66,21 +145,64 @@ export async function apply(ctx: any): Promise<void> {
       }
       return result.value as string;
     });
-    const slots = scope.get("slots") as SlotsRegistry;
+    const slots = (scope.get("slots") ?? ctx.slots) as SlotsRegistry;
+
+    // Plugins page tab (0.3.0) and its pre-0.3.0 name.
     for (const slot of TAB_SLOTS) {
       slots.inject(slot, () =>
         slots.register(
           {
             name: slot,
-            id: "remote-ssh",
+            id: SECTION_ID,
             order: 40,
             label: () => "Remote SSH",
             locale: NS,
             inject: () => ({}),
           },
-          RemoteSshTab,
+          RemoteSshSurface,
         ),
       );
+    }
+
+    // Settings page section, the way the shipped plugins register their UI:
+    // one `settings.section` entry plus a `settings.section.icon` with the
+    // same id. The Plugins page also surfaces this entry on our bundle row.
+    try {
+      slots.inject("settings.section", () => {
+        const disposers: unknown[] = [
+          slots.register(
+            {
+              name: "settings.section",
+              id: SECTION_ID,
+              order: 40,
+              label: () => "Remote SSH",
+              locale: NS,
+              inject: () => ({}),
+            },
+            RemoteSshSurface,
+          ),
+        ];
+        try {
+          const iconInject = slots.inject("settings.section.icon", () => {
+            const iconDisposer = slots.register(
+              {
+                name: "settings.section.icon",
+                id: SECTION_ID,
+                locale: NS,
+              },
+              RemoteSshNavIcon,
+            );
+            disposers.push(iconDisposer);
+            return iconDisposer;
+          });
+          disposers.push(iconInject);
+        } catch (error) {
+          console.error("[dsh-remote-ssh] 设置导航图标注册失败（页面不受影响）", error);
+        }
+        return () => disposeAll(disposers);
+      });
+    } catch (error) {
+      console.error("[dsh-remote-ssh] 设置页注册失败（插件页不受影响）", error);
     }
   });
 }

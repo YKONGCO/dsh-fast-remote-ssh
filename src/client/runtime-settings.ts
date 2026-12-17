@@ -156,7 +156,7 @@ export const defaultRuntimeSettings: RuntimeSettings = {
   mcp_token_rotation: "manual",
   mcp_tool_mode: "standard",
   mcp_host: "127.0.0.1",
-  mcp_port: 18920,
+  mcp_port: 19920,
   deletion_protection: true,
   ai_approval: { ...defaultAiApprovalSettings },
   remote_read_only: false,

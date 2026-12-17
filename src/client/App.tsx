@@ -124,7 +124,7 @@ const empty: Snapshot = {
   servers: [],
   audits: [],
   terminals: [],
-  mcp: { running: false, port: 18920, token: "" },
+  mcp: { running: false, port: 19920, token: "" },
   data_dir: "",
 };
 function serverIcon(s: Server) {
@@ -213,7 +213,7 @@ export default function App() {
     [tab, setTab] = useState("all"),
     [auditSearch, setAuditSearch] = useState(""),
     [auditDetail, setAuditDetail] = useState<Audit | null>(null),
-    [port, setPort] = useState(18920),
+    [port, setPort] = useState(19920),
     [mcpHost, setMcpHost] = useState("127.0.0.1"),
     [runtimeSettings, setRuntimeSettings] = useState<RuntimeSettings | null>(
       null,

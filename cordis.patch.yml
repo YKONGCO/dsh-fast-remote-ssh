@@ -10,7 +10,7 @@
         # Default: $DSH_HOME/remote-ssh
         # dataDir: ~/.dsh/remote-ssh
         # Management API port on 127.0.0.1 (default: an automatically picked free port).
-        # adminPort: 18921
+        # adminPort: 19921
         # MCP registration strategy: "patch" registers an @deepseek-ai/dsh-mcp-client
         # row in the profile patch; "off" disables automatic registration.
         mcpRegistration: patch

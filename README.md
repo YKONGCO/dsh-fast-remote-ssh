@@ -62,7 +62,12 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 3. 把 Token 交给宿主 `ctx.credentials` 保存，再通过 `ctx.configEditor` 写入并**立即启动** `@deepseek-ai/dsh-mcp-client` 行（无需再重启一次），行内 Token 用 `${credential:DSH_REMOTE_SSH_MCP_TOKEN}` 模板引用，不落明文；后端端口变化时会改写同一行；
 4. 插件卸载或禁用时结束后端进程。
 
-界面入口：**插件 → Remote SSH**（DSH 0.3.0 的 `plugins.tab` 槽位；旧版本回退到 设置 → 插件）。
+界面入口（两处同时注册，任一宿主版本都能看到）：
+
+- **设置 → Remote SSH**：`settings.section` + `settings.section.icon`，与官方插件注册设置页的方式一致；
+- **插件 → Remote SSH**：DSH 0.3.0 的 `plugins.tab` 槽位（旧版本回退到 `settings.plugins.tab`）。
+
+界面外层包了一层错误边界：渲染异常会在页面内直接显示堆栈，而不是被宿主槽位机制静默退位成空白。
 
 ## 插件配置（cordis.patch.yml）
 
@@ -71,6 +76,8 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 | `dataDir` | `$DSH_HOME/remote-ssh` | SQLite、凭据与设置目录 |
 | `binaryPath` | 自动探测 `bin/` | 后端可执行文件路径 |
 | `adminPort` | 自动分配空闲端口 | 管理 API 端口（仅 127.0.0.1） |
+
+端口与桌面应用错开：MCP 默认 **19920**（桌面应用为 18920），管理 API 默认 19921 且由插件自动分配空闲端口。插件数据目录里若存有旧版写入的 18920，启动时会一次性迁移到 19920。
 | `mcpRegistration` | `patch` | `patch` 自动写入 MCP 条目，`off` 关闭 |
 | `serverName` | `remote_ssh` | MCP 工具命名空间 |
 | `mcpTokenMode` | `credential` | `credential` 走 `ctx.credentials` + 模板并立即启动；`env` / `plain` 退回写 patch，需重启 |

@@ -107,7 +107,7 @@ impl Default for RuntimeSettings {
             mcp_token_rotation: McpTokenRotation::Manual,
             mcp_tool_mode: McpToolMode::Standard,
             mcp_host: "127.0.0.1".into(),
-            mcp_port: 18920,
+            mcp_port: 19920,
             deletion_protection: true,
             command_policy: None,
             ai_approval: AiApprovalSettings::default(),
