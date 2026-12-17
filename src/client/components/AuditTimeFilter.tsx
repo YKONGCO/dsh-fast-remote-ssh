@@ -4,6 +4,7 @@ import { useCallback, type ReactNode } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AuditQuery } from "../types";
 import { Button } from "./ui/button";
+import { sshPortalContainer } from "../portal";
 
 function dateKey(date: Date) {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -304,7 +305,7 @@ export function AuditTimeFilter({
           <span>{label}</span>
         </Button>
       </Dialog.Trigger>
-      <Dialog.Portal>
+      <Dialog.Portal container={sshPortalContainer()}>
         <Dialog.Content
           ref={attachContent}
           className="audit-calendar"

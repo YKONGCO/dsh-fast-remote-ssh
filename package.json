@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-ssh",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Remote SSH plugin for DeepSeek Harness: permission-controlled remote server access for AI agents over MCP and SSH",
   "license": "MIT",
   "icon": "assets/icon.svg",

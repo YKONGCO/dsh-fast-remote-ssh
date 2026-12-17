@@ -154,9 +154,12 @@ export function TransferPanel({
         });
         if (disposed) return;
         setError("");
-        setItems(result.transfers);
+        const transfers = Array.isArray(result?.transfers)
+          ? result.transfers
+          : [];
+        setItems(transfers);
         let completed = false;
-        for (const item of result.transfers) {
+        for (const item of transfers) {
           const previous = known.get(item.transfer_id);
           if (previous && !terminal(previous) && terminal(item.status)) {
             callbacks.current.notify(

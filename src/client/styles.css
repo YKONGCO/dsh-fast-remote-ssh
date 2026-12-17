@@ -1,10 +1,12 @@
 @layer theme, base, components, legacy, utilities, fluent;
-@import "tailwindcss" source(none);
+/* No preflight: this stylesheet is injected into the DSH page, and Tailwind's
+   global reset would restyle the host application outside our root. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 @source "./**/*.{ts,tsx}";
 @import "tw-animate-css";
 @import "./theme-tokens.css";
-@import "./fluent.css";
-@theme inline {
+@import "./fluent.css";@theme inline{
   --font-sans: var(--font-interface);
   --font-mono: var(--font-code);
   --color-background: var(--background);
@@ -32,24 +34,19 @@
   --text-xs: 11px;
   --text-sm: 12px;
   --text-base: 13px;
-}
-@layer base {
-  * {
+}@layer base{.dsh-remote-ssh-root *{
     border-color: var(--color-border);
     scrollbar-width: none !important;
     -ms-overflow-style: none;
-  }
-  *::-webkit-scrollbar,
-  *::-webkit-scrollbar-thumb,
-  *::-webkit-scrollbar-track {
+  }.dsh-remote-ssh-root *::-webkit-scrollbar,
+  .dsh-remote-ssh-root *::-webkit-scrollbar-thumb,
+  .dsh-remote-ssh-root *::-webkit-scrollbar-track{
     display: none !important;
     width: 0 !important;
     height: 0 !important;
     background: transparent;
   }
-}
-@layer legacy {
-  :root {
+}@layer legacy{.dsh-remote-ssh-root{
     font-family: var(--font-interface);
     color: var(--foreground);
     background: var(--surface-3);
@@ -57,92 +54,76 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     font-size: 13px;
-  }
-  * {
+  }.dsh-remote-ssh-root *{
     box-sizing: border-box;
-  }
-  body {
+  }.dsh-remote-ssh-root{
     margin: 0;
     -webkit-user-select: none;
     user-select: none;
-  }
-  input,
-  textarea,
-  [contenteditable="true"],
-  .audit-records-page .audit-table,
-  .audit-modal .audit-detail {
+  }.dsh-remote-ssh-root input,
+  .dsh-remote-ssh-root textarea,
+  .dsh-remote-ssh-root[contenteditable="true"],
+  .dsh-remote-ssh-root .audit-records-page .audit-table,
+  .dsh-remote-ssh-root .audit-modal .audit-detail{
     -webkit-user-select: text;
     user-select: text;
-  }
-  button,
-  input,
-  select,
-  textarea {
+  }.dsh-remote-ssh-root button,
+  .dsh-remote-ssh-root input,
+  .dsh-remote-ssh-root select,
+  .dsh-remote-ssh-root textarea{
     font: inherit;
     color: inherit;
-  }
-  button {
+  }.dsh-remote-ssh-root button{
     border: 0;
     background: none;
     cursor: pointer;
-  }
-  button:disabled {
+  }.dsh-remote-ssh-root button:disabled{
     opacity: 0.45;
     cursor: not-allowed;
-  }
-  button,
-  a,
-  input,
-  select,
-  textarea {
+  }.dsh-remote-ssh-root button,
+  .dsh-remote-ssh-root a,
+  .dsh-remote-ssh-root input,
+  .dsh-remote-ssh-root select,
+  .dsh-remote-ssh-root textarea{
     -webkit-tap-highlight-color: transparent;
-  }
-  button:focus-visible,
-  a:focus-visible {
+  }.dsh-remote-ssh-root button:focus-visible,
+  .dsh-remote-ssh-root a:focus-visible{
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;
-  }
-  input,
-  select,
-  textarea {
+  }.dsh-remote-ssh-root input,
+  .dsh-remote-ssh-root select,
+  .dsh-remote-ssh-root textarea{
     outline: none;
-  }
-  svg {
+  }.dsh-remote-ssh-root svg{
     flex-shrink: 0;
     stroke-width: 1.7;
-  }
-  h1,
-  h2,
-  h3,
-  p {
+  }.dsh-remote-ssh-root h1,
+  .dsh-remote-ssh-root h2,
+  .dsh-remote-ssh-root h3,
+  .dsh-remote-ssh-root p{
     margin: 0;
-  }
-  h1,
-  h2,
-  h3 {
+  }.dsh-remote-ssh-root h1,
+  .dsh-remote-ssh-root h2,
+  .dsh-remote-ssh-root h3{
     font-weight: calc(600 - var(--weight-adjustment, 0));
-  }
-  a {
+  }.dsh-remote-ssh-root a{
     color: inherit;
     text-decoration: none;
-  }
-  .app {
+  }.dsh-remote-ssh-root .app{
     height: 100vh;
     display: grid;
     grid-template-columns: 184px minmax(0, 1fr);
     grid-template-rows: 43px minmax(0, 1fr);
     overflow: hidden;
     border: 1px solid var(--hairline);
-  }
-  .window-bar {
+  }.dsh-remote-ssh-root .window-bar{
     grid-column: 1/-1;
     display: flex;
     align-items: center;
     border-bottom: 1px solid var(--hairline);
     user-select: none;
     z-index: 50;
-  }
-  .window-brand {
+  }.dsh-remote-ssh-root .window-brand{
     width: 183px;
     display: flex;
     gap: 9px;
@@ -150,26 +131,21 @@
     padding-left: 19px;
     color: var(--text-secondary);
     font-size: 12px;
-  }
-  .window-brand svg {
+  }.dsh-remote-ssh-root .window-brand svg{
     color: var(--text-secondary);
-  }
-  .window-drag {
+  }.dsh-remote-ssh-root .window-drag{
     flex: 1;
     align-self: stretch;
-  }
-  .window-controls {
+  }.dsh-remote-ssh-root .window-controls{
     display: flex;
     height: 100%;
-  }
-  .window-controls button {
+  }.dsh-remote-ssh-root .window-controls button{
     width: 41px;
     display: grid;
     place-items: center;
     color: var(--text-secondary);
     border-radius: 0;
-  }
-  .sidebar {
+  }.dsh-remote-ssh-root .sidebar{
     grid-row: 2;
     grid-column: 1;
     border-right: 1px solid var(--hairline);
@@ -177,8 +153,7 @@
     flex-direction: column;
     padding: 17px 11px;
     overflow: auto;
-  }
-  .nav-item {
+  }.dsh-remote-ssh-root .nav-item{
     display: flex;
     gap: 10px;
     align-items: center;
@@ -191,53 +166,43 @@
     color: var(--text-secondary);
     font-size: 13px;
     transition: background 0.12s;
-  }
-  .nav-item.active {
+  }.dsh-remote-ssh-root .nav-item.active{
     font-weight: calc(500 - var(--weight-adjustment, 0));
-  }
-  .nav-item .nav-count {
+  }.dsh-remote-ssh-root .nav-item .nav-count{
     margin-left: auto;
     font-size: 11px;
     color: var(--text-secondary);
-  }
-  .nav-item > .status-dot {
+  }.dsh-remote-ssh-root .nav-item > .status-dot{
     margin-left: auto;
-  }
-  .sidebar-bottom {
+  }.dsh-remote-ssh-root .sidebar-bottom{
     margin-top: auto;
     padding-top: 24px;
-  }
-  .main-shell {
+  }.dsh-remote-ssh-root .main-shell{
     grid-row: 2;
     grid-column: 2;
     min-width: 0;
     overflow: auto;
     background: var(--surface-3);
-  }
-  main {
+  }.dsh-remote-ssh-root main{
     max-width: 1460px;
     padding: 28px 32px 40px;
     margin: 0 auto;
-  }
-  .page-heading {
+  }.dsh-remote-ssh-root .page-heading{
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
     height: 36px;
     margin-bottom: 24px;
-  }
-  h1 {
+  }.dsh-remote-ssh-root h1{
     font-size: 21px;
     letter-spacing: -0.5px;
     line-height: 1.4;
-  }
-  .page-actions {
+  }.dsh-remote-ssh-root .page-actions{
     display: flex;
     align-items: center;
     gap: 12px;
-  }
-  .btn {
+  }.dsh-remote-ssh-root .btn{
     border: 1px solid var(--hairline);
     border-radius: 6px;
     padding: 7px 11px;
@@ -251,15 +216,12 @@
     line-height: 1.35;
     white-space: nowrap;
     transition: background 0.12s;
-  }
-  .btn.primary {
+  }.dsh-remote-ssh-root .btn.primary{
     color: var(--surface-3);
-  }
-  .btn.small {
+  }.dsh-remote-ssh-root .btn.small{
     padding: 5px 9px;
     font-size: 12px;
-  }
-  .icon-btn {
+  }.dsh-remote-ssh-root .icon-btn{
     width: 29px;
     height: 29px;
     display: inline-flex;
@@ -269,39 +231,33 @@
     color: var(--text-secondary);
     padding: 0;
     border-radius: 5px;
-  }
-  .text-btn {
+  }.dsh-remote-ssh-root .text-btn{
     display: inline-flex;
     gap: 5px;
     align-items: center;
     padding: 0;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .push-right {
+  }.dsh-remote-ssh-root .push-right{
     margin-left: auto;
-  }
-  .status-dot {
+  }.dsh-remote-ssh-root .status-dot{
     width: 5px;
     height: 5px;
     border-radius: 50%;
     display: inline-block;
     flex-shrink: 0;
-  }
-  .preview-banner {
+  }.dsh-remote-ssh-root .preview-banner{
     font-size: 12px;
     border: 1px solid var(--hairline);
     padding: 9px 12px;
     border-radius: 6px;
     margin-bottom: 20px;
-  }
-  .server-toolbar {
+  }.dsh-remote-ssh-root .server-toolbar{
     display: flex;
     gap: 10px;
     align-items: center;
     margin-bottom: 15px;
-  }
-  .search-box {
+  }.dsh-remote-ssh-root .search-box{
     display: flex;
     align-items: center;
     gap: 8px;
@@ -312,8 +268,7 @@
     color: var(--text-tertiary);
     background: var(--surface-3);
     width: 300px;
-  }
-  .search-box input {
+  }.dsh-remote-ssh-root .search-box input{
     border: 0;
     box-shadow: none !important;
     flex: 1;
@@ -321,11 +276,9 @@
     min-width: 0;
     background: transparent;
     font-size: 12px;
-  }
-  .search-box input::placeholder {
+  }.dsh-remote-ssh-root .search-box input::placeholder{
     color: var(--text-tertiary);
-  }
-  .filter-select {
+  }.dsh-remote-ssh-root .filter-select{
     display: flex;
     align-items: center;
     border: 1px solid var(--hairline);
@@ -334,8 +287,7 @@
     background: var(--surface-3);
     height: 33px;
     color: var(--text-secondary);
-  }
-  .filter-select select {
+  }.dsh-remote-ssh-root .filter-select select{
     appearance: none;
     padding: 6px 29px 6px 11px;
     font-size: 12px;
@@ -343,20 +295,17 @@
     box-shadow: none !important;
     cursor: pointer;
     background: transparent;
-  }
-  .filter-select > svg {
+  }.dsh-remote-ssh-root .filter-select > svg{
     position: absolute;
     right: 9px;
     pointer-events: none;
-  }
-  .server-list {
+  }.dsh-remote-ssh-root .server-list{
     display: flex;
     flex-direction: column;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--surface-3);
-  }
-  .server-card {
+  }.dsh-remote-ssh-root .server-card{
     display: flex;
     align-items: center;
     gap: 13px;
@@ -364,15 +313,12 @@
     padding: 17px 19px;
     border-bottom: 1px solid var(--hairline);
     position: relative;
-  }
-  .server-card:first-child {
+  }.dsh-remote-ssh-root .server-card:first-child{
     border-radius: 8px 8px 0 0;
-  }
-  .server-card:last-child {
+  }.dsh-remote-ssh-root .server-card:last-child{
     border-bottom: 0;
     border-radius: 0 0 8px 8px;
-  }
-  .server-avatar {
+  }.dsh-remote-ssh-root .server-avatar{
     width: 35px;
     height: 35px;
     border-radius: 8px;
@@ -380,17 +326,14 @@
     place-items: center;
     flex-shrink: 0;
     color: var(--text-secondary);
-  }
-  .server-identity {
+  }.dsh-remote-ssh-root .server-identity{
     flex: 1;
     min-width: 0;
-  }
-  .server-title {
+  }.dsh-remote-ssh-root .server-title{
     display: flex;
     align-items: center;
     gap: 10px;
-  }
-  .server-title button {
+  }.dsh-remote-ssh-root .server-title button{
     padding: 0;
     font-size: 13px;
     font-weight: calc(550 - var(--weight-adjustment, 0));
@@ -398,14 +341,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .env-tag {
+  }.dsh-remote-ssh-root .env-tag{
     color: var(--text-secondary);
     font-size: 11px;
     font-weight: calc(400 - var(--weight-adjustment, 0));
     white-space: nowrap;
-  }
-  .server-address {
+  }.dsh-remote-ssh-root .server-address{
     display: flex;
     gap: 9px;
     align-items: center;
@@ -413,24 +354,20 @@
     font-size: 12px;
     margin-top: 6px;
     white-space: nowrap;
-  }
-  .mono {
+  }.dsh-remote-ssh-root .mono{
     font-family: var(--font-code);
     font-size: 0.95em;
-  }
-  .metadata-separator {
+  }.dsh-remote-ssh-root .metadata-separator{
     width: 1px;
     height: 9px;
     display: inline-block;
     flex-shrink: 0;
-  }
-  .jump-tag {
+  }.dsh-remote-ssh-root .jump-tag{
     display: inline-flex;
     align-items: center;
     gap: 3px;
     color: var(--route-text, var(--text-secondary));
-  }
-  .jump-path-preview {
+  }.dsh-remote-ssh-root .jump-path-preview{
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -441,18 +378,15 @@
     background: var(--surface-2, rgba(127, 127, 127, 0.08));
     color: var(--text-secondary);
     font-size: 12px;
-  }
-  .jump-path-note {
+  }.dsh-remote-ssh-root .jump-path-note{
     color: var(--warning-text, var(--text-secondary));
-  }
-  .server-permission {
+  }.dsh-remote-ssh-root .server-permission{
     color: var(--text-secondary);
     font-size: 11px;
     text-align: right;
     white-space: nowrap;
     margin: 0 15px;
-  }
-  .server-state {
+  }.dsh-remote-ssh-root .server-state{
     width: 67px;
     display: flex;
     align-items: center;
@@ -460,20 +394,16 @@
     color: var(--text-secondary);
     font-size: 12px;
     white-space: nowrap;
-  }
-  .server-buttons {
+  }.dsh-remote-ssh-root .server-buttons{
     display: flex;
     gap: 3px;
-  }
-  .disabled-card .server-identity,
-  .disabled-card .server-avatar {
+  }.dsh-remote-ssh-root .disabled-card .server-identity,
+  .dsh-remote-ssh-root .disabled-card .server-avatar{
     opacity: 0.55;
-  }
-  .menu-wrap {
+  }.dsh-remote-ssh-root .menu-wrap{
     position: relative;
     margin-left: 1px;
-  }
-  .dropdown {
+  }.dsh-remote-ssh-root .dropdown{
     position: absolute;
     right: 0;
     top: 34px;
@@ -483,8 +413,7 @@
     border-radius: 7px;
     background: var(--surface-3);
     padding: 5px;
-  }
-  .dropdown button {
+  }.dsh-remote-ssh-root .dropdown button{
     display: flex;
     align-items: center;
     gap: 10px;
@@ -494,13 +423,11 @@
     border-radius: 4px;
     color: var(--text-secondary);
     font-size: 12px;
-  }
-  .list-caption {
+  }.dsh-remote-ssh-root .list-caption{
     font-size: 12px;
     color: var(--text-tertiary);
     margin: 13px 2px;
-  }
-  .empty-panel {
+  }.dsh-remote-ssh-root .empty-panel{
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -510,30 +437,24 @@
     color: var(--text-tertiary);
     text-align: center;
     padding: 35px 20px;
-  }
-  .empty-panel h3 {
+  }.dsh-remote-ssh-root .empty-panel h3{
     font-size: 14px;
     color: var(--text-secondary);
     font-weight: calc(450 - var(--weight-adjustment, 0));
-  }
-  .empty-panel p {
+  }.dsh-remote-ssh-root .empty-panel p{
     font-size: 12px;
     color: var(--text-tertiary);
     line-height: 1.8;
-  }
-  .empty-small {
+  }.dsh-remote-ssh-root .empty-small{
     padding: 33px 20px;
     text-align: center;
     font-size: 12px;
     color: var(--text-tertiary);
-  }
-  .muted {
+  }.dsh-remote-ssh-root .muted{
     color: var(--text-secondary);
-  }
-  .danger-fill {
+  }.dsh-remote-ssh-root .danger-fill{
     color: var(--surface-3);
-  }
-  .tag {
+  }.dsh-remote-ssh-root .tag{
     display: inline-flex;
     align-items: center;
     padding: 3px 6px;
@@ -542,14 +463,12 @@
     font-size: 11px;
     white-space: nowrap;
     font-weight: calc(400 - var(--weight-adjustment, 0));
-  }
-  .panel {
+  }.dsh-remote-ssh-root .panel{
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--surface-3);
     overflow: hidden;
-  }
-  .panel-heading {
+  }.dsh-remote-ssh-root .panel-heading{
     min-height: 48px;
     display: flex;
     align-items: center;
@@ -557,19 +476,16 @@
     padding: 13px 17px;
     border-bottom: 1px solid var(--hairline);
     font-size: 12px;
-  }
-  .panel-heading h3 {
+  }.dsh-remote-ssh-root .panel-heading h3{
     font-size: 13px;
     display: flex;
     align-items: center;
     gap: 7px;
     flex: 1;
     font-weight: calc(500 - var(--weight-adjustment, 0));
-  }
-  .panel-heading > .muted {
+  }.dsh-remote-ssh-root .panel-heading > .muted{
     font-size: 12px;
-  }
-  .server-select {
+  }.dsh-remote-ssh-root .server-select{
     display: flex;
     gap: 8px;
     align-items: center;
@@ -580,8 +496,7 @@
     color: var(--text-secondary);
     position: relative;
     background: var(--surface-3);
-  }
-  .server-select select {
+  }.dsh-remote-ssh-root .server-select select{
     appearance: none;
     cursor: pointer;
     min-width: 155px;
@@ -590,19 +505,16 @@
     background: transparent;
     box-shadow: none !important;
     font-size: 12px;
-  }
-  .server-select > svg:last-child {
+  }.dsh-remote-ssh-root .server-select > svg:last-child{
     position: absolute;
     right: 9px;
     pointer-events: none;
-  }
-  .toolbar {
+  }.dsh-remote-ssh-root .toolbar{
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 16px;
-  }
-  .button-group {
+  }.dsh-remote-ssh-root .button-group{
     display: flex;
     gap: 1px;
     align-items: center;
@@ -610,8 +522,7 @@
     border: 1px solid var(--hairline);
     border-radius: 6px;
     padding: 1px;
-  }
-  .path-input {
+  }.dsh-remote-ssh-root .path-input{
     display: flex;
     gap: 8px;
     align-items: center;
@@ -622,8 +533,7 @@
     flex: 1;
     color: var(--text-secondary);
     min-width: 80px;
-  }
-  .path-input input {
+  }.dsh-remote-ssh-root .path-input input{
     border: 0;
     background: transparent;
     min-width: 0;
@@ -631,13 +541,11 @@
     font-family: var(--font-code);
     font-size: 12px;
     box-shadow: none !important;
-  }
-  .file-surface {
+  }.dsh-remote-ssh-root .file-surface{
     border: 1px solid var(--line);
     border-radius: 8px;
     overflow: hidden;
-  }
-  .file-topline {
+  }.dsh-remote-ssh-root .file-topline{
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -647,71 +555,58 @@
     border-bottom: 1px solid var(--hairline);
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .file-topline > span {
+  }.dsh-remote-ssh-root .file-topline > span{
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  .inline-search {
+  }.dsh-remote-ssh-root .inline-search{
     display: flex;
     align-items: center;
     gap: 7px;
     color: var(--text-tertiary);
-  }
-  .inline-search input {
+  }.dsh-remote-ssh-root .inline-search input{
     font-size: 12px;
     border: 0;
     box-shadow: none !important;
     background: transparent;
     width: 150px;
-  }
-  .inline-search input::placeholder {
+  }.dsh-remote-ssh-root .inline-search input::placeholder{
     color: var(--text-tertiary);
-  }
-  .data-table {
+  }.dsh-remote-ssh-root .data-table{
     width: 100%;
     border-collapse: collapse;
     white-space: nowrap;
     text-align: left;
     font-size: 12px;
-  }
-  .data-table th {
+  }.dsh-remote-ssh-root .data-table th{
     font-size: 12px;
     font-weight: calc(400 - var(--weight-adjustment, 0));
     color: var(--text-secondary);
     padding: 11px 17px;
     border-bottom: 1px solid var(--hairline);
-  }
-  .data-table td {
+  }.dsh-remote-ssh-root .data-table td{
     padding: 11px 17px;
     border-bottom: 1px solid var(--hairline);
     color: var(--text-secondary);
-  }
-  .data-table tr:last-child td {
+  }.dsh-remote-ssh-root .data-table tr:last-child td{
     border-bottom: 0;
-  }
-  .file-name {
+  }.dsh-remote-ssh-root .file-name{
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 12px;
     padding: 1px 0;
     text-align: left;
-  }
-  .folder-icon {
+  }.dsh-remote-ssh-root .folder-icon{
     color: var(--text-secondary);
     stroke-width: 1.4;
-  }
-  .row-actions {
+  }.dsh-remote-ssh-root .row-actions{
     display: flex;
     gap: 2px;
-  }
-  .row-actions .icon-btn {
+  }.dsh-remote-ssh-root .row-actions .icon-btn{
     width: 25px;
     height: 25px;
-  }
-  .table-footer {
+  }.dsh-remote-ssh-root .table-footer{
     display: flex;
     justify-content: space-between;
     gap: 15px;
@@ -719,14 +614,12 @@
     padding: 11px 17px;
     color: var(--text-tertiary);
     font-size: 11px;
-  }
-  .editor-panel {
+  }.dsh-remote-ssh-root .editor-panel{
     border: 1px solid var(--hairline);
     border-radius: 8px;
     margin-top: 18px;
     overflow: hidden;
-  }
-  .editor-head {
+  }.dsh-remote-ssh-root .editor-head{
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -735,14 +628,12 @@
     border-bottom: 1px solid var(--hairline);
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .editor-head > span,
-  .editor-head > div {
+  }.dsh-remote-ssh-root .editor-head > span,
+  .dsh-remote-ssh-root .editor-head > div{
     display: flex;
     align-items: center;
     gap: 9px;
-  }
-  .code-editor {
+  }.dsh-remote-ssh-root .code-editor{
     display: block;
     width: 100%;
     min-height: 300px;
@@ -756,50 +647,42 @@
     color: var(--text-secondary);
     box-shadow: none !important;
     tab-size: 4;
-  }
-  .editor-status {
+  }.dsh-remote-ssh-root .editor-status{
     display: flex;
     justify-content: space-between;
     border-top: 1px solid var(--hairline);
     padding: 8px 15px;
     font-size: 11px;
     color: var(--text-tertiary);
-  }
-  .terminal-actions {
+  }.dsh-remote-ssh-root .terminal-actions{
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 16px;
     gap: 20px;
-  }
-  .terminal-actions .notice {
+  }.dsh-remote-ssh-root .terminal-actions .notice{
     font-size: 12px;
-  }
-  .notice {
+  }.dsh-remote-ssh-root .notice{
     display: flex;
     align-items: flex-start;
     gap: 8px;
     line-height: 1.8;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .notice > svg {
+  }.dsh-remote-ssh-root .notice > svg{
     margin-top: 2px;
-  }
-  .terminal-window {
+  }.dsh-remote-ssh-root .terminal-window{
     border: 1px solid var(--hairline);
     border-radius: 8px;
     overflow: hidden;
-  }
-  .terminal-tabs {
+  }.dsh-remote-ssh-root .terminal-tabs{
     height: 41px;
     display: flex;
     align-items: center;
     padding: 0 10px;
     gap: 4px;
     border-bottom: 1px solid var(--hairline);
-  }
-  .terminal-tabs > button {
+  }.dsh-remote-ssh-root .terminal-tabs > button{
     display: flex;
     align-items: center;
     gap: 9px;
@@ -807,22 +690,18 @@
     height: 31px;
     font-size: 12px;
     border-radius: 5px;
-  }
-  .terminal-tabs button > span[role="button"] {
+  }.dsh-remote-ssh-root .terminal-tabs button > span[role="button"]{
     display: grid;
     place-items: center;
     margin-left: 8px;
-  }
-  .terminal-tabs > .terminal-expand {
+  }.dsh-remote-ssh-root .terminal-tabs > .terminal-expand{
     margin-left: auto;
-  }
-  .terminal-host {
+  }.dsh-remote-ssh-root .terminal-host{
     height: calc(100vh - 245px);
     min-height: 320px;
     max-height: 900px;
     padding: 15px 12px 10px 17px;
-  }
-  .terminal-empty {
+  }.dsh-remote-ssh-root .terminal-empty{
     min-height: 380px;
     height: calc(100vh - 245px);
     display: flex;
@@ -830,15 +709,12 @@
     align-items: center;
     justify-content: center;
     gap: 17px;
-  }
-  .terminal-empty h3 {
+  }.dsh-remote-ssh-root .terminal-empty h3{
     font-weight: calc(400 - var(--weight-adjustment, 0));
     font-size: 14px;
-  }
-  .terminal-empty p {
+  }.dsh-remote-ssh-root .terminal-empty p{
     font-size: 12px;
-  }
-  .terminal-status {
+  }.dsh-remote-ssh-root .terminal-status{
     height: 29px;
     border-top: 1px solid var(--hairline);
     display: flex;
@@ -846,54 +722,43 @@
     gap: 6px;
     padding: 0 15px;
     font-size: 11px;
-  }
-  .terminal-status > span:last-child {
+  }.dsh-remote-ssh-root .terminal-status > span:last-child{
     margin-left: auto;
-  }
-  .terminal-window:fullscreen .terminal-host {
+  }.dsh-remote-ssh-root .terminal-window:fullscreen .terminal-host{
     height: calc(100vh - 70px);
     max-height: none;
-  }
-  .audit-toolbar {
+  }.dsh-remote-ssh-root .audit-toolbar{
     display: flex;
     align-items: center;
     gap: 12px;
     justify-content: space-between;
     margin-bottom: 17px;
-  }
-  .segmented {
+  }.dsh-remote-ssh-root .segmented{
     display: inline-flex;
     padding: 3px;
     border-radius: 6px;
     gap: 2px;
-  }
-  .segmented button {
+  }.dsh-remote-ssh-root .segmented button{
     font-size: 12px;
     padding: 6px 12px;
     border-radius: 4px;
     color: var(--text-secondary);
-  }
-  .segmented button.active {
+  }.dsh-remote-ssh-root .segmented button.active{
     background: var(--surface-3);
     color: var(--text-secondary);
-  }
-  .audit-search {
+  }.dsh-remote-ssh-root .audit-search{
     width: 240px;
     margin-left: auto;
-  }
-  .table-scroll {
+  }.dsh-remote-ssh-root .table-scroll{
     overflow: auto;
-  }
-  .audit-table td:first-child {
+  }.dsh-remote-ssh-root .audit-table td:first-child{
     max-width: 340px;
     white-space: normal;
-  }
-  .audit-table td strong {
+  }.dsh-remote-ssh-root .audit-table td strong{
     font-weight: calc(450 - var(--weight-adjustment, 0));
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .audit-table td p {
+  }.dsh-remote-ssh-root .audit-table td p{
     font-size: 11px;
     color: var(--text-tertiary);
     max-width: 320px;
@@ -901,82 +766,67 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     margin-top: 5px;
-  }
-  .audit-table tbody tr {
+  }.dsh-remote-ssh-root .audit-table tbody tr{
     cursor: pointer;
-  }
-  .audit-status {
+  }.dsh-remote-ssh-root .audit-status{
     display: flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
-  }
-  .mcp-layout {
+  }.dsh-remote-ssh-root .mcp-layout{
     display: flex;
     flex-direction: column;
     max-width: 880px;
     gap: 20px;
-  }
-  .service-hero {
+  }.dsh-remote-ssh-root .service-hero{
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 13px;
-  }
-  .service-icon {
+  }.dsh-remote-ssh-root .service-icon{
     height: 36px;
     width: 36px;
     border-radius: 9px;
     display: grid;
     place-items: center;
     color: var(--text-secondary);
-  }
-  .service-hero h2 {
+  }.dsh-remote-ssh-root .service-hero h2{
     font-size: 15px;
     font-weight: calc(550 - var(--weight-adjustment, 0));
-  }
-  .service-hero p {
+  }.dsh-remote-ssh-root .service-hero p{
     display: flex;
     align-items: center;
     gap: 6px;
     color: var(--text-tertiary);
     font-size: 12px;
     margin-top: 6px;
-  }
-  .service-hero > .btn {
+  }.dsh-remote-ssh-root .service-hero > .btn{
     margin-left: auto;
-  }
-  .service-details {
+  }.dsh-remote-ssh-root .service-details{
     display: flex;
     align-items: flex-start;
     gap: 45px;
     border-top: 1px solid var(--hairline);
     padding: 18px 20px;
-  }
-  .service-details > div {
+  }.dsh-remote-ssh-root .service-details > div{
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-  .service-details span,
-  .service-details label {
+  }.dsh-remote-ssh-root .service-details span,
+  .dsh-remote-ssh-root .service-details label{
     font-size: 12px;
     color: var(--text-tertiary);
-  }
-  .service-details strong {
+  }.dsh-remote-ssh-root .service-details strong{
     font-size: 12px;
     font-weight: calc(450 - var(--weight-adjustment, 0));
     color: var(--text-secondary);
-  }
-  .service-details label {
+  }.dsh-remote-ssh-root .service-details label{
     gap: 5px;
-  }
-  .service-details input {
+  }.dsh-remote-ssh-root .service-details input{
     width: 86px;
     height: 29px;
     padding: 4px 8px;
-  }
-  .config-code {
+  }.dsh-remote-ssh-root .config-code{
     margin: 16px 18px;
     padding: 17px;
     border: 1px solid var(--hairline);
@@ -987,12 +837,10 @@
     color: var(--text-secondary);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-  .config-help {
+  }.dsh-remote-ssh-root .config-help{
     padding: 0 18px 17px;
     margin: 0 !important;
-  }
-  .permission-row {
+  }.dsh-remote-ssh-root .permission-row{
     display: flex;
     align-items: center;
     gap: 12px;
@@ -1002,52 +850,42 @@
     color: var(--text-secondary);
     text-align: left;
     font-size: 12px;
-  }
-  .permission-row:last-child {
+  }.dsh-remote-ssh-root .permission-row:last-child{
     border-bottom: 0;
-  }
-  .permission-row > .permission-values {
+  }.dsh-remote-ssh-root .permission-row > .permission-values{
     margin-left: auto;
     color: var(--text-tertiary);
-  }
-  .permission-row > svg:last-child {
+  }.dsh-remote-ssh-root .permission-row > svg:last-child{
     color: var(--text-tertiary);
-  }
-  .settings-layout {
+  }.dsh-remote-ssh-root .settings-layout{
     max-width: 880px;
     display: flex;
     flex-direction: column;
     gap: 20px;
-  }
-  .setting-row {
+  }.dsh-remote-ssh-root .setting-row{
     display: flex;
     gap: 25px;
     align-items: center;
     justify-content: space-between;
     padding: 18px;
     border-bottom: 1px solid var(--hairline);
-  }
-  .setting-row:last-child {
+  }.dsh-remote-ssh-root .setting-row:last-child{
     border: 0;
-  }
-  .setting-row strong {
+  }.dsh-remote-ssh-root .setting-row strong{
     font-size: 13px;
     font-weight: calc(450 - var(--weight-adjustment, 0));
     color: var(--text-secondary);
-  }
-  .setting-row p {
+  }.dsh-remote-ssh-root .setting-row p{
     font-size: 12px;
     color: var(--text-tertiary);
     line-height: 1.8;
     margin-top: 6px;
     overflow-wrap: anywhere;
-  }
-  .version-line {
+  }.dsh-remote-ssh-root .version-line{
     font-size: 12px;
     color: var(--text-tertiary);
     text-align: right;
-  }
-  .overlay {
+  }.dsh-remote-ssh-root .overlay{
     position: fixed;
     inset: 0;
     backdrop-filter: blur(5px);
@@ -1056,8 +894,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-  }
-  .modal {
+  }.dsh-remote-ssh-root .modal{
     width: 570px;
     max-height: calc(100vh - 48px);
     display: flex;
@@ -1066,51 +903,42 @@
     background: var(--surface-3);
     border-radius: 10px;
     animation: enter 0.15s ease-out;
-  }
-  .modal-head {
+  }.dsh-remote-ssh-root .modal-head{
     display: flex;
     align-items: center;
     gap: 11px;
     padding: 18px 21px;
     border-bottom: 1px solid var(--hairline);
     flex-shrink: 0;
-  }
-  .modal-head h2 {
+  }.dsh-remote-ssh-root .modal-head h2{
     font-size: 16px;
     font-weight: calc(550 - var(--weight-adjustment, 0));
-  }
-  .modal-head > .icon-btn {
+  }.dsh-remote-ssh-root .modal-head > .icon-btn{
     margin-left: auto;
-  }
-  .modal-head p {
+  }.dsh-remote-ssh-root .modal-head p{
     font-size: 12px;
     line-height: 1.7;
     color: var(--text-tertiary);
     margin-top: 5px;
-  }
-  .heading-icon {
+  }.dsh-remote-ssh-root .heading-icon{
     height: 33px;
     width: 33px;
     border-radius: 8px;
     color: var(--text-tertiary);
     display: grid;
     place-items: center;
-  }
-  .modal-body {
+  }.dsh-remote-ssh-root .modal-body{
     padding: 18px 21px;
     overflow: auto;
-  }
-  .modal-body > p {
+  }.dsh-remote-ssh-root .modal-body > p{
     font-size: 13px;
     color: var(--text-secondary);
     line-height: 1.9;
-  }
-  .form-grid {
+  }.dsh-remote-ssh-root .form-grid{
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 13px 16px;
-  }
-  .section-label {
+  }.dsh-remote-ssh-root .section-label{
     display: flex;
     gap: 6px;
     align-items: center;
@@ -1118,21 +946,18 @@
     font-weight: calc(500 - var(--weight-adjustment, 0));
     font-size: 12px;
     margin: 0 0 13px;
-  }
-  .section-label:not(:first-child) {
+  }.dsh-remote-ssh-root .section-label:not(:first-child){
     padding-top: 18px;
     margin-top: 20px;
     border-top: 1px solid var(--hairline);
-  }
-  label {
+  }.dsh-remote-ssh-root label{
     display: flex;
     flex-direction: column;
     gap: 7px;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  label > input,
-  label > select {
+  }.dsh-remote-ssh-root label > input,
+  .dsh-remote-ssh-root label > select{
     height: 34px;
     border: 1px solid var(--hairline);
     border-radius: 6px;
@@ -1141,75 +966,61 @@
     color: var(--text-secondary);
     font-size: 12px;
     width: 100%;
-  }
-  label > input::placeholder {
+  }.dsh-remote-ssh-root label > input::placeholder{
     color: var(--text-tertiary);
-  }
-  .modal-body > label {
+  }.dsh-remote-ssh-root .modal-body > label{
     margin-top: 13px;
-  }
-  .auth-tabs {
+  }.dsh-remote-ssh-root .auth-tabs{
     display: flex;
-  }
-  .auth-tabs button {
+  }.dsh-remote-ssh-root .auth-tabs button{
     flex: 1;
     padding: 7px 10px;
-  }
-  .permissions {
+  }.dsh-remote-ssh-root .permissions{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 22px;
     margin-top: 14px;
-  }
-  .permissions label {
+  }.dsh-remote-ssh-root .permissions label{
     flex-direction: row;
     gap: 6px;
     align-items: center;
     font-size: 12px;
-  }
-  .permissions input {
+  }.dsh-remote-ssh-root .permissions input{
     height: 13px;
     width: 13px;
     accent-color: var(--action-bg);
-  }
-  .mcp-access-toggle {
+  }.dsh-remote-ssh-root .mcp-access-toggle{
     flex-direction: row !important;
     align-items: center;
     gap: 8px;
     margin-bottom: 16px;
-  }
-  .mcp-permission-groups {
+  }.dsh-remote-ssh-root .mcp-permission-groups{
     position: relative;
     display: grid;
     gap: 8px;
     margin: 12px 0 10px;
-  }
-  .mcp-permission-groups fieldset {
+  }.dsh-remote-ssh-root .mcp-permission-groups fieldset{
     min-width: 0;
     border: 1px solid var(--hairline);
     border-radius: 8px;
     padding: 12px;
-  }
-  .mcp-permission-groups legend {
+  }.dsh-remote-ssh-root .mcp-permission-groups legend{
     display: inline-flex;
     align-items: center;
     gap: 12px;
     padding: 0 5px;
     font-size: 12px;
     color: var(--ink-secondary);
-  }
-  .mcp-permission-groups .permissions {
+  }.dsh-remote-ssh-root .mcp-permission-groups .permissions{
     flex: 1;
     min-width: 0;
     gap: 8px 16px;
     margin-top: 0;
-  }
-  .permission-group-content {
+  }.dsh-remote-ssh-root .permission-group-content{
     display: grid;
     gap: 12px;
-  }
-  .permission-select-all {
+  }.dsh-remote-ssh-root .permission-select-all{
     position: absolute;
     top: 0;
     right: 12px;
@@ -1219,72 +1030,56 @@
     color: var(--action-text);
     font-size: 12px;
     cursor: pointer;
-  }
-  .permission-categories .permissions {
+  }.dsh-remote-ssh-root .permission-categories .permissions{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 12px;
-  }
-  .permission-option {
+  }.dsh-remote-ssh-root .permission-option{
     min-width: 0;
-  }
-  .permission-option > label {
+  }.dsh-remote-ssh-root .permission-option > label{
     min-height: 40px;
     height: 100%;
     padding: 8px 10px;
     border: 1px solid var(--hairline);
     border-radius: 6px;
     cursor: pointer;
-  }
-  .permission-option > label:hover {
+  }.dsh-remote-ssh-root .permission-option > label:hover{
     background: var(--surface-1);
-  }
-  .permission-option > label:has([data-state="checked"]),
-  .permission-option > label:has([data-state="indeterminate"]) {
+  }.dsh-remote-ssh-root .permission-option > label:has([data-state="checked"]),
+  .dsh-remote-ssh-root .permission-option > label:has([data-state="indeterminate"]){
     background: var(--action-soft);
-  }
-  .permission-option > label:has(:disabled) {
+  }.dsh-remote-ssh-root .permission-option > label:has(:disabled){
     cursor: default;
-  }
-  .permission-option-text {
+  }.dsh-remote-ssh-root .permission-option-text{
     display: flex;
     flex-direction: column;
     gap: 4px;
     min-width: 0;
-  }
-  .permission-option .field-help {
+  }.dsh-remote-ssh-root .permission-option .field-help{
     margin-top: 0 !important;
     font-size: 11px !important;
     line-height: 1.5 !important;
     overflow-wrap: anywhere;
-  }
-  .permission-categories > .text-btn,
-  .permission-categories > .error-inline {
+  }.dsh-remote-ssh-root .permission-categories > .text-btn,
+  .dsh-remote-ssh-root .permission-categories > .error-inline{
     text-align: left;
-  }
-  @media (max-width: 480px) {
-    .permission-categories .permissions {
+  }@media (max-width: 480px){.dsh-remote-ssh-root .permission-categories .permissions{
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-  .permission-select-all:hover:not(:disabled) {
+  }.dsh-remote-ssh-root .permission-select-all:hover:not(:disabled){
     background: var(--surface-3);
-  }
-  .permission-select-all:focus-visible {
+  }.dsh-remote-ssh-root .permission-select-all:focus-visible{
     outline: 2px solid var(--action-text);
     outline-offset: 2px;
-  }
-  .permission-select-all:disabled {
+  }.dsh-remote-ssh-root .permission-select-all:disabled{
     opacity: 0.5;
     cursor: default;
-  }
-  .field-help {
+  }.dsh-remote-ssh-root .field-help{
     font-size: 12px !important;
     line-height: 1.8 !important;
     color: var(--text-tertiary);
     margin-top: 13px !important;
-  }
-  .modal-foot {
+  }.dsh-remote-ssh-root .modal-foot{
     border-top: 1px solid var(--hairline);
     padding: 14px 21px;
     display: flex;
@@ -1293,22 +1088,18 @@
     gap: 9px;
     border-radius: 0 0 10px 10px;
     flex-shrink: 0;
-  }
-  .modal-foot > span {
+  }.dsh-remote-ssh-root .modal-foot > span{
     display: flex;
     align-items: center;
     gap: 5px;
     font-size: 11px;
     color: var(--text-tertiary);
     margin-right: auto;
-  }
-  .compact-modal {
+  }.dsh-remote-ssh-root .compact-modal{
     width: 480px;
-  }
-  .compact-modal .modal-body {
+  }.dsh-remote-ssh-root .compact-modal .modal-body{
     padding: 21px;
-  }
-  .error-inline {
+  }.dsh-remote-ssh-root .error-inline{
     border: 1px solid var(--hairline);
     padding: 11px 13px;
     border-radius: 6px;
@@ -1319,15 +1110,13 @@
     display: flex;
     gap: 9px;
     align-items: center;
-  }
-  .fingerprint-host {
+  }.dsh-remote-ssh-root .fingerprint-host{
     font:
       12px Consolas,
       monospace;
     color: var(--text-secondary);
     margin-top: 17px;
-  }
-  .fingerprint {
+  }.dsh-remote-ssh-root .fingerprint{
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding: 13px;
@@ -1335,22 +1124,18 @@
     border-radius: 5px;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .audit-detail dl {
+  }.dsh-remote-ssh-root .audit-detail dl{
     display: grid;
     grid-template-columns: 60px 1fr;
     gap: 13px;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-  .audit-detail dt {
+  }.dsh-remote-ssh-root .audit-detail dt{
     color: var(--text-tertiary);
-  }
-  .audit-detail dd {
+  }.dsh-remote-ssh-root .audit-detail dd{
     margin: 0;
     overflow-wrap: anywhere;
-  }
-  .audit-detail pre {
+  }.dsh-remote-ssh-root .audit-detail pre{
     padding: 14px;
     border: 1px solid var(--hairline);
     border-radius: 5px;
@@ -1361,8 +1146,7 @@
       monospace;
     color: var(--text-secondary);
     margin-top: 20px;
-  }
-  .toast {
+  }.dsh-remote-ssh-root .toast{
     position: fixed;
     bottom: 25px;
     left: calc(50% + 75px);
@@ -1377,350 +1161,256 @@
     border-radius: 8px;
     font-size: 12px;
     max-width: min(650px, 85vw);
-  }
-  .toast > span {
+  }.dsh-remote-ssh-root .toast > span{
     line-height: 1.7;
     overflow-wrap: anywhere;
-  }
-  .spinning {
+  }.dsh-remote-ssh-root .spinning{
     animation: spin 1s linear infinite;
-  }
-  @keyframes spin {
-    to {
+  }@keyframes spin{to{
       transform: rotate(360deg);
     }
-  }
-  @keyframes enter {
-    from {
+  }@keyframes enter{from{
       opacity: 0;
       translate: 0 3px;
-    }
-    to {
+    }to{
       opacity: 1;
       translate: 0 0;
     }
-  }
-  @media (max-width: 1100px) {
-    .app {
+  }@media (max-width: 1100px){.dsh-remote-ssh-root .app{
       grid-template-columns: 166px minmax(0, 1fr);
-    }
-    .window-brand {
+    }.dsh-remote-ssh-root .window-brand{
       width: 165px;
-    }
-    .sidebar {
+    }.dsh-remote-ssh-root .sidebar{
       padding: 15px 9px;
-    }
-    main {
+    }.dsh-remote-ssh-root main{
       padding: 24px 23px 32px;
-    }
-    .server-permission {
+    }.dsh-remote-ssh-root .server-permission{
       display: none;
-    }
-    .server-card {
+    }.dsh-remote-ssh-root .server-card{
       padding: 16px 14px;
       gap: 10px;
-    }
-    .server-state {
+    }.dsh-remote-ssh-root .server-state{
       width: 63px;
-    }
-    .toolbar .btn {
+    }.dsh-remote-ssh-root .toolbar .btn{
       padding: 7px 9px;
-    }
-    .audit-toolbar {
+    }.dsh-remote-ssh-root .audit-toolbar{
       gap: 8px;
-    }
-    .segmented button {
+    }.dsh-remote-ssh-root .segmented button{
       padding: 6px 9px;
-    }
-    .audit-search {
+    }.dsh-remote-ssh-root .audit-search{
       width: 185px;
-    }
-    .data-table th,
-    .data-table td {
+    }.dsh-remote-ssh-root .data-table th,
+  .dsh-remote-ssh-root .data-table td{
       padding: 11px 13px;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * {
+  }@media (prefers-reduced-motion: reduce){.dsh-remote-ssh-root *{
       animation: none !important;
       transition: none !important;
     }
   }
-}
-
-@layer components {
-  .modal-form,
-  .modal-layout {
+}@layer components{.dsh-remote-ssh-root .modal-form,
+  .dsh-remote-ssh-root .modal-layout{
     display: flex;
     flex-direction: column;
     min-height: 0;
     max-height: inherit;
-  }
-  .modal {
+  }.dsh-remote-ssh-root .modal{
     max-height: calc(100dvh - 48px);
-  }
-  .shadcn-dialog {
+  }.dsh-remote-ssh-root .shadcn-dialog{
     width: min(570px, calc(100vw - 48px));
-  }
-  .shadcn-dialog.compact-modal {
+  }.dsh-remote-ssh-root .shadcn-dialog.compact-modal{
     width: min(480px, calc(100vw - 48px));
-  }
-  .search-box input,
-  .inline-search input,
-  .path-input input {
+  }.dsh-remote-ssh-root .search-box input,
+  .dsh-remote-ssh-root .inline-search input,
+  .dsh-remote-ssh-root .path-input input{
     height: 100%;
     border: 0;
     box-shadow: none;
     padding: 0;
-  }
-  .auth-tabs [role="tab"] {
+  }.dsh-remote-ssh-root .auth-tabs [role="tab"]{
     flex: 1;
-  }
-  .audit-toolbar [role="tablist"] {
+  }.dsh-remote-ssh-root .audit-toolbar [role="tablist"]{
     flex-shrink: 0;
-  }
-  .permissions [role="checkbox"] {
+  }.dsh-remote-ssh-root .permissions [role="checkbox"]{
     width: 14px;
     height: 14px;
-  }
-  .code-editor {
+  }.dsh-remote-ssh-root .code-editor{
     min-height: 300px;
     border-radius: 0;
-  }
-  .xterm .xterm-scrollable-element > .scrollbar {
+  }.dsh-remote-ssh-root .xterm .xterm-scrollable-element > .scrollbar{
     display: none !important;
     width: 0 !important;
     height: 0 !important;
-  }
-  .xterm .xterm-viewport {
+  }.dsh-remote-ssh-root .xterm .xterm-viewport{
     scrollbar-width: none !important;
-  }
-  .server-title button {
+  }.dsh-remote-ssh-root .server-title button{
     padding: 0;
     height: auto;
   }
-}
-
-@layer utilities {
-  .filter-select,
-  .server-select {
+}@layer utilities{.dsh-remote-ssh-root .filter-select,
+  .dsh-remote-ssh-root .server-select{
     border: 0;
     padding: 0;
-  }
-  .filter-select > svg,
-  .server-select > svg {
+  }.dsh-remote-ssh-root .filter-select > svg,
+  .dsh-remote-ssh-root .server-select > svg{
     display: none;
-  }
-  .server-select > svg:first-child {
+  }.dsh-remote-ssh-root .server-select > svg:first-child{
     display: block;
     margin-right: 2px;
-  }
-  .filter-select [role="combobox"] {
+  }.dsh-remote-ssh-root .filter-select [role="combobox"]{
     width: 145px;
-  }
-  .server-select [role="combobox"] {
+  }.dsh-remote-ssh-root .server-select [role="combobox"]{
     width: 190px;
-  }
-  .search-box input,
-  .inline-search input,
-  .path-input input {
+  }.dsh-remote-ssh-root .search-box input,
+  .dsh-remote-ssh-root .inline-search input,
+  .dsh-remote-ssh-root .path-input input{
     height: 100%;
     border: 0;
     box-shadow: none;
     padding: 0;
-  }
-  .code-editor {
+  }.dsh-remote-ssh-root .code-editor{
     min-height: 300px;
     border-radius: 0;
   }
-}
-
-@layer legacy {
-  :root {
+}@layer legacy{.dsh-remote-ssh-root{
     color: var(--foreground);
     letter-spacing: 0;
     font-weight: calc(400 - var(--weight-adjustment, 0));
     line-height: 1.5;
     -moz-osx-font-smoothing: grayscale;
-  }
-  body {
+  }.dsh-remote-ssh-root{
     font-family: var(--font-interface);
     color: var(--foreground);
-  }
-  h1,
-  h2,
-  h3 {
+  }.dsh-remote-ssh-root h1,
+  .dsh-remote-ssh-root h2,
+  .dsh-remote-ssh-root h3{
     color: var(--foreground);
     font-family: var(--font-heading);
     letter-spacing: -0.025em;
-  }
-  h1 {
+  }.dsh-remote-ssh-root h1{
     font-size: 22px;
     font-weight: calc(600 - var(--weight-adjustment, 0));
-  }
-  .main-shell {
+  }.dsh-remote-ssh-root .main-shell{
     background: var(--surface-2);
-  }
-  .window-bar {
+  }.dsh-remote-ssh-root .window-bar{
     border-bottom-color: var(--hairline);
-  }
-  .window-brand {
+  }.dsh-remote-ssh-root .window-brand{
     font-weight: calc(500 - var(--weight-adjustment, 0));
     color: var(--ink-secondary);
-  }
-  .window-brand svg {
+  }.dsh-remote-ssh-root .window-brand svg{
     color: var(--ink-secondary);
-  }
-  .window-controls button {
+  }.dsh-remote-ssh-root .window-controls button{
     color: var(--ink-secondary);
-  }
-  .sidebar {
+  }.dsh-remote-ssh-root .sidebar{
     border-right-color: var(--hairline);
-  }
-  .nav-item {
+  }.dsh-remote-ssh-root .nav-item{
     color: var(--ink-secondary);
     font-weight: calc(400 - var(--weight-adjustment, 0));
-  }
-  .nav-item.active {
+  }.dsh-remote-ssh-root .nav-item.active{
     font-weight: calc(500 - var(--weight-adjustment, 0));
-  }
-  .nav-item .nav-count {
+  }.dsh-remote-ssh-root .nav-item .nav-count{
     color: inherit;
     font-variant-numeric: tabular-nums;
-  }
-  .panel,
-  .file-surface,
-  .editor-panel,
-  .server-list {
+  }.dsh-remote-ssh-root .panel,
+  .dsh-remote-ssh-root .file-surface,
+  .dsh-remote-ssh-root .editor-panel,
+  .dsh-remote-ssh-root .server-list{
     background: var(--surface-3);
     border-color: var(--hairline);
-  }
-  .server-card {
+  }.dsh-remote-ssh-root .server-card{
     border-bottom-color: var(--hairline);
-  }
-  .server-title button {
+  }.dsh-remote-ssh-root .server-title button{
     font-weight: calc(600 - var(--weight-adjustment, 0));
     color: var(--ink);
     letter-spacing: -0.015em;
-  }
-  .server-address,
-  .server-state {
+  }.dsh-remote-ssh-root .server-address,
+  .dsh-remote-ssh-root .server-state{
     color: var(--ink-secondary);
-  }
-  .icon-btn {
+  }.dsh-remote-ssh-root .icon-btn{
     color: var(--ink-secondary);
-  }
-  .search-box,
-  .filter-select,
-  .path-input {
+  }.dsh-remote-ssh-root .search-box,
+  .dsh-remote-ssh-root .filter-select,
+  .dsh-remote-ssh-root .path-input{
     background: var(--surface-3);
     border-color: var(--hairline);
     color: var(--ink-tertiary);
-  }
-  .search-box input,
-  .path-input input {
+  }.dsh-remote-ssh-root .search-box input,
+  .dsh-remote-ssh-root .path-input input{
     color: var(--ink);
-  }
-  .search-box input::placeholder,
-  .inline-search input::placeholder {
+  }.dsh-remote-ssh-root .search-box input::placeholder,
+  .dsh-remote-ssh-root .inline-search input::placeholder{
     color: var(--ink-tertiary);
-  }
-  .section-label {
+  }.dsh-remote-ssh-root .section-label{
     color: var(--ink-secondary);
     font-weight: calc(500 - var(--weight-adjustment, 0));
-  }
-  label {
+  }.dsh-remote-ssh-root label{
     color: var(--ink-secondary);
-  }
-  label > input,
-  label > select {
+  }.dsh-remote-ssh-root label > input,
+  .dsh-remote-ssh-root label > select{
     color: var(--ink);
     border-color: var(--hairline);
-  }
-  label > input::placeholder {
+  }.dsh-remote-ssh-root label > input::placeholder{
     color: var(--ink-tertiary);
-  }
-  .setting-row strong,
-  .service-details strong,
-  .permission-row,
-  .data-table td,
-  .panel-heading h3,
-  .file-name {
+  }.dsh-remote-ssh-root .setting-row strong,
+  .dsh-remote-ssh-root .service-details strong,
+  .dsh-remote-ssh-root .permission-row,
+  .dsh-remote-ssh-root .data-table td,
+  .dsh-remote-ssh-root .panel-heading h3,
+  .dsh-remote-ssh-root .file-name{
     color: var(--ink);
-  }
-  .data-table th {
+  }.dsh-remote-ssh-root .data-table th{
     background: var(--surface-1);
     color: var(--ink-secondary);
-  }
-  .data-table td.muted {
+  }.dsh-remote-ssh-root .data-table td.muted{
     color: var(--ink-secondary);
-  }
-  .audit-table td strong {
+  }.dsh-remote-ssh-root .audit-table td strong{
     color: var(--ink);
-  }
-  .audit-table td p,
-  .permission-values,
-  .service-details span,
-  .service-details label,
-  .setting-row p,
-  .field-help {
+  }.dsh-remote-ssh-root .audit-table td p,
+  .dsh-remote-ssh-root .permission-values,
+  .dsh-remote-ssh-root .service-details span,
+  .dsh-remote-ssh-root .service-details label,
+  .dsh-remote-ssh-root .setting-row p,
+  .dsh-remote-ssh-root .field-help{
     color: var(--ink-secondary);
-  }
-  .field-help {
+  }.dsh-remote-ssh-root .field-help{
     color: var(--ink-secondary);
-  }
-  .modal-head {
+  }.dsh-remote-ssh-root .modal-head{
     border-bottom-color: var(--hairline);
-  }
-  .modal-foot {
+  }.dsh-remote-ssh-root .modal-foot{
     background: var(--surface-2);
     border-top-color: var(--hairline);
-  }
-  .file-topline,
-  .editor-head {
+  }.dsh-remote-ssh-root .file-topline,
+  .dsh-remote-ssh-root .editor-head{
     color: var(--ink-secondary);
-  }
-  .editor-head,
-  .table-footer {
+  }.dsh-remote-ssh-root .editor-head,
+  .dsh-remote-ssh-root .table-footer{
     background: var(--surface-2);
-  }
-  .code-editor {
+  }.dsh-remote-ssh-root .code-editor{
     font-family: var(--font-code);
-  }
-  .config-code {
+  }.dsh-remote-ssh-root .config-code{
     font-family: var(--font-code);
     background: var(--surface-1);
     border-color: var(--hairline);
-  }
-  .mono {
+  }.dsh-remote-ssh-root .mono{
     font-family: var(--font-code);
-  }
-  .tag {
+  }.dsh-remote-ssh-root .tag{
     color: var(--ink-secondary);
-  }
-  .terminal-tabs > button.active {
+  }.dsh-remote-ssh-root .terminal-tabs > button.active{
     color: var(--surface-1);
   }
-}
-
-@layer utilities {
-  .audit-modal .modal-head {
+}@layer utilities{.dsh-remote-ssh-root .audit-modal .modal-head{
     padding: 14px 18px;
     gap: 12px;
-  }
-  .audit-modal .modal-head h2 {
+  }.dsh-remote-ssh-root .audit-modal .modal-head h2{
     font-size: 14px;
     font-weight: calc(600 - var(--weight-adjustment, 0));
-  }
-  .audit-modal .audit-result {
+  }.dsh-remote-ssh-root .audit-modal .audit-result{
     font-size: 12px;
     font-weight: calc(400 - var(--weight-adjustment, 0));
-  }
-  .audit-modal .modal-body {
+  }.dsh-remote-ssh-root .audit-modal .modal-body{
     padding: 14px 18px 18px;
     overflow: auto;
-  }
-  .audit-meta {
+  }.dsh-remote-ssh-root .audit-meta{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1728,35 +1418,28 @@
     row-gap: 5px;
     color: var(--text-secondary);
     font-size: 12px;
-  }
-  .audit-meta time {
+  }.dsh-remote-ssh-root .audit-meta time{
     color: var(--text-tertiary);
-  }
-  .audit-section {
+  }.dsh-remote-ssh-root .audit-section{
     margin-top: 17px;
     min-width: 0;
-  }
-  .audit-section h3 {
+  }.dsh-remote-ssh-root .audit-section h3{
     font-family: var(--font-interface);
     font-size: 12px;
     font-weight: calc(500 - var(--weight-adjustment, 0));
     color: var(--text-secondary);
     letter-spacing: 0;
-  }
-  .audit-section-heading {
+  }.dsh-remote-ssh-root .audit-section-heading{
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: 24px;
-  }
-  .audit-section-heading > span {
+  }.dsh-remote-ssh-root .audit-section-heading > span{
     font-size: 11px;
     color: var(--text-secondary);
-  }
-  .audit-section-heading > button {
+  }.dsh-remote-ssh-root .audit-section-heading > button{
     margin-left: auto;
-  }
-  .audit-detail .audit-code {
+  }.dsh-remote-ssh-root .audit-detail .audit-code{
     font-family: var(--font-code);
     font-size: 12px;
     line-height: 1.65;
@@ -1769,16 +1452,13 @@
     overflow-wrap: anywhere;
     overflow: auto;
     max-height: 100px;
-  }
-  .audit-detail .audit-output {
+  }.dsh-remote-ssh-root .audit-detail .audit-output{
     max-height: 240px;
-  }
-  .audit-output-label {
+  }.dsh-remote-ssh-root .audit-output-label{
     color: var(--text-tertiary);
     font-size: 11px;
     margin-top: 10px;
-  }
-  .audit-message {
+  }.dsh-remote-ssh-root .audit-message{
     display: flex;
     gap: 7px;
     align-items: center;
@@ -1787,365 +1467,271 @@
     color: var(--text-tertiary);
     margin-top: 10px;
   }
-}
-
-@layer utilities {
-  .server-card {
+}@layer utilities{.dsh-remote-ssh-root .server-card{
     min-height: 60px;
     padding: 11px 15px;
     gap: 11px;
     transition: background-color 0.15s ease;
-  }
-  .server-avatar {
+  }.dsh-remote-ssh-root .server-avatar{
     width: 30px;
     height: 30px;
     border-radius: 7px;
-  }
-  .server-avatar > svg {
+  }.dsh-remote-ssh-root .server-avatar > svg{
     width: 17px;
     height: 17px;
-  }
-  .server-title {
+  }.dsh-remote-ssh-root .server-title{
     gap: 7px;
     min-width: 0;
     line-height: 1.35;
-  }
-  .server-title button {
+  }.dsh-remote-ssh-root .server-title button{
     font-size: 12px;
     line-height: 1.4;
     font-weight: calc(550 - var(--weight-adjustment, 0));
     letter-spacing: 0;
-  }
-  .server-title .env-tag {
+  }.dsh-remote-ssh-root .server-title .env-tag{
     font-size: 10px;
     padding: 2px 6px;
     line-height: 1.2;
     border-radius: 4px;
-  }
-  .server-address {
+  }.dsh-remote-ssh-root .server-address{
     margin-top: 3px;
     gap: 7px;
     font-size: 11px;
     line-height: 1.4;
     overflow: hidden;
-  }
-  .server-address > .mono {
+  }.dsh-remote-ssh-root .server-address > .mono{
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .server-permission {
+  }.dsh-remote-ssh-root .server-permission{
     font-size: 10.5px;
     margin: 0 12px;
-  }
-  .server-state {
+  }.dsh-remote-ssh-root .server-state{
     font-size: 11px;
     width: 62px;
     gap: 5px;
-  }
-  .server-buttons {
+  }.dsh-remote-ssh-root .server-buttons{
     gap: 2px;
-  }
-  .server-card .icon-btn {
+  }.dsh-remote-ssh-root .server-card .icon-btn{
     width: 25px;
     height: 25px;
     border-radius: 5px;
-  }
-  .server-card .icon-btn > svg {
+  }.dsh-remote-ssh-root .server-card .icon-btn > svg{
     width: 14px;
     height: 14px;
-  }
-  .list-caption {
+  }.dsh-remote-ssh-root .list-caption{
     font-size: 11px;
     margin-top: 10px;
-  }
-  .server-toolbar {
+  }.dsh-remote-ssh-root .server-toolbar{
     gap: 8px;
     margin-bottom: 12px;
-  }
-  .server-toolbar .search-box {
+  }.dsh-remote-ssh-root .server-toolbar .search-box{
     height: 31px;
-  }
-  .server-toolbar .search-box input {
+  }.dsh-remote-ssh-root .server-toolbar .search-box input{
     font-size: 11.5px;
-  }
-  .server-toolbar [role="combobox"] {
+  }.dsh-remote-ssh-root .server-toolbar [role="combobox"]{
     height: 31px;
     font-size: 11.5px;
-  }
-  .data-table {
+  }.dsh-remote-ssh-root .data-table{
     font-size: 11.5px;
-  }
-  .data-table th {
+  }.dsh-remote-ssh-root .data-table th{
     font-size: 11px;
     padding: 9px 14px;
-  }
-  .data-table td {
+  }.dsh-remote-ssh-root .data-table td{
     padding: 7px 14px;
-  }
-  .file-name {
+  }.dsh-remote-ssh-root .file-name{
     font-size: 11.5px;
     gap: 8px;
-  }
-  .file-name > svg {
+  }.dsh-remote-ssh-root .file-name > svg{
     width: 16px;
     height: 16px;
-  }
-  .row-actions .icon-btn {
+  }.dsh-remote-ssh-root .row-actions .icon-btn{
     width: 23px;
     height: 23px;
-  }
-  .audit-table td strong {
+  }.dsh-remote-ssh-root .audit-table td strong{
     font-size: 11.5px;
     line-height: 1.4;
-  }
-  .audit-table td p {
+  }.dsh-remote-ssh-root .audit-table td p{
     font-size: 10.5px;
     margin-top: 3px;
     line-height: 1.45;
-  }
-  .audit-status {
+  }.dsh-remote-ssh-root .audit-status{
     font-size: 11px;
-  }
-  .file-topline {
+  }.dsh-remote-ssh-root .file-topline{
     height: 42px;
     font-size: 11.5px;
     padding: 0 14px;
-  }
-  .table-footer {
+  }.dsh-remote-ssh-root .table-footer{
     padding: 9px 14px;
     font-size: 10.5px;
-  }
-  .permission-row {
+  }.dsh-remote-ssh-root .permission-row{
     padding: 11px 16px;
     gap: 10px;
     font-size: 11.5px;
-  }
-  .permission-row > .permission-values {
+  }.dsh-remote-ssh-root .permission-row > .permission-values{
     font-size: 11px;
-  }
-  .permission-row > svg {
+  }.dsh-remote-ssh-root .permission-row > svg{
     width: 15px;
     height: 15px;
-  }
-  @media (max-width: 1100px) {
-    .server-card {
+  }@media (max-width: 1100px){.dsh-remote-ssh-root .server-card{
       padding: 10px 12px;
       gap: 9px;
-    }
-    .server-title .env-tag {
+    }.dsh-remote-ssh-root .server-title .env-tag{
       max-width: 75px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
   }
-}
-
-@layer utilities {
-  .app,
-  .main-shell,
-  main,
-  .panel,
-  .file-surface {
+}@layer utilities{.dsh-remote-ssh-root .app,
+  .dsh-remote-ssh-root .main-shell,
+  .dsh-remote-ssh-root main,
+  .dsh-remote-ssh-root .panel,
+  .dsh-remote-ssh-root .file-surface{
     min-width: 0;
-  }
-  .sidebar .nav-item {
+  }.dsh-remote-ssh-root .sidebar .nav-item{
     position: relative;
-  }
-  .audit-toolbar {
+  }.dsh-remote-ssh-root .audit-toolbar{
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(160px, 240px) auto;
     gap: 12px;
-  }
-  .audit-filters {
+  }.dsh-remote-ssh-root .audit-filters{
     min-width: 0;
     width: max-content;
     max-width: 100%;
-  }
-  .audit-search {
+  }.dsh-remote-ssh-root .audit-search{
     width: auto;
     min-width: 0;
     margin-left: 0;
-  }
-  .audit-table,
-  .file-table {
+  }.dsh-remote-ssh-root .audit-table,
+  .dsh-remote-ssh-root .file-table{
     table-layout: fixed;
     width: 100%;
     min-width: 0;
-  }
-  .audit-table .audit-col-operation {
+  }.dsh-remote-ssh-root .audit-table .audit-col-operation{
     width: auto;
-  }
-  .audit-table .audit-col-server {
+  }.dsh-remote-ssh-root .audit-table .audit-col-server{
     width: 110px;
-  }
-  .audit-table .audit-col-source {
+  }.dsh-remote-ssh-root .audit-table .audit-col-source{
     width: 82px;
-  }
-  .audit-table .audit-col-result {
+  }.dsh-remote-ssh-root .audit-table .audit-col-result{
     width: 64px;
-  }
-  .audit-table .audit-col-duration {
+  }.dsh-remote-ssh-root .audit-table .audit-col-duration{
     width: 88px;
-  }
-  .audit-table .audit-col-time {
+  }.dsh-remote-ssh-root .audit-table .audit-col-time{
     width: 108px;
-  }
-  .audit-table th,
-  .audit-table td {
+  }.dsh-remote-ssh-root .audit-table th,
+  .dsh-remote-ssh-root .audit-table td{
     min-width: 0;
-  }
-  .audit-table td:first-child {
+  }.dsh-remote-ssh-root .audit-table td:first-child{
     max-width: none;
-  }
-  .audit-table td p {
+  }.dsh-remote-ssh-root .audit-table td p{
     width: 100%;
     max-width: none;
-  }
-  .audit-table td strong,
-  .audit-server-name {
+  }.dsh-remote-ssh-root .audit-table td strong,
+  .dsh-remote-ssh-root .audit-server-name{
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .audit-server-source,
-  .audit-inline-context,
-  .audit-inline-duration {
+  }.dsh-remote-ssh-root .audit-server-source,
+  .dsh-remote-ssh-root .audit-inline-context,
+  .dsh-remote-ssh-root .audit-inline-duration{
     display: none;
-  }
-  .compact-time {
+  }.dsh-remote-ssh-root .compact-time{
     display: flex;
     flex-direction: column;
     gap: 1px;
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     white-space: nowrap;
-  }
-  .compact-date {
+  }.dsh-remote-ssh-root .compact-date{
     color: var(--text-secondary);
-  }
-  .compact-clock {
+  }.dsh-remote-ssh-root .compact-clock{
     color: var(--text-tertiary);
     font-size: 10.5px;
-  }
-  .file-table .file-col-name {
+  }.dsh-remote-ssh-root .file-table .file-col-name{
     width: auto;
-  }
-  .file-table .file-col-size {
+  }.dsh-remote-ssh-root .file-table .file-col-size{
     width: 87px;
-  }
-  .file-table .file-col-permission {
+  }.dsh-remote-ssh-root .file-table .file-col-permission{
     width: 65px;
-  }
-  .file-table .file-col-time {
+  }.dsh-remote-ssh-root .file-table .file-col-time{
     width: 108px;
-  }
-  .file-table .file-col-actions {
+  }.dsh-remote-ssh-root .file-table .file-col-actions{
     width: 103px;
-  }
-  .file-name {
+  }.dsh-remote-ssh-root .file-name{
     width: 100%;
     min-width: 0;
-  }
-  .file-name-label {
+  }.dsh-remote-ssh-root .file-name-label{
     display: block;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .file-name .tag {
+  }.dsh-remote-ssh-root .file-name .tag{
     flex-shrink: 0;
-  }
-  .file-table .row-actions {
+  }.dsh-remote-ssh-root .file-table .row-actions{
     justify-content: flex-start;
-  }
-  .editor-head > span {
+  }.dsh-remote-ssh-root .editor-head > span{
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .editor-head > div {
+  }.dsh-remote-ssh-root .editor-head > div{
     flex-shrink: 0;
-  }
-  .terminal-tabs {
+  }.dsh-remote-ssh-root .terminal-tabs{
     overflow-x: auto;
-  }
-  .terminal-tabs > button {
+  }.dsh-remote-ssh-root .terminal-tabs > button{
     flex-shrink: 0;
-  }
-  .terminal-tabs > .terminal-expand {
+  }.dsh-remote-ssh-root .terminal-tabs > .terminal-expand{
     position: sticky;
     right: 0;
-  }
-  .permission-row {
+  }.dsh-remote-ssh-root .permission-row{
     min-width: 0;
-  }
-  .permission-row > span:first-of-type {
+  }.dsh-remote-ssh-root .permission-row > span:first-of-type{
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .permission-values {
+  }.dsh-remote-ssh-root .permission-values{
     flex-shrink: 0;
-  }
-  @media (max-width: 1180px) {
-    .app {
+  }@media (max-width: 1180px){.dsh-remote-ssh-root .app{
       grid-template-columns: 152px minmax(0, 1fr);
-    }
-    .window-brand {
+    }.dsh-remote-ssh-root .window-brand{
       width: 151px;
-    }
-    main {
+    }.dsh-remote-ssh-root main{
       padding: 23px 22px 30px;
-    }
-    .sidebar {
+    }.dsh-remote-ssh-root .sidebar{
       padding: 14px 9px;
-    }
-    .nav-item {
+    }.dsh-remote-ssh-root .nav-item{
       padding: 0 10px;
-    }
-    .audit-table .audit-col-source {
+    }.dsh-remote-ssh-root .audit-table .audit-col-source{
       display: none;
-    }
-    .audit-server-source {
+    }.dsh-remote-ssh-root .audit-server-source{
       display: block;
       margin-top: 3px;
       font-size: 10.5px;
       color: var(--text-tertiary);
-    }
-    .audit-table .audit-col-server {
+    }.dsh-remote-ssh-root .audit-table .audit-col-server{
       width: 100px;
-    }
-    .audit-table .audit-col-duration {
+    }.dsh-remote-ssh-root .audit-table .audit-col-duration{
       width: 82px;
-    }
-    .audit-toolbar {
+    }.dsh-remote-ssh-root .audit-toolbar{
       grid-template-columns: minmax(0, 1fr) minmax(150px, 210px) auto;
       gap: 9px;
-    }
-    .audit-filters [role="tab"] {
+    }.dsh-remote-ssh-root .audit-filters [role="tab"]{
       padding-left: 10px;
       padding-right: 10px;
     }
-  }
-  @media (max-width: 1050px) {
-    .app {
+  }@media (max-width: 1050px){.dsh-remote-ssh-root .app{
       grid-template-columns: 62px minmax(0, 1fr);
-    }
-    .sidebar {
+    }.dsh-remote-ssh-root .sidebar{
       padding: 15px 8px;
-    }
-    .sidebar .nav-item {
+    }.dsh-remote-ssh-root .sidebar .nav-item{
       height: 38px;
       padding: 0;
       justify-content: center;
       border-radius: 7px;
-    }
-    .sidebar .nav-item > span {
+    }.dsh-remote-ssh-root .sidebar .nav-item > span{
       display: none;
-    }
-    .sidebar .nav-item > .status-dot {
+    }.dsh-remote-ssh-root .sidebar .nav-item > .status-dot{
       display: block;
       position: absolute;
       right: 7px;
@@ -2153,197 +1739,141 @@
       margin: 0;
       width: 4px;
       height: 4px;
-    }
-    main {
+    }.dsh-remote-ssh-root main{
       padding: 22px 22px 30px;
-    }
-    .page-heading {
+    }.dsh-remote-ssh-root .page-heading{
       margin-bottom: 21px;
-    }
-    .toolbar {
+    }.dsh-remote-ssh-root .toolbar{
       flex-wrap: wrap;
       gap: 8px;
-    }
-    .toolbar .path-input {
+    }.dsh-remote-ssh-root .toolbar .path-input{
       flex: 1 1 calc(100% - 88px);
       min-width: 100px;
-    }
-    .server-title {
+    }.dsh-remote-ssh-root .server-title{
       min-width: 0;
-    }
-    .server-title > button {
+    }.dsh-remote-ssh-root .server-title > button{
       min-width: 0;
-    }
-    .server-title .env-tag {
+    }.dsh-remote-ssh-root .server-title .env-tag{
       flex-shrink: 0;
     }
-  }
-  @media (max-width: 920px) {
-    .audit-toolbar {
+  }@media (max-width: 920px){.dsh-remote-ssh-root .audit-toolbar{
       grid-template-columns: minmax(0, 1fr) auto;
       row-gap: 11px;
-    }
-    .audit-filters {
+    }.dsh-remote-ssh-root .audit-filters{
       grid-column: 1/-1;
-    }
-    .audit-search {
+    }.dsh-remote-ssh-root .audit-search{
       grid-column: 1;
-    }
-    .audit-toolbar > .btn {
+    }.dsh-remote-ssh-root .audit-toolbar > .btn{
       grid-column: 2;
-    }
-    .audit-table .audit-col-server {
+    }.dsh-remote-ssh-root .audit-table .audit-col-server{
       display: none;
-    }
-    .audit-inline-context {
+    }.dsh-remote-ssh-root .audit-inline-context{
       display: flex;
       gap: 7px;
       margin-top: 4px;
       font-size: 10.5px;
       color: var(--text-tertiary);
       min-width: 0;
-    }
-    .audit-inline-context > span:first-child {
+    }.dsh-remote-ssh-root .audit-inline-context > span:first-child{
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .audit-inline-context > span:last-child {
+    }.dsh-remote-ssh-root .audit-inline-context > span:last-child{
       flex-shrink: 0;
-    }
-    .audit-table .audit-col-duration {
+    }.dsh-remote-ssh-root .audit-table .audit-col-duration{
       width: 78px;
-    }
-    .audit-table .audit-col-time {
+    }.dsh-remote-ssh-root .audit-table .audit-col-time{
       width: 102px;
-    }
-    .file-topline .inline-search input {
+    }.dsh-remote-ssh-root .file-topline .inline-search input{
       width: 125px;
     }
-  }
-  @media (max-width: 820px) {
-    main {
+  }@media (max-width: 820px){.dsh-remote-ssh-root main{
       padding: 19px 17px 26px;
-    }
-    h1 {
+    }.dsh-remote-ssh-root h1{
       font-size: 20px;
-    }
-    .page-heading {
+    }.dsh-remote-ssh-root .page-heading{
       gap: 12px;
-    }
-    .page-actions {
+    }.dsh-remote-ssh-root .page-actions{
       gap: 7px;
-    }
-    .audit-table .audit-col-duration {
+    }.dsh-remote-ssh-root .audit-table .audit-col-duration{
       display: none;
-    }
-    .audit-inline-duration {
+    }.dsh-remote-ssh-root .audit-inline-duration{
       display: block;
       margin-top: 4px;
       font-size: 10.5px;
       color: var(--text-tertiary);
       white-space: nowrap;
-    }
-    .audit-table .audit-col-result {
+    }.dsh-remote-ssh-root .audit-table .audit-col-result{
       width: 78px;
-    }
-    .audit-table td,
-    .audit-table th {
+    }.dsh-remote-ssh-root .audit-table td,
+  .dsh-remote-ssh-root .audit-table th{
       padding-left: 12px;
       padding-right: 12px;
-    }
-    .file-table .file-col-actions {
+    }.dsh-remote-ssh-root .file-table .file-col-actions{
       width: 94px;
-    }
-    .service-details {
+    }.dsh-remote-ssh-root .service-details{
       gap: 26px;
-    }
-    .setting-row {
+    }.dsh-remote-ssh-root .setting-row{
       gap: 14px;
-    }
-    .permission-row {
+    }.dsh-remote-ssh-root .permission-row{
       flex-wrap: wrap;
-    }
-    .permission-row > .permission-values {
+    }.dsh-remote-ssh-root .permission-row > .permission-values{
       flex: 1;
       white-space: normal;
       text-align: right;
-    }
-    .server-card {
+    }.dsh-remote-ssh-root .server-card{
       gap: 8px;
-    }
-    .server-state {
+    }.dsh-remote-ssh-root .server-state{
       width: 57px;
       font-size: 10.5px;
-    }
-    .server-card .icon-btn {
+    }.dsh-remote-ssh-root .server-card .icon-btn{
       width: 24px;
       height: 24px;
     }
-  }
-  @media (max-width: 640px) {
-    .app {
+  }@media (max-width: 640px){.dsh-remote-ssh-root .app{
       grid-template-columns: 54px minmax(0, 1fr);
-    }
-    main {
+    }.dsh-remote-ssh-root main{
       padding: 17px 12px 24px;
-    }
-    .sidebar {
+    }.dsh-remote-ssh-root .sidebar{
       padding-left: 5px;
       padding-right: 5px;
-    }
-    .server-avatar {
+    }.dsh-remote-ssh-root .server-avatar{
       display: none;
-    }
-    .server-state {
+    }.dsh-remote-ssh-root .server-state{
       display: none;
-    }
-    .server-title .env-tag {
+    }.dsh-remote-ssh-root .server-title .env-tag{
       max-width: 65px;
-    }
-    .page-actions .server-select > svg:first-child {
+    }.dsh-remote-ssh-root .page-actions .server-select > svg:first-child{
       display: none;
-    }
-    .server-select [role="combobox"] {
+    }.dsh-remote-ssh-root .server-select [role="combobox"]{
       width: 155px;
       min-width: 0;
-    }
-    .form-grid {
+    }.dsh-remote-ssh-root .form-grid{
       grid-template-columns: 1fr;
-    }
-    .table-footer > span {
+    }.dsh-remote-ssh-root .table-footer > span{
       display: none;
-    }
-    .window-controls button {
+    }.dsh-remote-ssh-root .window-controls button{
       width: 35px;
-    }
-    .window-brand {
+    }.dsh-remote-ssh-root .window-brand{
       padding-left: 15px;
       width: auto;
     }
   }
-}
-
-@layer utilities {
-  .app {
+}@layer utilities{.dsh-remote-ssh-root .app{
     grid-template-rows: 36px minmax(0, 1fr);
-  }
-  .window-bar {
+  }.dsh-remote-ssh-root .window-bar{
     height: 36px;
     min-height: 36px;
-  }
-  .window-controls button {
+  }.dsh-remote-ssh-root .window-controls button{
     width: 38px;
-  }
-  .main-shell {
+  }.dsh-remote-ssh-root .main-shell{
     display: flex;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-  }
-  .main-shell > .page-heading,
-  .terminal-heading {
+  }.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
     height: 56px;
     min-height: 56px;
     flex-shrink: 0;
@@ -2354,21 +1884,17 @@
     background: var(--surface-3);
     border-bottom: 1px solid var(--hairline);
     gap: 18px;
-  }
-  .page-heading h1 {
+  }.dsh-remote-ssh-root .page-heading h1{
     font-size: 18px;
     line-height: 1.3;
     letter-spacing: -0.025em;
     white-space: nowrap;
-  }
-  .page-heading .btn {
+  }.dsh-remote-ssh-root .page-heading .btn{
     height: 30px;
-  }
-  .page-heading .page-actions {
+  }.dsh-remote-ssh-root .page-heading .page-actions{
     min-width: 0;
     gap: 10px;
-  }
-  main.page-content {
+  }.dsh-remote-ssh-root main.page-content{
     flex: 1;
     min-height: 0;
     min-width: 0;
@@ -2378,94 +1904,77 @@
     overflow: auto;
     padding: 20px 28px 28px;
     overscroll-behavior: contain;
-  }
-  main.page-content.audit-page {
+  }.dsh-remote-ssh-root main.page-content.audit-page{
     display: flex;
     flex-direction: column;
     overflow: hidden;
-  }
-  .audit-page > .preview-banner,
-  .audit-page > .error-inline,
-  .audit-page > .audit-toolbar {
+  }.dsh-remote-ssh-root .audit-page > .preview-banner,
+  .dsh-remote-ssh-root .audit-page > .error-inline,
+  .dsh-remote-ssh-root .audit-page > .audit-toolbar{
     flex-shrink: 0;
-  }
-  .audit-page > .panel {
+  }.dsh-remote-ssh-root .audit-page > .panel{
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-  }
-  .audit-page .file-topline {
+  }.dsh-remote-ssh-root .audit-page .file-topline{
     flex-shrink: 0;
-  }
-  .audit-page .table-scroll {
+  }.dsh-remote-ssh-root .audit-page .table-scroll{
     flex: 1;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-  }
-  .audit-load-status {
+  }.dsh-remote-ssh-root .audit-load-status{
     padding: 16px;
     text-align: center;
     color: var(--ink-tertiary);
     font-size: 12px;
-  }
-  .command-list-editors {
+  }.dsh-remote-ssh-root .command-list-editors{
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
     margin-top: 16px;
-  }
-  .command-list-editors label {
+  }.dsh-remote-ssh-root .command-list-editors label{
     display: grid;
     gap: 8px;
     min-width: 0;
-  }
-  .audit-page .audit-spacer td {
+  }.dsh-remote-ssh-root .audit-page .audit-spacer td{
     padding: 0;
     border: 0;
-  }
-  .audit-page .audit-table thead th {
+  }.dsh-remote-ssh-root .audit-page .audit-table thead th{
     position: sticky;
     top: 0;
     z-index: 1;
     background: var(--surface-1);
-  }
-  main.page-content.terminal-page {
+  }.dsh-remote-ssh-root main.page-content.terminal-page{
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding: 0;
-  }
-  .terminal-page > .preview-banner {
+  }.dsh-remote-ssh-root .terminal-page > .preview-banner{
     flex-shrink: 0;
     margin: 10px 22px 0;
-  }
-  .terminal-workspace {
+  }.dsh-remote-ssh-root .terminal-workspace{
     display: flex;
     flex-direction: column;
     flex: 1;
     min-width: 0;
     min-height: 0;
     width: 100%;
-  }
-  .terminal-heading-actions {
+  }.dsh-remote-ssh-root .terminal-heading-actions{
     display: flex;
     align-items: center;
     min-width: 0;
     gap: 9px;
-  }
-  .terminal-heading-actions .server-select [role="combobox"] {
+  }.dsh-remote-ssh-root .terminal-heading-actions .server-select [role="combobox"]{
     width: 175px;
     height: 30px;
-  }
-  .terminal-heading-actions .server-select [role="combobox"] > span {
+  }.dsh-remote-ssh-root .terminal-heading-actions .server-select [role="combobox"] > span{
     text-align: left;
     min-width: 0;
     text-overflow: ellipsis;
     overflow: hidden;
-  }
-  .terminal-workspace .terminal-window {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-window{
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -2473,15 +1982,13 @@
     min-width: 0;
     margin: 16px 22px 20px;
     border-radius: 8px;
-  }
-  .terminal-workspace .terminal-tabs {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-tabs{
     flex-shrink: 0;
     height: 38px;
     padding: 0 9px;
     gap: 8px;
     overflow: hidden;
-  }
-  .terminal-tab-list {
+  }.dsh-remote-ssh-root .terminal-tab-list{
     display: flex;
     align-items: center;
     flex: 1;
@@ -2490,18 +1997,15 @@
     gap: 4px;
     overflow-x: auto;
     overflow-y: hidden;
-  }
-  .terminal-tab-group {
+  }.dsh-remote-ssh-root .terminal-tab-group{
     display: flex;
     align-items: center;
     flex-shrink: 0;
     height: 28px;
     border-radius: 5px;
-  }
-  .terminal-tab-group.active {
+  }.dsh-remote-ssh-root .terminal-tab-group.active{
     color: var(--surface-1);
-  }
-  .terminal-tab {
+  }.dsh-remote-ssh-root .terminal-tab{
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2510,23 +2014,20 @@
     min-width: 0;
     color: inherit;
     font-size: 11px;
-  }
-  .terminal-tab-label {
+  }.dsh-remote-ssh-root .terminal-tab-label{
     display: block;
     max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .terminal-tab-close {
+  }.dsh-remote-ssh-root .terminal-tab-close{
     height: 22px;
     width: 22px;
     display: grid;
     place-items: center;
     border-radius: 4px;
     margin-right: 3px;
-  }
-  .terminal-workspace .terminal-expand {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-expand{
     display: grid;
     place-items: center;
     position: static;
@@ -2535,330 +2036,265 @@
     padding: 0;
     border-radius: 4px;
     background: transparent;
-  }
-  .terminal-workspace .terminal-host {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-host{
     flex: 1;
     min-height: 0;
     height: 0;
     max-height: none;
     min-width: 0;
     padding: 12px 10px 8px 15px;
-  }
-  .terminal-workspace .terminal-empty {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-empty{
     flex: 1;
     min-height: 0;
     height: auto;
     gap: 12px;
-  }
-  .terminal-workspace .terminal-status {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-status{
     flex-shrink: 0;
     height: 26px;
-  }
-  .terminal-status > span:last-child {
+  }.dsh-remote-ssh-root .terminal-status > span:last-child{
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-  }
-  .terminal-workspace .terminal-window:fullscreen {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-window:fullscreen{
     margin: 0;
     border: 0;
     border-radius: 0;
-  }
-  .terminal-workspace .terminal-window:fullscreen .terminal-host {
+  }.dsh-remote-ssh-root .terminal-workspace .terminal-window:fullscreen .terminal-host{
     flex: 1;
     height: 0;
     min-height: 0;
     max-height: none;
-  }
-  @media (max-width: 1180px) {
-    .main-shell > .page-heading,
-    .terminal-heading {
+  }@media (max-width: 1180px){.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
       padding: 0 22px;
-    }
-    main.page-content {
+    }.dsh-remote-ssh-root main.page-content{
       padding: 18px 22px 24px;
     }
-  }
-  @media (max-width: 820px) {
-    .main-shell > .page-heading,
-    .terminal-heading {
+  }@media (max-width: 820px){.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
       height: 52px;
       min-height: 52px;
       padding: 0 17px;
       gap: 12px;
-    }
-    main.page-content {
+    }.dsh-remote-ssh-root main.page-content{
       padding: 16px 17px 22px;
-    }
-    .terminal-heading-actions {
+    }.dsh-remote-ssh-root .terminal-heading-actions{
       gap: 7px;
-    }
-    .terminal-heading-actions .server-select > svg {
+    }.dsh-remote-ssh-root .terminal-heading-actions .server-select > svg{
       display: none;
-    }
-    .terminal-heading-actions .server-select [role="combobox"] {
+    }.dsh-remote-ssh-root .terminal-heading-actions .server-select [role="combobox"]{
       width: 145px;
       min-width: 0;
-    }
-    .terminal-workspace .terminal-window {
+    }.dsh-remote-ssh-root .terminal-workspace .terminal-window{
       margin: 12px 17px 17px;
-    }
-    .window-controls button {
+    }.dsh-remote-ssh-root .window-controls button{
       width: 35px;
     }
-  }
-  @media (max-width: 640px) {
-    .main-shell > .page-heading,
-    .terminal-heading {
+  }@media (max-width: 640px){.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
       padding: 0 12px;
-    }
-    main.page-content {
+    }.dsh-remote-ssh-root main.page-content{
       padding: 14px 12px 18px;
-    }
-    .terminal-heading-actions .server-select [role="combobox"] {
+    }.dsh-remote-ssh-root .terminal-heading-actions .server-select [role="combobox"]{
       width: 125px;
-    }
-    .terminal-heading-actions > .icon-btn {
+    }.dsh-remote-ssh-root .terminal-heading-actions > .icon-btn{
       display: none;
-    }
-    .terminal-heading-actions > .btn {
+    }.dsh-remote-ssh-root .terminal-heading-actions > .btn{
       padding-left: 8px;
       padding-right: 8px;
-    }
-    .terminal-workspace .terminal-window {
+    }.dsh-remote-ssh-root .terminal-workspace .terminal-window{
       margin: 10px 12px 14px;
     }
   }
-}
-@layer utilities {
-  :root {
+}@layer utilities{.dsh-remote-ssh-root{
     color-scheme: light;
-  }
-  :root[data-theme="dark"] {
+  }.dsh-remote-ssh-root[data-theme="dark"]{
     color-scheme: dark;
-  }
-  body,
-  button,
-  input,
-  select,
-  textarea {
+  }.dsh-remote-ssh-root,
+  .dsh-remote-ssh-root button,
+  .dsh-remote-ssh-root input,
+  .dsh-remote-ssh-root select,
+  .dsh-remote-ssh-root textarea{
     font-weight: var(--weight-body);
-  }
-  h1,
-  h2,
-  h3 {
+  }.dsh-remote-ssh-root h1,
+  .dsh-remote-ssh-root h2,
+  .dsh-remote-ssh-root h3{
     font-weight: var(--weight-heading);
-  }
-  .app {
+  }.dsh-remote-ssh-root .app{
     border: 0;
     background: var(--surface-0);
-  }
-  .window-bar {
+  }.dsh-remote-ssh-root .window-bar{
     background: var(--surface-0);
     border: 0;
-  }
-  .window-brand,
-  .window-controls button {
+  }.dsh-remote-ssh-root .window-brand,
+  .dsh-remote-ssh-root .window-controls button{
     color: var(--ink-secondary);
-  }
-  .sidebar {
+  }.dsh-remote-ssh-root .sidebar{
     background: var(--surface-1);
     border: 0;
     padding-top: 20px;
-  }
-  .main-shell,
-  main.page-content {
+  }.dsh-remote-ssh-root .main-shell,
+  .dsh-remote-ssh-root main.page-content{
     background: var(--surface-2);
-  }
-  .main-shell > .page-heading,
-  .terminal-heading {
+  }.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
     background: var(--surface-2);
     border: 0;
     height: 68px;
     min-height: 68px;
-  }
-  .nav-item {
+  }.dsh-remote-ssh-root .nav-item{
     border-radius: 10px;
     height: 40px;
     color: var(--ink-secondary);
     font-weight: var(--weight-body);
-  }
-  .nav-item.active {
+  }.dsh-remote-ssh-root .nav-item.active{
     background: var(--color-accent);
     color: var(--color-accent-foreground);
     font-weight: var(--weight-label);
-  }
-  .panel,
-  .file-surface,
-  .editor-panel,
-  .server-list {
+  }.dsh-remote-ssh-root .panel,
+  .dsh-remote-ssh-root .file-surface,
+  .dsh-remote-ssh-root .editor-panel,
+  .dsh-remote-ssh-root .server-list{
     background: var(--surface-3);
     border: 0;
     border-radius: 14px;
-  }
-  .server-card {
+  }.dsh-remote-ssh-root .server-card{
     border-bottom-color: var(--hairline);
-  }
-  .server-title button,
-  .setting-row strong,
-  .panel-heading h3,
-  .data-table td,
-  .file-name,
-  .permission-row {
+  }.dsh-remote-ssh-root .server-title button,
+  .dsh-remote-ssh-root .setting-row strong,
+  .dsh-remote-ssh-root .panel-heading h3,
+  .dsh-remote-ssh-root .data-table td,
+  .dsh-remote-ssh-root .file-name,
+  .dsh-remote-ssh-root .permission-row{
     color: var(--ink);
     font-weight: var(--weight-label);
-  }
-  .server-address,
-  .server-state,
-  .setting-row p,
-  .field-help,
-  .permission-values {
+  }.dsh-remote-ssh-root .server-address,
+  .dsh-remote-ssh-root .server-state,
+  .dsh-remote-ssh-root .setting-row p,
+  .dsh-remote-ssh-root .field-help,
+  .dsh-remote-ssh-root .permission-values{
     color: var(--ink-secondary);
-  }
-  .btn {
+  }.dsh-remote-ssh-root .btn{
     border-color: transparent;
     border-radius: 8px;
     background: var(--surface-3);
     font-weight: var(--weight-body);
-  }
-  .btn.primary {
+  }.dsh-remote-ssh-root .btn.primary{
     border-color: transparent;
-  }
-  .search-box,
-  .path-input,
-  .inline-search,
-  input:not([type="checkbox"]),
-  textarea,
-  [role="combobox"] {
+  }.dsh-remote-ssh-root .search-box,
+  .dsh-remote-ssh-root .path-input,
+  .dsh-remote-ssh-root .inline-search,
+  .dsh-remote-ssh-root input:not([type="checkbox"]),
+  .dsh-remote-ssh-root textarea,
+  .dsh-remote-ssh-root[role="combobox"]{
     background: var(--surface-1);
     color: var(--ink);
     border-color: transparent;
     border-radius: 8px;
     outline: none;
-  }
-  input:focus,
-  input:focus-visible,
-  select:focus,
-  textarea:focus,
-  textarea:focus-visible,
-  [role="combobox"]:focus-visible {
+  }.dsh-remote-ssh-root input:focus,
+  .dsh-remote-ssh-root input:focus-visible,
+  .dsh-remote-ssh-root select:focus,
+  .dsh-remote-ssh-root textarea:focus,
+  .dsh-remote-ssh-root textarea:focus-visible,
+  .dsh-remote-ssh-root[role="combobox"]:focus-visible{
     outline: none;
     border-color: transparent;
     box-shadow: var(--focus-shadow) !important;
-  }
-  .search-box:focus-within,
-  .path-input:focus-within,
-  .inline-search:focus-within {
+  }.dsh-remote-ssh-root .search-box:focus-within,
+  .dsh-remote-ssh-root .path-input:focus-within,
+  .dsh-remote-ssh-root .inline-search:focus-within{
     box-shadow: var(--focus-shadow);
-  }
-  .search-box input,
-  .path-input input,
-  .inline-search input {
+  }.dsh-remote-ssh-root .search-box input,
+  .dsh-remote-ssh-root .path-input input,
+  .dsh-remote-ssh-root .inline-search input{
     background: transparent;
     box-shadow: none !important;
-  }
-  button:focus-visible,
-  a:focus-visible {
+  }.dsh-remote-ssh-root button:focus-visible,
+  .dsh-remote-ssh-root a:focus-visible{
     outline: none;
     box-shadow: var(--focus-shadow);
-  }
-  .data-table th,
-  .audit-page .audit-table thead th,
-  .table-footer,
-  .editor-head,
-  .modal-foot {
+  }.dsh-remote-ssh-root .data-table th,
+  .dsh-remote-ssh-root .audit-page .audit-table thead th,
+  .dsh-remote-ssh-root .table-footer,
+  .dsh-remote-ssh-root .editor-head,
+  .dsh-remote-ssh-root .modal-foot{
     background: var(--surface-2);
     color: var(--ink-secondary);
-  }
-  .modal,
-  [role="dialog"],
-  [role="listbox"],
-  [role="menu"] {
+  }.dsh-remote-ssh-root .modal,
+  .dsh-remote-ssh-root[role="dialog"],
+  .dsh-remote-ssh-root[role="listbox"],
+  .dsh-remote-ssh-root[role="menu"]{
     background: var(--surface-3);
     color: var(--ink);
     border-color: var(--hairline);
-  }
-  .settings-layout {
+  }.dsh-remote-ssh-root .settings-layout{
     width: min(100%, 900px);
     max-width: 900px;
     margin: 14px auto 0;
     gap: 30px;
     padding-bottom: 16px;
-  }
-  .settings-intro {
+  }.dsh-remote-ssh-root .settings-intro{
     display: flex;
     justify-content: space-between;
     gap: 20px;
     align-items: center;
     padding-bottom: 4px;
-  }
-  .eyebrow {
+  }.dsh-remote-ssh-root .eyebrow{
     font-size: 11px;
     letter-spacing: 0.12em;
-  }
-  .settings-intro h2 {
+  }.dsh-remote-ssh-root .settings-intro h2{
     font-size: 26px;
     letter-spacing: -0.04em;
     margin: 6px 0 8px;
-  }
-  .settings-intro p,
-  .settings-section-heading p {
+  }.dsh-remote-ssh-root .settings-intro p,
+  .dsh-remote-ssh-root .settings-section-heading p{
     color: var(--ink-secondary);
     font-size: 12px;
-  }
-  .settings-saved {
+  }.dsh-remote-ssh-root .settings-saved{
     display: inline-flex;
     gap: 6px;
     align-items: center;
     color: var(--ink-tertiary);
     font-size: 11px;
     white-space: nowrap;
-  }
-  .settings-section-heading {
+  }.dsh-remote-ssh-root .settings-section-heading{
     display: flex;
     align-items: center;
     gap: 11px;
     margin: 0 0 12px 4px;
-  }
-  .settings-section-heading > span {
+  }.dsh-remote-ssh-root .settings-section-heading > span{
     display: grid;
     place-items: center;
     width: 36px;
     height: 36px;
     border-radius: 11px;
     background: var(--surface-1);
-  }
-  .settings-section-heading h3 {
+  }.dsh-remote-ssh-root .settings-section-heading h3{
     font-size: 14px;
     margin-bottom: 2px;
     font-weight: var(--weight-label);
-  }
-  .settings-section-heading p {
+  }.dsh-remote-ssh-root .settings-section-heading p{
     font-size: 11px;
     color: var(--ink-tertiary);
-  }
-  .settings-card {
+  }.dsh-remote-ssh-root .settings-card{
     background: var(--surface-3);
     border-radius: 16px;
     padding: 2px 22px;
-  }
-  .setting-row {
+  }.dsh-remote-ssh-root .setting-row{
     min-height: 79px;
     padding: 17px 0;
     gap: 24px;
     border-bottom: 1px solid var(--surface-1);
-  }
-  .setting-row strong {
+  }.dsh-remote-ssh-root .setting-row strong{
     font-size: 13px;
     font-weight: var(--weight-label);
-  }
-  .setting-row p {
+  }.dsh-remote-ssh-root .setting-row p{
     font-size: 11px;
     margin-top: 5px;
     line-height: 1.6;
-  }
-  .setting-select {
+  }.dsh-remote-ssh-root .setting-select{
     width: 152px;
     flex-shrink: 0;
     padding: 9px 12px;
@@ -2868,16 +2304,14 @@
     color: var(--ink-secondary);
     font-size: 12px;
     cursor: pointer;
-  }
-  .theme-options {
+  }.dsh-remote-ssh-root .theme-options{
     display: flex;
     gap: 4px;
     padding: 4px;
     border-radius: 10px;
     background: var(--surface-1);
     flex-shrink: 0;
-  }
-  .theme-options button {
+  }.dsh-remote-ssh-root .theme-options button{
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2889,12 +2323,10 @@
     transition:
       background 0.18s,
       box-shadow 0.18s;
-  }
-  .theme-options .selected {
+  }.dsh-remote-ssh-root .theme-options .selected{
     color: var(--color-accent-foreground);
     background: var(--surface-3);
-  }
-  .setting-switch {
+  }.dsh-remote-ssh-root .setting-switch{
     position: relative;
     width: 36px;
     height: 21px;
@@ -2902,48 +2334,40 @@
     flex-shrink: 0;
     border-radius: 20px;
     transition: background 0.18s;
-  }
-  .setting-switch span {
+  }.dsh-remote-ssh-root .setting-switch span{
     display: block;
     width: 15px;
     height: 15px;
     border-radius: 50%;
     transition: transform 0.18s;
-  }
-  .setting-switch[aria-checked="true"] span {
+  }.dsh-remote-ssh-root .setting-switch[aria-checked="true"] span{
     transform: translateX(15px);
-  }
-  .settings-footer {
+  }.dsh-remote-ssh-root .settings-footer{
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 4px;
     color: var(--ink-tertiary);
     font-size: 11px;
-  }
-  .version-pill {
+  }.dsh-remote-ssh-root .version-pill{
     margin-left: 8px;
     background: var(--surface-1);
     padding: 3px 7px;
     border-radius: 5px;
-  }
-  .settings-footer .text-btn {
+  }.dsh-remote-ssh-root .settings-footer .text-btn{
     font-size: 11px;
     color: var(--ink-secondary);
-  }
-  [data-density="comfortable"] .server-card {
+  }.dsh-remote-ssh-root[data-density="comfortable"] .server-card{
     min-height: 76px;
     padding-top: 17px;
     padding-bottom: 17px;
-  }
-  [data-motion="false"] *,
-  [data-motion="false"] *::before,
-  [data-motion="false"] *::after {
+  }.dsh-remote-ssh-root[data-motion="false"] *,
+  .dsh-remote-ssh-root[data-motion="false"] *::before,
+  .dsh-remote-ssh-root[data-motion="false"] *::after{
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
-  }
-  [data-theme="dark"]
+  }.dsh-remote-ssh-root[data-theme="dark"]
     :is(
       strong,
       .font-medium,
@@ -2951,198 +2375,148 @@
       .section-label,
       .nav-item.active,
       .window-brand
-    ) {
+    ){
     font-weight: 460;
-  }
-  [data-theme="dark"] :is(h1, h2, h3, .font-bold) {
+  }.dsh-remote-ssh-root[data-theme="dark"] :is(h1, h2, h3, .font-bold){
     font-weight: 560;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+  }@media (prefers-reduced-motion: reduce){.dsh-remote-ssh-root *,
+  .dsh-remote-ssh-root *::before,
+  .dsh-remote-ssh-root *::after{
       transition: none !important;
       animation: none !important;
     }
-  }
-  @media (max-width: 760px) {
-    .settings-layout {
+  }@media (max-width: 760px){.dsh-remote-ssh-root .settings-layout{
       margin-top: 4px;
       gap: 24px;
-    }
-    .settings-intro {
+    }.dsh-remote-ssh-root .settings-intro{
       align-items: flex-start;
-    }
-    .settings-intro h2 {
+    }.dsh-remote-ssh-root .settings-intro h2{
       font-size: 22px;
-    }
-    .settings-saved {
+    }.dsh-remote-ssh-root .settings-saved{
       margin-top: 5px;
-    }
-    .settings-card {
+    }.dsh-remote-ssh-root .settings-card{
       padding: 0 16px;
-    }
-    .setting-row {
+    }.dsh-remote-ssh-root .setting-row{
       flex-wrap: wrap;
       gap: 12px;
-    }
-    .setting-row > div:first-child {
+    }.dsh-remote-ssh-root .setting-row > div:first-child{
       flex: 1;
       min-width: 190px;
-    }
-    .theme-options {
+    }.dsh-remote-ssh-root .theme-options{
       flex-wrap: wrap;
     }
   }
-}
-@layer utilities {
-  [data-theme="dark"] .font-semibold {
+}@layer utilities{.dsh-remote-ssh-root[data-theme="dark"] .font-semibold{
     font-weight: 560;
-  }
-  [data-theme="dark"] .field-help {
+  }.dsh-remote-ssh-root[data-theme="dark"] .field-help{
     color: var(--ink-secondary);
-  }
-  [data-theme="dark"] .preview-banner {
+  }.dsh-remote-ssh-root[data-theme="dark"] .preview-banner{
     border-color: transparent;
-  }
-  [data-theme="dark"] .server-avatar {
+  }.dsh-remote-ssh-root[data-theme="dark"] .server-avatar{
+    background: var(--surface-1);
+  }.dsh-remote-ssh-root[data-theme="dark"] .tag{
     background: var(--surface-1);
   }
-  [data-theme="dark"] .tag {
-    background: var(--surface-1);
-  }
-}
-
-@layer utilities {
-}
-@layer utilities {
-  .app {
+}@layer utilities{
+}@layer utilities{.dsh-remote-ssh-root .app{
     grid-template-columns: 168px minmax(0, 1fr);
-  }
-  .window-brand {
+  }.dsh-remote-ssh-root .window-brand{
     width: 168px;
-  }
-  .sidebar {
+  }.dsh-remote-ssh-root .sidebar{
     padding: 12px 10px;
-  }
-  .nav-item {
+  }.dsh-remote-ssh-root .nav-item{
     height: 36px;
     border-radius: 7px;
-  }
-  .main-shell > .page-heading,
-  .terminal-heading {
+  }.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
     height: 54px;
     min-height: 54px;
     padding: 0 22px;
-  }
-  main.page-content {
+  }.dsh-remote-ssh-root main.page-content{
     padding: 14px 22px 22px;
-  }
-  .panel,
-  .file-surface,
-  .editor-panel,
-  .server-list {
+  }.dsh-remote-ssh-root .panel,
+  .dsh-remote-ssh-root .file-surface,
+  .dsh-remote-ssh-root .editor-panel,
+  .dsh-remote-ssh-root .server-list{
     border-radius: 10px;
     box-shadow: none;
-  }
-  .btn {
+  }.dsh-remote-ssh-root .btn{
     box-shadow: none;
     background: var(--surface-3);
-  }
-  .nav-item.active {
+  }.dsh-remote-ssh-root .nav-item.active{
     color: var(--color-accent-foreground);
     background: var(--color-accent);
-  }
-  .server-avatar.blue {
+  }.dsh-remote-ssh-root .server-avatar.blue{
     background: var(--surface-1);
-  }
-  [data-density="comfortable"] .server-card {
+  }.dsh-remote-ssh-root[data-density="comfortable"] .server-card{
     min-height: 66px;
     padding-top: 12px;
     padding-bottom: 12px;
-  }
-  .settings-layout {
+  }.dsh-remote-ssh-root .settings-layout{
     width: 100%;
     max-width: none;
     margin: 0 auto;
     gap: 20px;
     padding-bottom: 0;
-  }
-  .settings-group-title {
+  }.dsh-remote-ssh-root .settings-group-title{
     margin: 0 0 9px;
     font-size: 13px;
     line-height: 20px;
     font-weight: var(--weight-label);
     letter-spacing: 0;
-  }
-  .settings-advanced > summary {
+  }.dsh-remote-ssh-root .settings-advanced > summary{
     display: flex;
     align-items: center;
     gap: 6px;
     width: fit-content;
     cursor: pointer;
     list-style: none;
-  }
-  .settings-advanced[open] > summary svg {
+  }.dsh-remote-ssh-root .settings-advanced[open] > summary svg{
     transform: rotate(90deg);
-  }
-  .settings-card {
+  }.dsh-remote-ssh-root .settings-card{
     padding: 0 18px;
     border-radius: 10px;
     background: var(--surface-1);
     box-shadow: none;
-  }
-  .setting-row {
+  }.dsh-remote-ssh-root .setting-row{
     min-height: 65px;
     padding: 13px 0;
     gap: 20px;
     border-bottom-color: var(--hairline);
-  }
-  .setting-row strong {
+  }.dsh-remote-ssh-root .setting-row strong{
     font-size: 13px;
-  }
-  .setting-row p {
+  }.dsh-remote-ssh-root .setting-row p{
     margin-top: 3px;
     font-size: 12px;
-  }
-  .setting-select {
+  }.dsh-remote-ssh-root .setting-select{
     background: transparent;
     color: var(--ink);
     width: 170px;
     padding: 8px 10px;
     text-align: right;
     border-radius: 7px;
-  }
-  .setting-select:disabled {
+  }.dsh-remote-ssh-root .setting-select:disabled{
     opacity: 0.5;
     cursor: wait;
-  }
-  .settings-layout[aria-busy="true"] :disabled {
+  }.dsh-remote-ssh-root .settings-layout[aria-busy="true"] :disabled{
     opacity: 1;
-  }
-  .setting-switch {
+  }.dsh-remote-ssh-root .setting-switch{
     border-radius: 6px;
-  }
-  .setting-switch span {
+  }.dsh-remote-ssh-root .setting-switch span{
     border-radius: 3px;
-  }
-  .settings-footer {
+  }.dsh-remote-ssh-root .settings-footer{
     padding: 0;
     gap: 14px;
-  }
-  .settings-footer .text-btn {
+  }.dsh-remote-ssh-root .settings-footer .text-btn{
     color: var(--ink-secondary);
-  }
-  .file-topline {
+  }.dsh-remote-ssh-root .file-topline{
     padding: 10px 16px;
     height: auto;
     min-height: 48px;
     gap: 16px;
-  }
-  .file-topline > span {
+  }.dsh-remote-ssh-root .file-topline > span{
     min-width: 0;
-  }
-  .file-topline .inline-search {
+  }.dsh-remote-ssh-root .file-topline .inline-search{
     display: flex;
     align-items: center;
     gap: 7px;
@@ -3155,8 +2529,7 @@
     border-radius: 7px;
     background: var(--surface-1);
     color: var(--ink-secondary);
-  }
-  .file-topline .inline-search input {
+  }.dsh-remote-ssh-root .file-topline .inline-search input{
     width: 100%;
     min-width: 0;
     height: 100%;
@@ -3166,72 +2539,53 @@
     border: 0;
     border-radius: 0;
     color: var(--ink);
-  }
-  .file-topline .inline-search input::placeholder {
+  }.dsh-remote-ssh-root .file-topline .inline-search input::placeholder{
     color: var(--ink-tertiary);
-  }
-  .file-table th,
-  .file-table td {
+  }.dsh-remote-ssh-root .file-table th,
+  .dsh-remote-ssh-root .file-table td{
     padding-left: 16px;
     padding-right: 16px;
-  }
-  .file-table td {
+  }.dsh-remote-ssh-root .file-table td{
     height: 50px;
-  }
-  [data-theme="dark"] .server-avatar.blue {
+  }.dsh-remote-ssh-root[data-theme="dark"] .server-avatar.blue{
     background: var(--surface-1);
-  }
-  @media (max-width: 1050px) {
-    .app {
+  }@media (max-width: 1050px){.dsh-remote-ssh-root .app{
       grid-template-columns: 62px minmax(0, 1fr);
     }
-  }
-  @media (max-width: 760px) {
-    main.page-content {
+  }@media (max-width: 760px){.dsh-remote-ssh-root main.page-content{
       padding: 12px 14px 18px;
-    }
-    .main-shell > .page-heading,
-    .terminal-heading {
+    }.dsh-remote-ssh-root .main-shell > .page-heading,
+  .dsh-remote-ssh-root .terminal-heading{
       padding: 0 14px;
-    }
-    .settings-layout {
+    }.dsh-remote-ssh-root .settings-layout{
       gap: 17px;
-    }
-    .settings-card {
+    }.dsh-remote-ssh-root .settings-card{
       padding: 0 14px;
-    }
-    .setting-row {
+    }.dsh-remote-ssh-root .setting-row{
       gap: 10px;
-    }
-    .setting-row > div:first-child {
+    }.dsh-remote-ssh-root .setting-row > div:first-child{
       min-width: 150px;
-    }
-    .setting-select {
+    }.dsh-remote-ssh-root .setting-select{
       width: 145px;
-    }
-    .file-topline {
+    }.dsh-remote-ssh-root .file-topline{
       padding: 8px 12px;
     }
   }
-}
-@layer utilities {
-  .btn,
-  .icon-btn,
-  .nav-item,
-  input:not([type="checkbox"]),
-  textarea,
-  .search-box,
-  .path-input {
+}@layer utilities{.dsh-remote-ssh-root .btn,
+  .dsh-remote-ssh-root .icon-btn,
+  .dsh-remote-ssh-root .nav-item,
+  .dsh-remote-ssh-root input:not([type="checkbox"]),
+  .dsh-remote-ssh-root textarea,
+  .dsh-remote-ssh-root .search-box,
+  .dsh-remote-ssh-root .path-input{
     border-radius: 4px;
-  }
-  .panel,
-  .file-surface,
-  .editor-panel,
-  .server-list,
-  .settings-card {
+  }.dsh-remote-ssh-root .panel,
+  .dsh-remote-ssh-root .file-surface,
+  .dsh-remote-ssh-root .editor-panel,
+  .dsh-remote-ssh-root .server-list,
+  .dsh-remote-ssh-root .settings-card{
     border-radius: 8px;
-  }
-  .nav-item.active::before {
+  }.dsh-remote-ssh-root .nav-item.active::before{
     content: "";
     position: absolute;
     left: 0;
@@ -3240,9 +2594,8 @@
     width: 3px;
     border-radius: 2px;
     background: var(--primary);
-  }
-  .app-select,
-  .setting-select[role="combobox"] {
+  }.dsh-remote-ssh-root .app-select,
+  .dsh-remote-ssh-root .setting-select[role="combobox"]{
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
@@ -3262,45 +2615,37 @@
     transition:
       background 0.12s,
       box-shadow 0.12s;
-  }
-  .app-select[data-state="open"],
-  .app-select:focus-visible {
+  }.dsh-remote-ssh-root .app-select[data-state="open"],
+  .dsh-remote-ssh-root .app-select:focus-visible{
     outline: none;
     box-shadow: var(--focus-shadow) !important;
-  }
-  .app-select > span {
+  }.dsh-remote-ssh-root .app-select > span{
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .setting-select[role="combobox"] {
+  }.dsh-remote-ssh-root .setting-select[role="combobox"]{
     width: 180px;
     flex-shrink: 0;
-  }
-  .app-select-menu[role="listbox"] {
+  }.dsh-remote-ssh-root .app-select-menu[role="listbox"]{
     max-height: min(320px, var(--radix-select-content-available-height));
     min-width: var(--radix-select-trigger-width);
     background: var(--surface-3);
     border: 0;
     border-radius: 8px;
     padding: 3px;
-  }
-  .app-select-item {
+  }.dsh-remote-ssh-root .app-select-item{
     min-height: 32px;
     margin: 1px 0;
     border-radius: 4px;
     color: var(--ink);
     font-weight: var(--weight-body);
-  }
-  .app-select-item[data-highlighted] {
+  }.dsh-remote-ssh-root .app-select-item[data-highlighted]{
     background: var(--surface-1);
     color: var(--ink);
-  }
-  .app-select-item[data-state="checked"] {
+  }.dsh-remote-ssh-root .app-select-item[data-state="checked"]{
     background: var(--color-accent);
     color: var(--color-accent-foreground);
-  }
-  .app-select-item[data-state="checked"]::before {
+  }.dsh-remote-ssh-root .app-select-item[data-state="checked"]::before{
     content: "";
     position: absolute;
     left: 2px;
@@ -3308,28 +2653,24 @@
     height: 16px;
     border-radius: 2px;
     background: var(--primary);
-  }
-  .mcp-workspace {
+  }.dsh-remote-ssh-root .mcp-workspace{
     display: flex;
     flex-direction: column;
     gap: 18px;
     min-width: 0;
-  }
-  .mcp-service-card,
-  .mcp-client-list,
-  .mcp-manual-card,
-  .mcp-permission-list {
+  }.dsh-remote-ssh-root .mcp-service-card,
+  .dsh-remote-ssh-root .mcp-client-list,
+  .dsh-remote-ssh-root .mcp-manual-card,
+  .dsh-remote-ssh-root .mcp-permission-list{
     background: var(--surface-3);
     border-radius: 8px;
     min-width: 0;
-  }
-  .mcp-service-summary {
+  }.dsh-remote-ssh-root .mcp-service-summary{
     display: flex;
     gap: 12px;
     align-items: center;
     padding: 16px 18px;
-  }
-  .mcp-section-icon {
+  }.dsh-remote-ssh-root .mcp-section-icon{
     display: grid;
     place-items: center;
     width: 36px;
@@ -3337,17 +2678,14 @@
     border-radius: 8px;
     background: var(--surface-1);
     color: var(--primary);
-  }
-  .mcp-service-summary strong {
+  }.dsh-remote-ssh-root .mcp-service-summary strong{
     font-size: 14px;
     font-weight: var(--weight-label);
-  }
-  .mcp-service-summary p {
+  }.dsh-remote-ssh-root .mcp-service-summary p{
     margin-top: 4px;
     font-size: 12px;
     color: var(--ink-secondary);
-  }
-  .mcp-state {
+  }.dsh-remote-ssh-root .mcp-state{
     margin-left: auto;
     display: flex;
     align-items: center;
@@ -3355,8 +2693,7 @@
     font-size: 12px;
     color: var(--ink-secondary);
     white-space: nowrap;
-  }
-  .mcp-service-options {
+  }.dsh-remote-ssh-root .mcp-service-options{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3366,72 +2703,60 @@
     border-radius: 0 0 8px 8px;
     color: var(--ink-secondary);
     font-size: 12px;
-  }
-  .mcp-service-options > span,
-  .mcp-service-options > label {
+  }.dsh-remote-ssh-root .mcp-service-options > span,
+  .dsh-remote-ssh-root .mcp-service-options > label{
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  .mcp-service-options input {
+  }.dsh-remote-ssh-root .mcp-service-options input{
     width: 84px;
     height: 29px;
     padding: 0 8px;
     background: var(--surface-3);
     font-variant-numeric: tabular-nums;
-  }
-  .mcp-service-options .mcp-host-input {
+  }.dsh-remote-ssh-root .mcp-service-options .mcp-host-input{
     width: 160px;
-  }
-  .mcp-remote-address {
+  }.dsh-remote-ssh-root .mcp-remote-address{
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
     padding: 12px 18px;
     font-size: 12px;
-  }
-  .mcp-remote-address input {
+  }.dsh-remote-ssh-root .mcp-remote-address input{
     flex: 1;
     min-width: 220px;
-  }
-  .mcp-transport {
+  }.dsh-remote-ssh-root .mcp-transport{
     margin-left: auto;
     color: var(--ink-tertiary);
     font-size: 11px;
-  }
-  .mcp-section-title {
+  }.dsh-remote-ssh-root .mcp-section-title{
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     margin: 0 0 9px;
-  }
-  .mcp-section-title h2,
-  .mcp-manual-toolbar h2 {
+  }.dsh-remote-ssh-root .mcp-section-title h2,
+  .dsh-remote-ssh-root .mcp-manual-toolbar h2{
     display: flex;
     gap: 8px;
     align-items: center;
     font-size: 13px;
     font-weight: var(--weight-label);
     letter-spacing: 0;
-  }
-  .mcp-section-title > span {
+  }.dsh-remote-ssh-root .mcp-section-title > span{
     color: var(--ink-tertiary);
     font-size: 11px;
-  }
-  .mcp-client-row {
+  }.dsh-remote-ssh-root .mcp-client-row{
     display: flex;
     align-items: center;
     gap: 12px;
     min-height: 65px;
     padding: 10px 18px;
     border-bottom: 1px solid var(--surface-1);
-  }
-  .mcp-client-row:last-child {
+  }.dsh-remote-ssh-root .mcp-client-row:last-child{
     border: 0;
-  }
-  .mcp-brand {
+  }.dsh-remote-ssh-root .mcp-brand{
     display: grid;
     place-items: center;
     width: 34px;
@@ -3439,70 +2764,56 @@
     border-radius: 8px;
     background: var(--surface-1);
     flex-shrink: 0;
-  }
-  .mcp-brand img {
+  }.dsh-remote-ssh-root .mcp-brand img{
     width: 21px;
     height: 21px;
     object-fit: contain;
-  }
-  [data-theme="dark"] .mcp-brand:is(.codex, .opencode, .cursor) img {
+  }.dsh-remote-ssh-root[data-theme="dark"] .mcp-brand:is(.codex, .opencode, .cursor) img{
     filter: invert(0.9);
-  }
-  .mcp-client-info {
+  }.dsh-remote-ssh-root .mcp-client-info{
     display: flex;
     flex: 1;
     min-width: 0;
     flex-direction: column;
     gap: 4px;
-  }
-  .mcp-client-info strong {
+  }.dsh-remote-ssh-root .mcp-client-info strong{
     font-size: 12px;
     font-weight: var(--weight-label);
-  }
-  .mcp-client-path {
+  }.dsh-remote-ssh-root .mcp-client-path{
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 11px;
     color: var(--ink-tertiary);
-  }
-  .mcp-client-error {
+  }.dsh-remote-ssh-root .mcp-client-error{
     font-size: 11px;
-  }
-  .mcp-client-state {
+  }.dsh-remote-ssh-root .mcp-client-state{
     font-size: 11px;
     color: var(--ink-tertiary);
     white-space: nowrap;
-  }
-  .mcp-client-row .btn {
+  }.dsh-remote-ssh-root .mcp-client-row .btn{
     min-width: 91px;
     background: var(--surface-1);
-  }
-  .mcp-note {
+  }.dsh-remote-ssh-root .mcp-note{
     color: var(--ink-secondary);
     font-size: 11px;
     line-height: 1.7;
     margin: 8px 2px 0;
-  }
-  .mcp-loading {
+  }.dsh-remote-ssh-root .mcp-loading{
     padding: 16px;
     color: var(--ink-secondary);
     font-size: 12px;
-  }
-  .mcp-manual-toolbar {
+  }.dsh-remote-ssh-root .mcp-manual-toolbar{
     display: flex;
     gap: 10px;
     align-items: center;
     padding: 12px 18px;
-  }
-  .mcp-manual-toolbar h2 {
+  }.dsh-remote-ssh-root .mcp-manual-toolbar h2{
     margin-right: auto;
-  }
-  .mcp-client-select {
+  }.dsh-remote-ssh-root .mcp-client-select{
     width: 150px;
     background: var(--surface-1);
-  }
-  .mcp-config-code {
+  }.dsh-remote-ssh-root .mcp-config-code{
     margin: 0 18px 14px;
     padding: 14px;
     border-radius: 4px;
@@ -3513,8 +2824,7 @@
     overflow-x: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-  .mcp-permission-row {
+  }.dsh-remote-ssh-root .mcp-permission-row{
     display: flex;
     align-items: center;
     text-align: left;
@@ -3524,80 +2834,61 @@
     min-height: 44px;
     border-bottom: 1px solid var(--surface-1);
     font-size: 12px;
-  }
-  .mcp-permission-row:last-child {
+  }.dsh-remote-ssh-root .mcp-permission-row:last-child{
     border: 0;
-  }
-  .mcp-permission-row > span:first-of-type {
+  }.dsh-remote-ssh-root .mcp-permission-row > span:first-of-type{
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .mcp-permission-row > svg {
+  }.dsh-remote-ssh-root .mcp-permission-row > svg{
     color: var(--ink-secondary);
-  }
-  .mcp-permission-values {
+  }.dsh-remote-ssh-root .mcp-permission-values{
     margin-left: auto;
     color: var(--ink-secondary);
     font-size: 11px;
-  }
-  @media (max-width: 780px) {
-    .mcp-service-options {
+  }@media (max-width: 780px){.dsh-remote-ssh-root .mcp-service-options{
       gap: 14px;
       flex-wrap: wrap;
-    }
-    .mcp-service-summary {
+    }.dsh-remote-ssh-root .mcp-service-summary{
       flex-wrap: wrap;
       padding: 13px 14px;
-    }
-    .mcp-service-summary > div {
+    }.dsh-remote-ssh-root .mcp-service-summary > div{
       flex: 1;
       min-width: 160px;
-    }
-    .mcp-client-row {
+    }.dsh-remote-ssh-root .mcp-client-row{
       padding: 10px 14px;
       gap: 10px;
       flex-wrap: wrap;
-    }
-    .mcp-client-state {
+    }.dsh-remote-ssh-root .mcp-client-state{
       display: none;
-    }
-    .mcp-manual-toolbar {
+    }.dsh-remote-ssh-root .mcp-manual-toolbar{
       padding: 12px 14px;
       flex-wrap: wrap;
-    }
-    .mcp-manual-toolbar h2 {
+    }.dsh-remote-ssh-root .mcp-manual-toolbar h2{
       flex: 1 1 calc(100% - 180px);
-    }
-    .mcp-permission-values {
+    }.dsh-remote-ssh-root .mcp-permission-values{
       max-width: 52%;
       text-align: right;
-    }
-    .setting-select[role="combobox"] {
+    }.dsh-remote-ssh-root .setting-select[role="combobox"]{
       width: 155px;
     }
   }
-}
-
-.file-toolbar .path-input,
-.file-toolbar .file-filter,
-.file-toolbar > .btn,
-.file-toolbar > .button-group {
+}.dsh-remote-ssh-root .file-toolbar .path-input,
+  .dsh-remote-ssh-root .file-toolbar .file-filter,
+  .dsh-remote-ssh-root .file-toolbar > .btn,
+  .dsh-remote-ssh-root .file-toolbar > .button-group{
   box-sizing: border-box;
   height: 32px;
   min-height: 32px;
-}
-.file-toolbar > .btn {
+}.dsh-remote-ssh-root .file-toolbar > .btn{
   padding-block: 0;
-}
-.transfer-menu-trigger {
+}.dsh-remote-ssh-root .transfer-menu-trigger{
   position: relative;
   flex: 0 0 auto;
   min-width: 40px;
   padding-inline: 11px;
-}
-.transfer-menu-badge {
+}.dsh-remote-ssh-root .transfer-menu-badge{
   position: absolute;
   top: 4px;
   right: 4px;
@@ -3606,8 +2897,7 @@
   border: 1.5px solid var(--background);
   border-radius: 999px;
   background: var(--primary);
-}
-.transfer-menu {
+}.dsh-remote-ssh-root .transfer-menu{
   display: flex;
   flex-direction: column;
   width: min(400px, calc(100vw - 24px));
@@ -3619,8 +2909,7 @@
   overflow: hidden;
   border-radius: 12px;
   background: var(--bg-card);
-}
-.transfer-menu-header {
+}.dsh-remote-ssh-root .transfer-menu-header{
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -3630,43 +2919,36 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-default);
   background: var(--bg-card);
-}
-.transfer-menu-header strong {
+}.dsh-remote-ssh-root .transfer-menu-header strong{
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-}
-.transfer-menu-header .transfer-header-count {
+}.dsh-remote-ssh-root .transfer-menu-header .transfer-header-count{
   color: var(--text-3);
   font-size: 10px;
   font-weight: 400;
-}
-.transfer-menu-body {
+}.dsh-remote-ssh-root .transfer-menu-body{
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 8px;
-}
-.transfer-menu-header-actions,
-.file-transfer-actions {
+}.dsh-remote-ssh-root .transfer-menu-header-actions,
+  .dsh-remote-ssh-root .file-transfer-actions{
   display: flex;
   align-items: center;
   gap: 2px;
-}
-.transfer-menu-header-actions .icon-btn,
-.file-transfer-actions .icon-btn {
+}.dsh-remote-ssh-root .transfer-menu-header-actions .icon-btn,
+  .dsh-remote-ssh-root .file-transfer-actions .icon-btn{
   width: 28px;
   height: 28px;
   border-radius: 6px;
   color: var(--text-3);
-}
-.transfer-menu .icon-btn:hover:not(:disabled) {
+}.dsh-remote-ssh-root .transfer-menu .icon-btn:hover:not(:disabled){
   color: var(--action-text);
   background: var(--action-soft);
-}
-.transfer-menu-search {
+}.dsh-remote-ssh-root .transfer-menu-search{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3676,34 +2958,28 @@
   border: 1px solid var(--border-default);
   border-radius: 8px;
   color: var(--text-3);
-}
-.transfer-menu-search:focus-within {
+}.dsh-remote-ssh-root .transfer-menu-search:focus-within{
   border-color: var(--action-text);
-}
-.transfer-menu-search .fluent-input {
+}.dsh-remote-ssh-root .transfer-menu-search .fluent-input{
   height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-.transfer-menu-header span,
-.transfer-menu-empty {
+}.dsh-remote-ssh-root .transfer-menu-header span,
+  .dsh-remote-ssh-root .transfer-menu-empty{
   color: var(--ink-tertiary);
   font-size: 12px;
-}
-.transfer-menu-empty {
+}.dsh-remote-ssh-root .transfer-menu-empty{
   padding: 36px 16px;
   text-align: center;
-}
-.transfer-batch {
+}.dsh-remote-ssh-root .transfer-batch{
   margin: 4px 0;
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: 7px;
   background: var(--bg-sidebar);
-}
-.transfer-batch-toggle {
+}.dsh-remote-ssh-root .transfer-batch-toggle{
   display: flex;
   align-items: center;
   gap: 6px;
@@ -3713,30 +2989,24 @@
   color: var(--text-2);
   font-size: 11px;
   text-align: left;
-}
-.transfer-batch-toggle:hover {
+}.dsh-remote-ssh-root .transfer-batch-toggle:hover{
   background: var(--bg-subtle);
-}
-.transfer-batch-name {
+}.dsh-remote-ssh-root .transfer-batch-name{
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
-}
-.transfer-batch-count {
+}.dsh-remote-ssh-root .transfer-batch-count{
   color: var(--text-3);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
-}
-.transfer-batch-toggle > svg:last-child {
+}.dsh-remote-ssh-root .transfer-batch-toggle > svg:last-child{
   transition: transform 120ms ease;
-}
-.transfer-batch-toggle > svg.is-expanded {
+}.dsh-remote-ssh-root .transfer-batch-toggle > svg.is-expanded{
   transform: rotate(180deg);
-}
-.transfer-state-badge {
+}.dsh-remote-ssh-root .transfer-state-badge{
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -3747,58 +3017,47 @@
   background: var(--action-soft);
   font-size: 10px;
   line-height: 1.5;
-}
-.transfer-batch[data-state="completed"] .transfer-state-badge {
+}.dsh-remote-ssh-root .transfer-batch[data-state="completed"] .transfer-state-badge{
   color: var(--success-text);
   background: var(--success-soft);
-}
-.transfer-batch[data-state="failed"] .transfer-state-badge {
+}.dsh-remote-ssh-root .transfer-batch[data-state="failed"] .transfer-state-badge{
   color: var(--danger-text);
   background: var(--danger-soft);
-}
-.transfer-batch[data-state="paused"] .transfer-state-badge {
+}.dsh-remote-ssh-root .transfer-batch[data-state="paused"] .transfer-state-badge{
   color: var(--warning-text);
   background: var(--warning-soft);
-}
-.transfer-batch[data-state="cancelled"] .transfer-state-badge {
+}.dsh-remote-ssh-root .transfer-batch[data-state="cancelled"] .transfer-state-badge{
   color: var(--text-3);
   background: var(--bg-subtle);
-}
-.transfer-load-more {
+}.dsh-remote-ssh-root .transfer-load-more{
   padding: 10px;
   text-align: center;
   color: var(--text-3);
   font-size: 10px;
-}
-.file-transfer-item {
+}.dsh-remote-ssh-root .file-transfer-item{
   margin: 2px 0;
   padding: 7px 6px;
   border-radius: 6px;
   background: transparent;
   transition: background 120ms ease;
-}
-.file-transfer-item:hover,
-.file-transfer-item:focus-within {
+}.dsh-remote-ssh-root .file-transfer-item:hover,
+  .dsh-remote-ssh-root .file-transfer-item:focus-within{
   background: var(--menu-hover);
-}
-.file-transfer-item.is-batch-child {
+}.dsh-remote-ssh-root .file-transfer-item.is-batch-child{
   margin-left: 10px;
   padding-left: 10px;
   border-left: 2px solid var(--border-default);
   border-radius: 0 6px 6px 0;
-}
-.file-transfer-card-row {
+}.dsh-remote-ssh-root .file-transfer-card-row{
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-}
-.file-transfer-copy {
+}.dsh-remote-ssh-root .file-transfer-copy{
   display: grid;
   min-width: 0;
   gap: 2px;
-}
-.file-transfer-name {
+}.dsh-remote-ssh-root .file-transfer-name{
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -3808,8 +3067,7 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-}
-.transfer-file-symbol {
+}.dsh-remote-ssh-root .transfer-file-symbol{
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3817,29 +3075,22 @@
   height: 30px;
   border-radius: 5px;
   background: var(--bg-sidebar);
-}
-.transfer-file-icon {
+}.dsh-remote-ssh-root .transfer-file-icon{
   color: var(--accent-text);
   width: 17px;
   height: 17px;
-}
-.file-transfer-actions {
+}.dsh-remote-ssh-root .file-transfer-actions{
   flex-shrink: 0;
-}
-.file-transfer-actions .icon-btn {
+}.dsh-remote-ssh-root .file-transfer-actions .icon-btn{
   width: 24px;
   height: 26px;
-}
-.transfer-status-success {
+}.dsh-remote-ssh-root .transfer-status-success{
   color: var(--success-text);
-}
-.transfer-status-error {
+}.dsh-remote-ssh-root .transfer-status-error{
   color: var(--danger);
-}
-.transfer-status-active {
+}.dsh-remote-ssh-root .transfer-status-active{
   color: var(--primary);
-}
-.file-transfer-description {
+}.dsh-remote-ssh-root .file-transfer-description{
   display: flex;
   align-items: center;
   min-width: 0;
@@ -3848,13 +3099,11 @@
   font-size: 10px;
   line-height: 15px;
   font-variant-numeric: tabular-nums;
-}
-.file-transfer-description > span {
+}.dsh-remote-ssh-root .file-transfer-description > span{
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.transfer-menu progress {
+}.dsh-remote-ssh-root .transfer-menu progress{
   appearance: none;
   -webkit-appearance: none;
   display: block;
@@ -3866,63 +3115,48 @@
   border-radius: 999px;
   background: var(--bg-subtle);
   accent-color: var(--action-bg);
-}
-.transfer-menu progress::-webkit-progress-bar {
+}.dsh-remote-ssh-root .transfer-menu progress::-webkit-progress-bar{
   background: var(--bg-subtle);
   border-radius: 999px;
-}
-.transfer-menu progress::-webkit-progress-value {
+}.dsh-remote-ssh-root .transfer-menu progress::-webkit-progress-value{
   background: var(--action-bg);
   border-radius: 999px;
-}
-.transfer-menu progress::-moz-progress-bar {
+}.dsh-remote-ssh-root .transfer-menu progress::-moz-progress-bar{
   background: var(--action-bg);
   border-radius: 999px;
-}
-.transfer-menu .file-transfer-item progress {
+}.dsh-remote-ssh-root .transfer-menu .file-transfer-item progress{
   width: calc(100% - 36px);
   margin: 5px 0 0 36px;
-}
-.file-transfer-item > .error-inline {
+}.dsh-remote-ssh-root .file-transfer-item > .error-inline{
   margin: 5px 0 0 36px;
   font-size: 11px;
   line-height: 1.6;
-}
-.transfer-menu [data-state="failed"] progress {
+}.dsh-remote-ssh-root .transfer-menu [data-state="failed"] progress{
   accent-color: var(--danger);
-}
-.transfer-menu [data-state="paused"] progress {
+}.dsh-remote-ssh-root .transfer-menu [data-state="paused"] progress{
   accent-color: var(--warning);
-}
-.transfer-menu [data-state="failed"] progress::-webkit-progress-value {
+}.dsh-remote-ssh-root .transfer-menu [data-state="failed"] progress::-webkit-progress-value{
   background: var(--danger);
-}
-.transfer-menu [data-state="paused"] progress::-webkit-progress-value {
+}.dsh-remote-ssh-root .transfer-menu [data-state="paused"] progress::-webkit-progress-value{
   background: var(--warning);
-}
-.transfer-menu [data-state="failed"] progress::-moz-progress-bar {
+}.dsh-remote-ssh-root .transfer-menu [data-state="failed"] progress::-moz-progress-bar{
   background: var(--danger);
-}
-.transfer-menu [data-state="paused"] progress::-moz-progress-bar {
+}.dsh-remote-ssh-root .transfer-menu [data-state="paused"] progress::-moz-progress-bar{
   background: var(--warning);
-}
-.transfer-roots-summary {
+}.dsh-remote-ssh-root .transfer-roots-summary{
   display: flex;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
-}
-.transfer-limit-field {
+}.dsh-remote-ssh-root .transfer-limit-field{
   width: 200px;
   max-width: 100%;
-}
-.transfer-limit-control {
+}.dsh-remote-ssh-root .transfer-limit-control{
   flex: 1;
   min-width: 0;
   padding: 0 0 0 8px;
   gap: 4px;
-}
-.transfer-limit-control .transfer-limit-unit {
+}.dsh-remote-ssh-root .transfer-limit-control .transfer-limit-unit{
   width: 76px;
   min-width: 76px;
   height: 28px;
@@ -3932,65 +3166,51 @@
   border-radius: 0 5px 5px 0;
   background: transparent;
   box-shadow: none;
-}
-.exec-sessions-toolbar {
+}.dsh-remote-ssh-root .exec-sessions-toolbar{
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 20px;
-}
-.exec-sessions-toolbar-controls {
+}.dsh-remote-ssh-root .exec-sessions-toolbar-controls{
   display: flex;
   align-items: center;
   flex: 0 1 450px;
   min-width: 0;
   margin-left: auto;
   gap: 10px;
-}
-.exec-sessions-server-filter {
+}.dsh-remote-ssh-root .exec-sessions-server-filter{
   width: 160px;
   min-width: 0;
   height: 32px;
   flex: 0 0 160px;
-}
-.exec-sessions-toolbar-controls .audit-search {
+}.dsh-remote-ssh-root .exec-sessions-toolbar-controls .audit-search{
   flex: 1;
   width: auto;
   min-width: 0;
   height: 32px;
   margin: 0;
-}
-.exec-sessions-toolbar-controls .audit-search > svg {
+}.dsh-remote-ssh-root .exec-sessions-toolbar-controls .audit-search > svg{
   flex-shrink: 0;
-}
-@media (max-width: 920px) {
-  .exec-sessions-toolbar-controls {
+}@media (max-width: 920px){.dsh-remote-ssh-root .exec-sessions-toolbar-controls{
     flex-basis: 100%;
   }
-}
-@media (max-width: 520px) {
-  .exec-sessions-toolbar-controls {
+}@media (max-width: 520px){.dsh-remote-ssh-root .exec-sessions-toolbar-controls{
     flex-wrap: wrap;
     gap: 8px;
-  }
-  .exec-sessions-toolbar-controls .exec-sessions-server-filter,
-  .exec-sessions-toolbar-controls .audit-search {
+  }.dsh-remote-ssh-root .exec-sessions-toolbar-controls .exec-sessions-server-filter,
+  .dsh-remote-ssh-root .exec-sessions-toolbar-controls .audit-search{
     flex: 1 1 100%;
     width: 100%;
   }
-}
-.exec-sessions-table .exec-session-col-command {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-command{
   width: 35%;
-}
-.exec-sessions-table-scroll {
+}.dsh-remote-ssh-root .exec-sessions-table-scroll{
   display: flex;
   flex-direction: column;
-}
-.exec-sessions-table-scroll > .exec-sessions-table {
+}.dsh-remote-ssh-root .exec-sessions-table-scroll > .exec-sessions-table{
   flex-shrink: 0;
-}
-.exec-sessions-table-scroll > .empty-panel {
+}.dsh-remote-ssh-root .exec-sessions-table-scroll > .empty-panel{
   flex: 1;
   width: 100%;
   min-height: 220px;
@@ -3998,80 +3218,63 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-.exec-sessions-table .exec-session-col-server {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-server{
   width: 14%;
-}
-.exec-sessions-table .exec-session-col-source {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-source{
   width: 7%;
-}
-.exec-sessions-table .exec-session-col-state {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-state{
   width: 11%;
-}
-.exec-sessions-table .exec-session-col-duration {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-duration{
   width: 10%;
-}
-.exec-sessions-table .exec-session-col-time {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-time{
   width: 13%;
-}
-.exec-sessions-table .exec-session-col-actions {
+}.dsh-remote-ssh-root .exec-sessions-table .exec-session-col-actions{
   width: 10%;
-}
-.exec-sessions-table td > strong {
+}.dsh-remote-ssh-root .exec-sessions-table td > strong{
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.exec-session-actions,
-.exec-session-status {
+}.dsh-remote-ssh-root .exec-session-actions,
+  .dsh-remote-ssh-root .exec-session-status{
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.exec-session-status {
+}.dsh-remote-ssh-root .exec-session-status{
   white-space: nowrap;
   font-size: 12px;
-}
-.exec-session-status.red {
+}.dsh-remote-ssh-root .exec-session-status.red{
   color: var(--danger-text);
-}
-.exec-session-error-preview {
+}.dsh-remote-ssh-root .exec-session-error-preview{
   max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--danger-text);
-}
-.exec-session-detail-layout {
+}.dsh-remote-ssh-root .exec-session-detail-layout{
   min-height: 0;
-}
-.exec-session-output {
+}.dsh-remote-ssh-root .exec-session-output{
   min-height: 220px;
   max-height: 46vh;
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
-}
-.tunnels-page {
+}.dsh-remote-ssh-root .tunnels-page{
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   min-width: 0;
-}
-.terminal-session {
+}.dsh-remote-ssh-root .terminal-session{
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   min-width: 0;
-}
-.terminal-session[hidden] {
+}.dsh-remote-ssh-root .terminal-session[hidden]{
   display: none;
-}
-.terminal-session-status {
+}.dsh-remote-ssh-root .terminal-session-status{
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -4081,102 +3284,81 @@
   color: var(--terminal-muted, var(--text-secondary));
   border-top: 1px solid var(--terminal-border, var(--hairline));
   font-size: 11px;
-}
-.terminal-session-error {
+}.dsh-remote-ssh-root .terminal-session-error{
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.server-toolbar .server-add-button {
+}.dsh-remote-ssh-root .server-toolbar .server-add-button{
   margin-left: auto;
   flex-shrink: 0;
-}
-.tunnels-page > .panel {
+}.dsh-remote-ssh-root .tunnels-page > .panel{
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-}
-.tunnels-toolbar {
+}.dsh-remote-ssh-root .tunnels-toolbar{
   grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) auto;
   flex-shrink: 0;
-}
-.tunnels-toolbar > .audit-filter-summary {
+}.dsh-remote-ssh-root .tunnels-toolbar > .audit-filter-summary{
   grid-column: 1;
   flex-wrap: wrap;
-}
-.confirm-modal {
+}.dsh-remote-ssh-root .confirm-modal{
   padding: 24px;
   gap: 12px;
-}
-.confirm-modal > h2 {
+}.dsh-remote-ssh-root .confirm-modal > h2{
   margin: 0;
   font-size: 16px;
   line-height: 1.4;
-}
-.confirm-modal > p {
+}.dsh-remote-ssh-root .confirm-modal > p{
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
   color: var(--text-2);
-}
-.confirm-modal > .dialog-actions {
+}.dsh-remote-ssh-root .confirm-modal > .dialog-actions{
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   padding-top: 12px;
-}
-.confirm-modal > .dialog-actions > .fluent-button {
+}.dsh-remote-ssh-root .confirm-modal > .dialog-actions > .fluent-button{
   min-width: 80px;
   height: 32px;
   padding: 0 14px;
-}
-@media (max-width: 1000px) {
-  .tunnels-toolbar {
+}@media (max-width: 1000px){.dsh-remote-ssh-root .tunnels-toolbar{
     grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .tunnels-toolbar > .audit-filter-summary {
+  }.dsh-remote-ssh-root .tunnels-toolbar > .audit-filter-summary{
     grid-column: 1 / -1;
-  }
-  .audit-toolbar-controls {
+  }.dsh-remote-ssh-root .audit-toolbar-controls{
     flex-wrap: wrap;
   }
-}
-.tunnels-server-filter {
+}.dsh-remote-ssh-root .tunnels-server-filter{
   width: 160px;
   min-width: 0;
   height: 32px;
-}
-.tunnels-table-scroll {
+}.dsh-remote-ssh-root .tunnels-table-scroll{
   display: flex;
   flex-direction: column;
-}
-.tunnels-table-scroll > .tunnels-table {
+}.dsh-remote-ssh-root .tunnels-table-scroll > .tunnels-table{
   flex-shrink: 0;
   min-width: 960px;
-}
-.tunnels-table th:first-child {
+}.dsh-remote-ssh-root .tunnels-table th:first-child{
   width: 30%;
-}
-.tunnels-table .tunnel-actions-column {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-actions-column{
   width: 176px;
   min-width: 176px;
   padding: 12px 16px;
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
-}
-.tunnel-actions {
+}.dsh-remote-ssh-root .tunnel-actions{
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   vertical-align: middle;
-}
-.tunnels-table .tunnel-action-button {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-action-button{
   min-width: 66px;
   height: 28px;
   min-height: 28px;
@@ -4185,134 +3367,109 @@
   font-size: 12px;
   vertical-align: middle;
   box-shadow: none;
-}
-.tunnels-table .tunnel-action-button svg {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-action-button svg{
   width: 14px;
   height: 14px;
-}
-.tunnels-table .tunnel-reopen-button {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-reopen-button{
   color: var(--action-text);
-}
-.tunnels-table .tunnel-reopen-button:hover:not(:disabled) {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-reopen-button:hover:not(:disabled){
   color: var(--action-text);
   border-color: var(--action-bg);
   background: var(--action-soft);
-}
-.tunnels-table .tunnel-delete-button {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-delete-button{
   color: var(--danger-text);
-}
-.tunnels-table .tunnel-delete-button:hover:not(:disabled),
-.tunnels-table .tunnel-delete-button:active:not(:disabled) {
+}.dsh-remote-ssh-root .tunnels-table .tunnel-delete-button:hover:not(:disabled),
+  .dsh-remote-ssh-root .tunnels-table .tunnel-delete-button:active:not(:disabled){
   color: var(--danger-text);
   border-color: var(--danger);
   background: var(--danger-soft);
-}
-.tunnels-table-scroll > .empty-panel {
+}.dsh-remote-ssh-root .tunnels-table-scroll > .empty-panel{
   display: flex;
   flex: 1;
   min-height: 220px;
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-.tunnel-form {
+}.dsh-remote-ssh-root .tunnel-form{
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow-y: auto;
-}
-.tunnel-form label {
+}.dsh-remote-ssh-root .tunnel-form label{
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-.tunnel-form p,
-.tunnel-demo-note {
+}.dsh-remote-ssh-root .tunnel-form p,
+  .dsh-remote-ssh-root .tunnel-demo-note{
   color: var(--text-secondary);
   font-size: 12px;
-}
-.tunnel-error {
+}.dsh-remote-ssh-root .tunnel-error{
   max-width: 240px;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.audit-page > .audit-toolbar:has(.audit-toolbar-controls) {
+}.dsh-remote-ssh-root .audit-page > .audit-toolbar:has(.audit-toolbar-controls){
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-}
-.audit-toolbar-controls {
+}.dsh-remote-ssh-root .audit-toolbar-controls{
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
   min-width: 0;
-}
-.audit-toolbar-controls .audit-search {
+}.dsh-remote-ssh-root .audit-toolbar-controls .audit-search{
   width: clamp(150px, 17vw, 220px);
   flex: 1 1 150px;
-}
-.tunnels-toolbar .search-box,
-.audit-toolbar-controls .search-box,
-.tunnels-toolbar .app-select,
-.tunnels-toolbar > .fluent-button,
-.audit-toolbar-controls > .fluent-button,
-.audit-delete-modal .fluent-button {
+}.dsh-remote-ssh-root .tunnels-toolbar .search-box,
+  .dsh-remote-ssh-root .audit-toolbar-controls .search-box,
+  .dsh-remote-ssh-root .tunnels-toolbar .app-select,
+  .dsh-remote-ssh-root .tunnels-toolbar > .fluent-button,
+  .dsh-remote-ssh-root .audit-toolbar-controls > .fluent-button,
+  .dsh-remote-ssh-root .audit-delete-modal .fluent-button{
   box-sizing: border-box;
   height: 32px;
   min-height: 32px;
   padding-top: 0;
   padding-bottom: 0;
-}
-.tunnels-toolbar .search-box input,
-.audit-toolbar-controls .search-box input {
+}.dsh-remote-ssh-root .tunnels-toolbar .search-box input,
+  .dsh-remote-ssh-root .audit-toolbar-controls .search-box input{
   height: 100%;
   min-height: 0;
   padding: 0;
-}
-.audit-delete-modal {
+}.dsh-remote-ssh-root .audit-delete-modal{
   padding: 24px;
   gap: 20px;
-}
-.audit-delete-heading {
+}.dsh-remote-ssh-root .audit-delete-heading{
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.audit-delete-heading h2 {
+}.dsh-remote-ssh-root .audit-delete-heading h2{
   font-size: 16px;
   line-height: 1.4;
-}
-.audit-delete-heading p {
+}.dsh-remote-ssh-root .audit-delete-heading p{
   font-size: 13px;
   line-height: 1.6;
   color: var(--text-2);
-}
-.audit-delete-modal > .audit-time-trigger {
+}.dsh-remote-ssh-root .audit-delete-modal > .audit-time-trigger{
   width: 100%;
   justify-content: flex-start;
   font-size: 13px;
-}
-.audit-delete-footer,
-.audit-delete-actions {
+}.dsh-remote-ssh-root .audit-delete-footer,
+  .dsh-remote-ssh-root .audit-delete-actions{
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.audit-delete-footer {
+}.dsh-remote-ssh-root .audit-delete-footer{
   justify-content: space-between;
-}
-.audit-delete-footer > [role="status"] {
+}.dsh-remote-ssh-root .audit-delete-footer > [role="status"]{
   min-height: 20px;
   color: var(--text-2);
   font-size: 13px;
-}
-.audit-delete-actions .fluent-button {
+}.dsh-remote-ssh-root .audit-delete-actions .fluent-button{
   min-width: 72px;
-}
-.audit-time-trigger,
-.audit-export-button,
-.audit-delete-button {
+}.dsh-remote-ssh-root .audit-time-trigger,
+  .dsh-remote-ssh-root .audit-export-button,
+  .dsh-remote-ssh-root .audit-delete-button{
   height: 32px;
   flex-shrink: 0;
   gap: 8px;
@@ -4323,20 +3480,15 @@
   background: var(--bg-card);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-}
-.audit-export-button {
+}.dsh-remote-ssh-root .audit-export-button{
   min-width: 96px;
-}
-.audit-export-button > svg {
+}.dsh-remote-ssh-root .audit-export-button > svg{
   color: var(--text-2);
-}
-.audit-time-trigger > svg {
+}.dsh-remote-ssh-root .audit-time-trigger > svg{
   color: var(--text-2);
-}
-.audit-time-trigger[data-state="open"] {
+}.dsh-remote-ssh-root .audit-time-trigger[data-state="open"]{
   background: var(--bg-subtle);
-}
-.audit-calendar {
+}.dsh-remote-ssh-root .audit-calendar{
   user-select: none;
   position: fixed;
   z-index: 100;
@@ -4353,33 +3505,28 @@
     0 2px 6px rgb(0 0 0 / 4%);
   outline: none;
   animation: audit-calendar-enter 120ms ease-out;
-}
-.audit-calendar-months {
+}.dsh-remote-ssh-root .audit-calendar-months{
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-}
-.audit-calendar-month {
+}.dsh-remote-ssh-root .audit-calendar-month{
   min-width: 0;
   min-height: 252px;
-}
-.audit-calendar-month-header {
+}.dsh-remote-ssh-root .audit-calendar-month-header{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2px;
   height: 28px;
   margin-bottom: 8px;
-}
-.audit-calendar-heading {
+}.dsh-remote-ssh-root .audit-calendar-heading{
   display: flex;
   align-items: center;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-}
-.audit-calendar-heading button {
+}.dsh-remote-ssh-root .audit-calendar-heading button{
   height: 28px;
   padding: 0 4px;
   border: 0;
@@ -4388,11 +3535,9 @@
   background: transparent;
   font-weight: inherit;
   cursor: pointer;
-}
-.audit-calendar-heading button:hover {
+}.dsh-remote-ssh-root .audit-calendar-heading button:hover{
   background: var(--bg-subtle);
-}
-.audit-calendar-nav {
+}.dsh-remote-ssh-root .audit-calendar-nav{
   display: grid;
   place-items: center;
   width: 24px;
@@ -4404,22 +3549,18 @@
   background: transparent;
   color: var(--text-2);
   cursor: pointer;
-}
-.audit-calendar-nav:hover:not(:disabled) {
+}.dsh-remote-ssh-root .audit-calendar-nav:hover:not(:disabled){
   background: var(--bg-subtle);
-}
-.audit-calendar-nav:disabled {
+}.dsh-remote-ssh-root .audit-calendar-nav:disabled{
   opacity: 0.3;
   cursor: default;
-}
-.audit-calendar-options {
+}.dsh-remote-ssh-root .audit-calendar-options{
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
   gap: 8px;
   min-height: 188px;
-}
-.audit-calendar-option {
+}.dsh-remote-ssh-root .audit-calendar-option{
   height: 36px;
   padding: 0 4px;
   border: 0;
@@ -4429,59 +3570,45 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-}
-.audit-calendar-option:hover:not(:disabled) {
+}.dsh-remote-ssh-root .audit-calendar-option:hover:not(:disabled){
   background: var(--bg-subtle);
-}
-.audit-calendar-option[aria-pressed="true"] {
+}.dsh-remote-ssh-root .audit-calendar-option[aria-pressed="true"]{
   background: var(--bg-selected);
-}
-.audit-calendar-option:disabled {
+}.dsh-remote-ssh-root .audit-calendar-option:disabled{
   color: var(--text-3);
   opacity: 0.4;
   cursor: default;
-}
-.audit-calendar-weekdays,
-.audit-calendar-days {
+}.dsh-remote-ssh-root .audit-calendar-weekdays,
+  .dsh-remote-ssh-root .audit-calendar-days{
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.audit-calendar-weekdays {
+}.dsh-remote-ssh-root .audit-calendar-weekdays{
   margin-bottom: 4px;
   color: var(--text-3);
   text-align: center;
   font-size: 11px;
   line-height: 24px;
-}
-.audit-calendar-days {
+}.dsh-remote-ssh-root .audit-calendar-days{
   row-gap: 4px;
-}
-.audit-calendar-cell {
+}.dsh-remote-ssh-root .audit-calendar-cell{
   display: grid;
   place-items: center;
   height: 28px;
-}
-.audit-calendar-cell.in-range {
+}.dsh-remote-ssh-root .audit-calendar-cell.in-range{
   background: var(--bg-subtle);
-}
-.audit-calendar-cell.range-start {
+}.dsh-remote-ssh-root .audit-calendar-cell.range-start{
   border-radius: 6px 0 0 6px;
-}
-.audit-calendar-cell.range-end {
+}.dsh-remote-ssh-root .audit-calendar-cell.range-end{
   border-radius: 0 6px 6px 0;
-}
-.audit-calendar-cell.range-start.range-end {
+}.dsh-remote-ssh-root .audit-calendar-cell.range-start.range-end{
   border-radius: 6px;
-}
-.audit-calendar-cell:nth-child(7n + 1) {
+}.dsh-remote-ssh-root .audit-calendar-cell:nth-child(7n + 1){
   border-top-left-radius: 6px;
   border-bottom-left-radius: 6px;
-}
-.audit-calendar-cell:nth-child(7n) {
+}.dsh-remote-ssh-root .audit-calendar-cell:nth-child(7n){
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
-}
-.audit-calendar-day {
+}.dsh-remote-ssh-root .audit-calendar-day{
   display: grid;
   place-items: center;
   width: 28px;
@@ -4498,100 +3625,73 @@
   transition:
     background-color 100ms ease,
     color 100ms ease;
-}
-.audit-calendar-day[aria-current="date"] {
+}.dsh-remote-ssh-root .audit-calendar-day[aria-current="date"]{
   box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-.audit-calendar-day:hover:not(:disabled) {
+}.dsh-remote-ssh-root .audit-calendar-day:hover:not(:disabled){
   background: var(--bg-selected);
-}
-.audit-calendar-day:disabled {
+}.dsh-remote-ssh-root .audit-calendar-day:disabled{
   color: var(--text-3);
   opacity: 0.4;
   cursor: default;
-}
-.audit-calendar-day.selected,
-.audit-calendar-day.selected:hover {
+}.dsh-remote-ssh-root .audit-calendar-day.selected,
+  .dsh-remote-ssh-root .audit-calendar-day.selected:hover{
   background: var(--inverse-bg);
   color: var(--inverse-fg);
   font-weight: 600;
   box-shadow: none;
-}
-.audit-calendar button:focus-visible {
+}.dsh-remote-ssh-root .audit-calendar button:focus-visible{
   outline: 2px solid var(--action-bg);
   outline-offset: 2px;
-}
-.audit-calendar-footer {
+}.dsh-remote-ssh-root .audit-calendar-footer{
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 12px;
   padding-top: 6px;
   border-top: 1px solid var(--border-default);
-}
-.audit-calendar-footer > span {
+}.dsh-remote-ssh-root .audit-calendar-footer > span{
   color: var(--text-3);
   font-size: 11px;
-}
-.audit-calendar-footer > button {
+}.dsh-remote-ssh-root .audit-calendar-footer > button{
   height: 26px;
   padding: 0 8px;
   color: var(--text-2);
   font-size: 12px;
-}
-@keyframes audit-calendar-enter {
-  from {
+}@keyframes audit-calendar-enter{from{
     opacity: 0;
-  }
-  to {
+  }to{
     opacity: 1;
   }
-}
-@media (max-width: 1120px) {
-  .audit-page > .audit-toolbar:has(.audit-toolbar-controls) {
+}@media (max-width: 1120px){.dsh-remote-ssh-root .audit-page > .audit-toolbar:has(.audit-toolbar-controls){
     grid-template-columns: minmax(0, 1fr);
-  }
-  .audit-toolbar-controls {
+  }.dsh-remote-ssh-root .audit-toolbar-controls{
     justify-content: flex-start;
-  }
-  .audit-toolbar-controls .audit-search {
+  }.dsh-remote-ssh-root .audit-toolbar-controls .audit-search{
     width: auto;
     max-width: 260px;
   }
-}
-@media (max-width: 560px) {
-  .audit-calendar {
+}@media (max-width: 560px){.dsh-remote-ssh-root .audit-calendar{
     padding: 12px 12px 8px;
-  }
-  .audit-calendar-months {
+  }.dsh-remote-ssh-root .audit-calendar-months{
     gap: 12px;
-  }
-  .audit-calendar-day {
+  }.dsh-remote-ssh-root .audit-calendar-day{
     width: 28px;
     height: 28px;
     font-size: 12px;
-  }
-  .audit-calendar-cell {
+  }.dsh-remote-ssh-root .audit-calendar-cell{
     height: 28px;
-  }
-  .audit-calendar-heading {
+  }.dsh-remote-ssh-root .audit-calendar-heading{
     font-size: 13px;
-  }
-  .audit-toolbar-controls {
+  }.dsh-remote-ssh-root .audit-toolbar-controls{
     flex-wrap: wrap;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .audit-calendar {
+}@media (prefers-reduced-motion: reduce){.dsh-remote-ssh-root .audit-calendar{
     animation: none;
   }
-}
-
-.settings-editor-dialog {
+}.dsh-remote-ssh-root .settings-editor-dialog{
   border-radius: 10px;
   box-shadow: var(--shadow-lg);
-}
-.settings-editor-dialog .settings-editor-head {
+}.dsh-remote-ssh-root .settings-editor-dialog .settings-editor-head{
   min-height: 44px;
   height: 44px;
   flex-shrink: 0;
@@ -4600,72 +3700,59 @@
   justify-content: space-between;
   padding: 0 16px;
   border-bottom: 1px solid var(--hairline);
-}
-.settings-editor-head h2 {
+}.dsh-remote-ssh-root .settings-editor-head h2{
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
   font-weight: 600;
-}
-.settings-editor-head .fluent-button {
+}.dsh-remote-ssh-root .settings-editor-head .fluent-button{
   width: 26px;
   height: 26px;
   padding: 0;
   color: var(--ink-tertiary);
-}
-.settings-editor-dialog .modal-body {
+}.dsh-remote-ssh-root .settings-editor-dialog .modal-body{
   padding: 14px 16px;
   min-height: 0;
-}
-.settings-editor-dialog .modal-foot {
+}.dsh-remote-ssh-root .settings-editor-dialog .modal-foot{
   flex-shrink: 0;
   padding: 9px 16px;
   border-top: 1px solid var(--hairline);
   background: var(--surface-3);
   border-radius: 0 0 10px 10px;
-}
-.settings-editor-dialog .fluent-button {
+}.dsh-remote-ssh-root .settings-editor-dialog .fluent-button{
   height: 28px;
   font-size: 12px;
   border-radius: 6px;
-}
-.settings-editor-dialog .modal-foot .fluent-button {
+}.dsh-remote-ssh-root .settings-editor-dialog .modal-foot .fluent-button{
   padding: 0 12px;
-}
-.settings-editor-dialog .modal-foot .settings-editor-reset {
+}.dsh-remote-ssh-root .settings-editor-dialog .modal-foot .settings-editor-reset{
   margin-right: auto;
   padding-left: 0;
   color: var(--ink-secondary);
-}
-.command-list-modal {
+}.dsh-remote-ssh-root .command-list-modal{
   height: auto;
   max-height: calc(100dvh - 48px);
-}
-.command-list-modal > .modal-layout {
+}.dsh-remote-ssh-root .command-list-modal > .modal-layout{
   flex: 1;
   height: auto;
-}
-.command-list-modal .modal-body {
+}.dsh-remote-ssh-root .command-list-modal .modal-body{
   display: flex;
   flex-direction: column;
   flex: 1;
   gap: 12px;
   overflow: hidden;
-}
-.command-presets {
+}.dsh-remote-ssh-root .command-presets{
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-}
-.command-presets-toolbar {
+}.dsh-remote-ssh-root .command-presets-toolbar{
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
   flex-shrink: 0;
-}
-.command-preset-search {
+}.dsh-remote-ssh-root .command-preset-search{
   display: flex;
   align-items: center;
   flex: 1;
@@ -4677,14 +3764,12 @@
   border-radius: 6px;
   background: var(--surface-1);
   color: var(--ink-tertiary);
-}
-.command-preset-search:focus-within {
+}.dsh-remote-ssh-root .command-preset-search:focus-within{
   border-color: var(--accent-text);
   outline: 2px solid var(--accent-subtle);
-}
-.command-preset-search input,
-.command-preset-search input:focus,
-.command-preset-search input:focus-visible {
+}.dsh-remote-ssh-root .command-preset-search input,
+  .dsh-remote-ssh-root .command-preset-search input:focus,
+  .dsh-remote-ssh-root .command-preset-search input:focus-visible{
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -4695,18 +3780,15 @@
   box-shadow: none;
   background: transparent;
   font-size: 12px;
-}
-.command-preset-search > span {
+}.dsh-remote-ssh-root .command-preset-search > span{
   font-size: 11px;
   white-space: nowrap;
   padding-left: 8px;
   border-left: 1px solid var(--hairline);
-}
-.command-list-modal .command-fill-presets {
+}.dsh-remote-ssh-root .command-list-modal .command-fill-presets{
   height: 30px;
   padding: 0 10px;
-}
-.command-preset-workspace {
+}.dsh-remote-ssh-root .command-preset-workspace{
   display: grid;
   grid-template-columns: 184px minmax(0, 1fr);
   flex: 1;
@@ -4714,8 +3796,7 @@
   border: 1px solid var(--hairline);
   border-radius: 7px;
   overflow: hidden;
-}
-.command-preset-nav {
+}.dsh-remote-ssh-root .command-preset-nav{
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -4723,8 +3804,7 @@
   border-right: 1px solid var(--hairline);
   background: var(--surface-1);
   overflow-y: auto;
-}
-.command-category {
+}.dsh-remote-ssh-root .command-category{
   display: flex;
   align-items: center;
   gap: 7px;
@@ -4742,75 +3822,62 @@
   transition:
     background 0.15s,
     color 0.15s;
-}
-.command-category svg {
+}.dsh-remote-ssh-root .command-category svg{
   flex-shrink: 0;
   opacity: 0.8;
-}
-.command-category > span {
+}.dsh-remote-ssh-root .command-category > span{
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.command-category small {
+}.dsh-remote-ssh-root .command-category small{
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
-}
-.command-category:hover {
+}.dsh-remote-ssh-root .command-category:hover{
   background: var(--control-hover);
   color: var(--ink);
-}
-.command-category[aria-pressed="true"] {
+}.dsh-remote-ssh-root .command-category[aria-pressed="true"]{
   color: var(--accent-text);
   background: var(--accent-subtle);
   border-color: color-mix(in srgb, var(--accent-text) 14%, transparent);
   font-weight: 500;
-}
-.command-category:focus-visible,
-.command-chip:focus-visible {
+}.dsh-remote-ssh-root .command-category:focus-visible,
+  .dsh-remote-ssh-root .command-chip:focus-visible{
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
-}
-.command-preset-panel {
+}.dsh-remote-ssh-root .command-preset-panel{
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   padding: 10px 12px;
   background: var(--surface-3);
-}
-.command-preset-panel-head {
+}.dsh-remote-ssh-root .command-preset-panel-head{
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-bottom: 9px;
   flex-shrink: 0;
-}
-.command-preset-panel-head > div {
+}.dsh-remote-ssh-root .command-preset-panel-head > div{
   display: flex;
   align-items: center;
   gap: 7px;
-}
-.command-preset-panel-head h3 {
+}.dsh-remote-ssh-root .command-preset-panel-head h3{
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-}
-.command-group-count {
+}.dsh-remote-ssh-root .command-group-count{
   font-size: 10px;
   color: var(--ink-tertiary);
   font-variant-numeric: tabular-nums;
-}
-.command-preset-panel-head .fluent-button {
+}.dsh-remote-ssh-root .command-preset-panel-head .fluent-button{
   height: 26px;
   font-size: 11px;
   padding: 0 8px;
-}
-.command-preset-commands {
+}.dsh-remote-ssh-root .command-preset-commands{
   display: flex;
   flex-wrap: wrap;
   align-content: start;
@@ -4820,8 +3887,7 @@
   overflow-y: auto;
   padding: 2px;
   margin: -2px;
-}
-.command-chip {
+}.dsh-remote-ssh-root .command-chip{
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4839,44 +3905,36 @@
   transition:
     border-color 0.15s,
     background 0.15s;
-}
-.command-chip code {
+}.dsh-remote-ssh-root .command-chip code{
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   font-family: var(--font-code);
   font-size: 11px;
   white-space: nowrap;
-}
-.command-chip svg {
+}.dsh-remote-ssh-root .command-chip svg{
   flex-shrink: 0;
   color: var(--ink-tertiary);
-}
-.command-chip:hover {
+}.dsh-remote-ssh-root .command-chip:hover{
   border-color: var(--accent-text);
   background: var(--accent-subtle);
-}
-.command-chip.is-selected,
-.command-chip.is-selected:disabled {
+}.dsh-remote-ssh-root .command-chip.is-selected,
+  .dsh-remote-ssh-root .command-chip.is-selected:disabled{
   background: var(--accent-subtle);
   border-color: color-mix(in srgb, var(--accent-text) 17%, transparent);
   color: var(--accent-text);
   opacity: 1;
   cursor: pointer;
-}
-.command-chip.is-selected:hover:not(:disabled) {
+}.dsh-remote-ssh-root .command-chip.is-selected:hover:not(:disabled){
   border-color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-text) 12%, var(--surface-3));
-}
-.command-chip.is-selected svg {
+}.dsh-remote-ssh-root .command-chip.is-selected svg{
   color: var(--accent-text);
   opacity: 0.75;
-}
-.command-chip:disabled {
+}.dsh-remote-ssh-root .command-chip:disabled{
   opacity: 0.5;
   cursor: default;
-}
-.command-preset-empty {
+}.dsh-remote-ssh-root .command-preset-empty{
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -4885,17 +3943,14 @@
   gap: 10px;
   color: var(--ink-tertiary);
   text-align: center;
-}
-.command-preset-empty strong {
+}.dsh-remote-ssh-root .command-preset-empty strong{
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 500;
-}
-.command-preset-empty p {
+}.dsh-remote-ssh-root .command-preset-empty p{
   font-size: 11px;
   margin: 0;
-}
-.command-list-modal .command-list-editors {
+}.dsh-remote-ssh-root .command-list-modal .command-list-editors{
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
@@ -4906,14 +3961,12 @@
   max-height: 55%;
   resize: vertical;
   overflow: hidden;
-}
-.command-builtin {
+}.dsh-remote-ssh-root .command-builtin{
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-}
-.protected-rule-list {
+}.dsh-remote-ssh-root .protected-rule-list{
   list-style: none;
   margin: 0;
   padding: 0;
@@ -4922,100 +3975,81 @@
   border: 1px solid var(--hairline);
   border-radius: 6px;
   background: var(--surface-1);
-}
-.protected-rule-list li {
+}.dsh-remote-ssh-root .protected-rule-list li{
   display: flex;
   gap: 10px;
   align-items: baseline;
   padding: 5px 9px;
   border-bottom: 1px solid var(--hairline);
   font-size: 12px;
-}
-.protected-rule-list li:last-child {
+}.dsh-remote-ssh-root .protected-rule-list li:last-child{
   border-bottom: 0;
-}
-.protected-rule-list code {
+}.dsh-remote-ssh-root .protected-rule-list code{
   flex: 0 0 auto;
   min-width: 120px;
   font-family: var(--font-code);
   font-size: 12px;
   color: var(--ink-primary);
-}
-.protected-rule-list span {
+}.dsh-remote-ssh-root .protected-rule-list span{
   color: var(--ink-secondary);
-}
-.approval-rules {
+}.dsh-remote-ssh-root .approval-rules{
   font-size: 12px;
-}
-.approval-rules > p {
+}.dsh-remote-ssh-root .approval-rules > p{
   margin: 0 0 6px;
   color: var(--ink-secondary);
-}
-.approval-rules ul {
+}.dsh-remote-ssh-root .approval-rules ul{
   list-style: none;
   margin: 0;
   padding: 0;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-}
-.approval-rules li {
+}.dsh-remote-ssh-root .approval-rules li{
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px 9px;
   border-bottom: 1px solid var(--hairline);
   align-items: baseline;
-}
-.approval-rules li:last-child {
+}.dsh-remote-ssh-root .approval-rules li:last-child{
   border-bottom: 0;
-}
-.approval-rules strong {
+}.dsh-remote-ssh-root .approval-rules strong{
   font-weight: 600;
   color: var(--ink-primary);
-}
-.approval-rules code {
+}.dsh-remote-ssh-root .approval-rules code{
   font-family: var(--font-code);
   color: var(--accent-text);
-}
-.approval-rules span {
+}.dsh-remote-ssh-root .approval-rules span{
   color: var(--ink-secondary);
-}
-.command-list-modal .command-list-editors label {
+}.dsh-remote-ssh-root .command-list-modal .command-list-editors label{
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
   gap: 7px;
-}
-.command-editor-label {
+}.dsh-remote-ssh-root .command-editor-label{
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-.command-editor-label > span {
+}.dsh-remote-ssh-root .command-editor-label > span{
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--ink-secondary);
   font-size: 12px;
-}
-.command-editor-label > small {
+}.dsh-remote-ssh-root .command-editor-label > small{
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
-}
-.command-editor-label em {
+}.dsh-remote-ssh-root .command-editor-label em{
   font-style: normal;
   color: var(--ink-tertiary);
   font-size: 10px;
-}
-.command-priority-tag {
+}.dsh-remote-ssh-root .command-priority-tag{
   color: var(--error-text);
   background: var(--error-bg);
   font-size: 9px;
   border-radius: 3px;
   padding: 1px 4px;
-}
-.command-list-modal .command-list-editors textarea {
+}.dsh-remote-ssh-root .command-list-modal .command-list-editors textarea{
   min-height: 0;
   height: 100%;
   width: 100%;
@@ -5028,41 +4062,34 @@
   line-height: 1.65;
   background: var(--surface-1);
   box-shadow: none;
-}
-.command-list-modal .command-list-editors textarea:focus,
-.directory-roots-modal textarea:focus {
+}.dsh-remote-ssh-root .command-list-modal .command-list-editors textarea:focus,
+  .dsh-remote-ssh-root .directory-roots-modal textarea:focus{
   border-color: var(--accent-text);
   outline: 2px solid var(--accent-subtle);
-}
-.command-list-modal .command-list-editors textarea::placeholder {
+}.dsh-remote-ssh-root .command-list-modal .command-list-editors textarea::placeholder{
   font-family: var(--font-interface);
   font-size: 11px;
   color: var(--ink-tertiary);
-}
-.command-list-modal .error-inline {
+}.dsh-remote-ssh-root .command-list-modal .error-inline{
   flex-shrink: 0;
   margin: 0;
-}
-.directory-roots-toolbar {
+}.dsh-remote-ssh-root .directory-roots-toolbar{
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
-}
-.directory-roots-toolbar label {
+}.dsh-remote-ssh-root .directory-roots-toolbar label{
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 12px;
   color: var(--ink-secondary);
-}
-.directory-roots-toolbar label > span {
+}.dsh-remote-ssh-root .directory-roots-toolbar label > span{
   color: var(--ink-tertiary);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-}
-.directory-roots-modal textarea {
+}.dsh-remote-ssh-root .directory-roots-modal textarea{
   display: block;
   width: 100%;
   height: clamp(220px, 38dvh, 340px);
@@ -5076,127 +4103,98 @@
   line-height: 1.75;
   background: var(--surface-1);
   box-shadow: none;
-}
-.directory-roots-modal textarea::placeholder {
+}.dsh-remote-ssh-root .directory-roots-modal textarea::placeholder{
   font-family: var(--font-interface);
   font-size: 12px;
   color: var(--ink-tertiary);
-}
-@media (max-width: 700px) {
-  .command-list-modal .modal-body {
+}@media (max-width: 700px){.dsh-remote-ssh-root .command-list-modal .modal-body{
     overflow-y: auto;
-  }
-  .command-presets {
+  }.dsh-remote-ssh-root .command-presets{
     flex: 0 0 auto;
-  }
-  .command-presets-toolbar {
+  }.dsh-remote-ssh-root .command-presets-toolbar{
     gap: 7px;
     flex-wrap: wrap;
-  }
-  .command-preset-search {
+  }.dsh-remote-ssh-root .command-preset-search{
     flex-basis: 190px;
-  }
-  .command-preset-workspace {
+  }.dsh-remote-ssh-root .command-preset-workspace{
     grid-template-columns: minmax(0, 1fr);
     flex: none;
-  }
-  .command-preset-nav {
+  }.dsh-remote-ssh-root .command-preset-nav{
     flex-direction: row;
     flex-wrap: wrap;
     border-right: 0;
     border-bottom: 1px solid var(--hairline);
     padding: 6px;
     gap: 3px;
-  }
-  .command-category {
+  }.dsh-remote-ssh-root .command-category{
     width: auto;
     min-height: 27px;
-  }
-  .command-preset-panel {
+  }.dsh-remote-ssh-root .command-preset-panel{
     height: 240px;
-  }
-  .command-list-modal .command-list-editors {
+  }.dsh-remote-ssh-root .command-list-modal .command-list-editors{
     flex: none;
     grid-template-columns: minmax(0, 1fr);
     height: auto;
     max-height: none;
     resize: none;
-  }
-  .command-list-modal .command-list-editors textarea {
+  }.dsh-remote-ssh-root .command-list-modal .command-list-editors textarea{
     height: 220px;
     resize: vertical;
-  }
-  .settings-editor-dialog .modal-foot {
+  }.dsh-remote-ssh-root .settings-editor-dialog .modal-foot{
     flex-wrap: wrap;
   }
-}
-@media (min-width: 701px) and (max-height: 560px) {
-  .command-list-modal .modal-body {
+}@media (min-width: 701px) and (max-height: 560px){.dsh-remote-ssh-root .command-list-modal .modal-body{
     overflow-y: auto;
-  }
-  .command-presets {
+  }.dsh-remote-ssh-root .command-presets{
     flex: 0 0 285px;
-  }
-  .command-list-modal .command-list-editors {
+  }.dsh-remote-ssh-root .command-list-modal .command-list-editors{
     height: 220px;
     max-height: none;
   }
-}
-@layer fluent {
-  .server-path-editor {
+}@layer fluent{.dsh-remote-ssh-root .server-path-editor{
     margin-top: 4px;
     overflow: hidden;
     border: 1px solid var(--hairline);
     border-radius: 6px;
     background: var(--card-fill);
-  }
-  .server-path-header {
+  }.dsh-remote-ssh-root .server-path-header{
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     min-height: 36px;
     padding: 4px 6px 4px 10px;
-  }
-  .server-path-title {
+  }.dsh-remote-ssh-root .server-path-title{
     flex-shrink: 0;
     font-size: 12px;
     font-weight: 500;
-  }
-  .server-path-header button {
+  }.dsh-remote-ssh-root .server-path-header button{
     height: 26px;
     gap: 5px;
     padding-inline: 6px;
     font-size: 11px;
-  }
-  .server-path-header button svg {
+  }.dsh-remote-ssh-root .server-path-header button svg{
     width: 13px;
     height: 13px;
-  }
-  .server-path-header button[aria-label="清空 PATH"] {
+  }.dsh-remote-ssh-root .server-path-header button[aria-label="清空 PATH"]{
     width: 26px;
-  }
-  .server-path-list {
+  }.dsh-remote-ssh-root .server-path-list{
     max-height: 240px;
     overflow-y: auto;
     border-top: 1px solid var(--hairline);
-  }
-  .server-path-row {
+  }.dsh-remote-ssh-root .server-path-row{
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 2px 8px;
     border-bottom: 1px solid var(--hairline);
     transition: background-color 150ms ease;
-  }
-  .server-path-row:last-child {
+  }.dsh-remote-ssh-root .server-path-row:last-child{
     border-bottom: 0;
-  }
-  .server-path-row:focus-within,
-  .server-path-row:hover {
+  }.dsh-remote-ssh-root .server-path-row:focus-within,
+  .dsh-remote-ssh-root .server-path-row:hover{
     background: var(--row-hover);
-  }
-  .server-path-editor .server-path-row input {
+  }.dsh-remote-ssh-root .server-path-editor .server-path-row input{
     min-width: 0;
     height: 28px;
     padding-inline: 4px;
@@ -5205,60 +4203,48 @@
     background: transparent;
     box-shadow: none;
     font-size: 12px;
-  }
-  .server-path-row > button {
+  }.dsh-remote-ssh-root .server-path-row > button{
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     color: var(--ink-secondary);
-  }
-  .server-path-row > button:hover:not(:disabled) {
+  }.dsh-remote-ssh-root .server-path-row > button:hover:not(:disabled){
     color: var(--danger-text);
-  }
-  .server-path-empty {
+  }.dsh-remote-ssh-root .server-path-empty{
     margin: 0;
     padding: 14px 10px;
     text-align: center;
     color: var(--ink-secondary);
     font-size: 12px;
   }
-}
-
-.transfer-task-options {
+}.dsh-remote-ssh-root .transfer-task-options{
   margin: 8px 0 0 36px;
   padding: 8px;
   border: 1px solid var(--border-default);
   border-radius: 5px;
   background: var(--bg-sidebar);
   font-size: 11px;
-}
-.transfer-task-options p {
+}.dsh-remote-ssh-root .transfer-task-options p{
   margin: 0 0 6px;
-}
-.transfer-task-path {
+}.dsh-remote-ssh-root .transfer-task-path{
   overflow-wrap: anywhere;
   color: var(--text-3);
-}
-.transfer-menu .transfer-batch > progress {
+}.dsh-remote-ssh-root .transfer-menu .transfer-batch > progress{
   width: calc(100% - 16px);
   margin: 0 8px 7px;
   height: 3px;
-}
-.transfer-task-options label {
+}.dsh-remote-ssh-root .transfer-task-options label{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin: 8px 0;
-}
-.transfer-task-options input {
+}.dsh-remote-ssh-root .transfer-task-options input{
   width: 110px;
-}
-.file-surface.is-drop-target {
+}.dsh-remote-ssh-root .file-surface.is-drop-target{
   position: relative;
   border-color: var(--action-bg);
-}
-.file-drop-overlay {
+}.dsh-remote-ssh-root .file-drop-overlay{
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -5274,85 +4260,68 @@
   color: var(--text-1);
   text-align: center;
   pointer-events: none;
-}
-.file-drop-overlay svg {
+}.dsh-remote-ssh-root .file-drop-overlay svg{
   color: var(--action-text);
-}
-.file-drop-overlay strong {
+}.dsh-remote-ssh-root .file-drop-overlay strong{
   font-size: 14px;
   font-weight: 600;
-}
-.file-drop-overlay span {
+}.dsh-remote-ssh-root .file-drop-overlay span{
   max-width: 100%;
   overflow: hidden;
   color: var(--text-3);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.settings-footer-actions {
+}.dsh-remote-ssh-root .settings-footer-actions{
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-}
-.settings-footer-actions .version-pill {
+}.dsh-remote-ssh-root .settings-footer-actions .version-pill{
   margin-left: 0;
-}
-.settings-update-note {
+}.dsh-remote-ssh-root .settings-update-note{
   color: var(--ink-tertiary);
   font-size: 11px;
-}
-button.settings-update-note {
+}.dsh-remote-ssh-root button.settings-update-note{
   padding: 0;
   background: none;
   border: 0;
   cursor: pointer;
-}
-.sidebar-bottom .nav-item.active {
+}.dsh-remote-ssh-root .sidebar-bottom .nav-item.active{
   font-weight: var(--weight-body);
-}
-.server-notes-editor {
+}.dsh-remote-ssh-root .server-notes-editor{
   margin-top: 12px;
-}
-.server-notes-header,
-.server-notes-footer {
+}.dsh-remote-ssh-root .server-notes-header,
+  .dsh-remote-ssh-root .server-notes-footer{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 18px;
-}
-.server-notes-header {
+}.dsh-remote-ssh-root .server-notes-header{
   margin-bottom: 5px;
   font-size: 12px;
   font-weight: calc(500 - var(--weight-adjustment, 0));
-}
-.server-notes-header time {
+}.dsh-remote-ssh-root .server-notes-header time{
   color: var(--text-3);
   font-size: 11px;
   font-weight: 400;
-}
-.server-notes-input {
+}.dsh-remote-ssh-root .server-notes-input{
   min-height: 76px;
   resize: vertical;
   line-height: 1.6;
   font-size: 12px;
-}
-.server-notes-footer {
+}.dsh-remote-ssh-root .server-notes-footer{
   margin-top: 4px;
   color: var(--text-3);
   font-size: 11px;
-}
-.server-notes-count {
+}.dsh-remote-ssh-root .server-notes-count{
   margin-left: auto;
   font-variant-numeric: tabular-nums;
-}
-.server-notes-count.over-limit {
+}.dsh-remote-ssh-root .server-notes-count.over-limit{
   color: var(--danger-text);
-}
-.server-title button.server-notes-badge {
+}.dsh-remote-ssh-root .server-title button.server-notes-badge{
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -5362,13 +4331,10 @@ button.settings-update-note {
   border-radius: 4px;
   color: var(--text-3);
   background: var(--surface-1);
-}
-.server-title button.server-notes-badge:hover {
+}.dsh-remote-ssh-root .server-title button.server-notes-badge:hover{
   color: var(--text);
   background: var(--row-hover);
-}
-
-.modal {
+}.dsh-remote-ssh-root .modal{
   display: flex;
   flex-direction: column;
   padding: 24px;
@@ -5377,45 +4343,38 @@ button.settings-update-note {
   border: 1px solid var(--hairline);
   background: var(--surface-3);
   box-shadow: var(--dialog-shadow);
-}
-.modal.compact-modal {
+}.dsh-remote-ssh-root .modal.compact-modal{
   padding: 16px;
-}
-.modal-head,
-.modal-body,
-.modal-foot {
+}.dsh-remote-ssh-root .modal-head,
+  .dsh-remote-ssh-root .modal-body,
+  .dsh-remote-ssh-root .modal-foot{
   padding: 0;
   border: 0;
   background: transparent;
-}
-.modal-head {
+}.dsh-remote-ssh-root .modal-head{
   display: flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
   min-height: 0;
-}
-.modal-head-copy {
+}.dsh-remote-ssh-root .modal-head-copy{
   min-width: 0;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.modal-head h2 {
+}.dsh-remote-ssh-root .modal-head h2{
   margin: 0;
   font-size: 16px;
   line-height: 1.4;
   font-weight: 600;
   color: var(--ink);
-}
-.modal-head p {
+}.dsh-remote-ssh-root .modal-head p{
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
   color: var(--text-3);
-}
-.modal-head-icon {
+}.dsh-remote-ssh-root .modal-head-icon{
   display: grid;
   place-items: center;
   width: 29px;
@@ -5424,15 +4383,13 @@ button.settings-update-note {
   border-radius: 6px;
   background: var(--surface-1);
   color: var(--text-2);
-}
-.modal-head-actions {
+}.dsh-remote-ssh-root .modal-head-actions{
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
   margin-left: auto;
-}
-.modal-body {
+}.dsh-remote-ssh-root .modal-body{
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -5441,22 +4398,19 @@ button.settings-update-note {
   gap: 12px;
   font-size: 13px;
   color: var(--text-2);
-}
-.modal-body > p {
+}.dsh-remote-ssh-root .modal-body > p{
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
   color: var(--text-2);
-}
-.modal-foot {
+}.dsh-remote-ssh-root .modal-foot{
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
   flex-shrink: 0;
   border-radius: 0;
-}
-.modal-foot-leading {
+}.dsh-remote-ssh-root .modal-foot-leading{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -5464,66 +4418,55 @@ button.settings-update-note {
   font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-}
-.modal-foot-actions {
+}.dsh-remote-ssh-root .modal-foot-actions{
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-}
-.modal-form,
-.modal-layout {
+}.dsh-remote-ssh-root .modal-form,
+  .dsh-remote-ssh-root .modal-layout{
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   max-height: inherit;
   gap: 16px;
-}
-.modal .icon-btn {
+}.dsh-remote-ssh-root .modal .icon-btn{
   width: 29px;
   height: 29px;
   padding: 0;
-}
-.modal-foot .btn,
-.modal-foot .fluent-button,
-.modal-foot .text-btn {
+}.dsh-remote-ssh-root .modal-foot .btn,
+  .dsh-remote-ssh-root .modal-foot .fluent-button,
+  .dsh-remote-ssh-root .modal-foot .text-btn{
   height: 32px;
   gap: 6px;
   border-radius: 6px;
   font-size: 12px;
-}
-.modal-foot .btn,
-.modal-foot .fluent-button {
+}.dsh-remote-ssh-root .modal-foot .btn,
+  .dsh-remote-ssh-root .modal-foot .fluent-button{
   min-width: 72px;
   padding: 0 14px;
-}
-.modal-foot .modal-foot-leading .btn,
-.modal-foot .modal-foot-leading .fluent-button,
-.modal-foot .modal-foot-leading .text-btn {
+}.dsh-remote-ssh-root .modal-foot .modal-foot-leading .btn,
+  .dsh-remote-ssh-root .modal-foot .modal-foot-leading .fluent-button,
+  .dsh-remote-ssh-root .modal-foot .modal-foot-leading .text-btn{
   min-width: 0;
   padding: 0 8px;
-}
-.tabular-nums {
+}.dsh-remote-ssh-root .tabular-nums{
   font-variant-numeric: tabular-nums;
-}
-.audit-delete-modal .audit-time-trigger {
+}.dsh-remote-ssh-root .audit-delete-modal .audit-time-trigger{
   width: 100%;
   justify-content: flex-start;
   font-size: 13px;
-}
-.rule-section-head {
+}.dsh-remote-ssh-root .rule-section-head{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.rule-section-head small {
+}.dsh-remote-ssh-root .rule-section-head small{
   color: var(--text-3);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-}
-.builtin-rule-list {
+}.dsh-remote-ssh-root .builtin-rule-list{
   list-style: none;
   margin: 0;
   padding: 0;
@@ -5532,42 +4475,34 @@ button.settings-update-note {
   border: 1px solid var(--hairline);
   border-radius: 8px;
   background: var(--surface-1);
-}
-.builtin-rule-list li {
+}.dsh-remote-ssh-root .builtin-rule-list li{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--hairline);
-}
-.builtin-rule-list li:last-child {
+}.dsh-remote-ssh-root .builtin-rule-list li:last-child{
   border-bottom: 0;
-}
-.builtin-rule-list li.rule-disabled .builtin-rule-copy {
+}.dsh-remote-ssh-root .builtin-rule-list li.rule-disabled .builtin-rule-copy{
   opacity: 0.55;
-}
-.builtin-rule-copy {
+}.dsh-remote-ssh-root .builtin-rule-copy{
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-}
-.builtin-rule-copy code {
+}.dsh-remote-ssh-root .builtin-rule-copy code{
   font-family: var(--font-code);
   font-size: 12px;
   color: var(--ink);
   overflow-wrap: anywhere;
-}
-.builtin-rule-copy span {
+}.dsh-remote-ssh-root .builtin-rule-copy span{
   font-size: 11px;
   line-height: 1.5;
   color: var(--text-3);
-}
-.builtin-rule-list .setting-switch {
+}.dsh-remote-ssh-root .builtin-rule-list .setting-switch{
   flex-shrink: 0;
-}
-.rule-warning {
+}.dsh-remote-ssh-root .rule-warning{
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;
@@ -5575,8 +4510,7 @@ button.settings-update-note {
   color: var(--warning-text);
   font-size: 12px;
   line-height: 1.6;
-}
-.disabled-rule-names {
+}.dsh-remote-ssh-root .disabled-rule-names{
   list-style: none;
   margin: 0;
   padding: 0;
@@ -5585,8 +4519,7 @@ button.settings-update-note {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.disabled-rule-names code {
+}.dsh-remote-ssh-root .disabled-rule-names code{
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
@@ -5595,35 +4528,28 @@ button.settings-update-note {
   font-size: 11.5px;
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
-}
-.ai-approval-modal .modal-body {
+}.dsh-remote-ssh-root .ai-approval-modal .modal-body{
   gap: 12px;
-}
-.ai-approval-modal .field {
+}.dsh-remote-ssh-root .ai-approval-modal .field{
   gap: 6px;
-}
-.ai-approval-modal .field > span {
+}.dsh-remote-ssh-root .ai-approval-modal .field > span{
   font-size: 12px;
   color: var(--text-2);
-}
-.ai-approval-modal .request-params {
+}.dsh-remote-ssh-root .ai-approval-modal .request-params{
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--hairline);
-}
-.ai-approval-modal .request-params-title {
+}.dsh-remote-ssh-root .ai-approval-modal .request-params-title{
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
-}
-.ai-approval-modal .field-row {
+}.dsh-remote-ssh-root .ai-approval-modal .field-row{
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-.ai-approval-modal textarea {
+}.dsh-remote-ssh-root .ai-approval-modal textarea{
   min-height: 68px;
   resize: vertical;
   padding: 8px 10px;
@@ -5631,79 +4557,63 @@ button.settings-update-note {
   font-family: var(--font-code);
   font-size: 12px;
   line-height: 1.55;
-}
-.ai-approval-modal textarea::placeholder {
+}.dsh-remote-ssh-root .ai-approval-modal textarea::placeholder{
   color: var(--ink-tertiary);
-}
-.modal-notice {
+}.dsh-remote-ssh-root .modal-notice{
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-.modal-notice.success {
+}.dsh-remote-ssh-root .modal-notice.success{
   color: var(--success-text);
   background: var(--success-soft);
-}
-.modal-notice.error {
+}.dsh-remote-ssh-root .modal-notice.error{
   color: var(--danger-text);
   background: var(--danger-soft);
-}
-.approval-topline {
+}.dsh-remote-ssh-root .approval-topline{
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-.approval-badge,
-.approval-ai-decision {
+}.dsh-remote-ssh-root .approval-badge,
+  .dsh-remote-ssh-root .approval-ai-decision{
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
   line-height: 1.5;
-}
-.approval-badge {
+}.dsh-remote-ssh-root .approval-badge{
   color: var(--warning-text);
   background: var(--warning-soft);
   font-weight: 600;
-}
-.approval-ai-decision {
+}.dsh-remote-ssh-root .approval-ai-decision{
   color: var(--action-text);
   background: var(--action-soft);
-}
-.approval-countdown {
+}.dsh-remote-ssh-root .approval-countdown{
   margin-left: auto;
   font-size: 12px;
   color: var(--text-3);
-}
-.approval-countdown.expired {
+}.dsh-remote-ssh-root .approval-countdown.expired{
   color: var(--danger-text);
-}
-.approval-meta {
+}.dsh-remote-ssh-root .approval-meta{
   margin: 0;
-}
-.approval-meta dd {
+}.dsh-remote-ssh-root .approval-meta dd{
   color: var(--ink);
-}
-.approval-block {
+}.dsh-remote-ssh-root .approval-block{
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.approval-block h3 {
+}.dsh-remote-ssh-root .approval-block h3{
   margin: 0;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
-}
-.approval-block .approval-code {
+}.dsh-remote-ssh-root .approval-block .approval-code{
   margin: 0;
-}
-.approval-request-note {
+}.dsh-remote-ssh-root .approval-request-note{
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;
@@ -5713,8 +4623,7 @@ button.settings-update-note {
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.approval-warning {
+}.dsh-remote-ssh-root .approval-warning{
   margin: 0;
   padding: 8px 10px;
   border-radius: 6px;
@@ -5722,8 +4631,7 @@ button.settings-update-note {
   color: var(--warning-text);
   font-size: 12px;
   line-height: 1.6;
-}
-.approval-ai {
+}.dsh-remote-ssh-root .approval-ai{
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -5731,34 +4639,28 @@ button.settings-update-note {
   border-radius: 8px;
   background: var(--action-soft);
   color: var(--text-1);
-}
-.approval-ai-head {
+}.dsh-remote-ssh-root .approval-ai-head{
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 10px;
-}
-.approval-ai-head strong {
+}.dsh-remote-ssh-root .approval-ai-head strong{
   font-size: 12px;
   color: var(--action-text);
-}
-.approval-ai-head .muted {
+}.dsh-remote-ssh-root .approval-ai-head .muted{
   font-size: 11px;
   color: var(--text-3);
-}
-.approval-ai p {
+}.dsh-remote-ssh-root .approval-ai p{
   margin: 0;
   font-size: 12.5px;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.approval-details {
+}.dsh-remote-ssh-root .approval-details{
   padding-top: 2px;
   font-size: 12px;
-}
-.approval-details summary {
+}.dsh-remote-ssh-root .approval-details summary{
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -5767,69 +4669,55 @@ button.settings-update-note {
   cursor: pointer;
   color: var(--text-2);
   list-style: none;
-}
-.approval-details summary::-webkit-details-marker {
+}.dsh-remote-ssh-root .approval-details summary::-webkit-details-marker{
   display: none;
-}
-.approval-details summary::before {
+}.dsh-remote-ssh-root .approval-details summary::before{
   content: "›";
   margin-right: 2px;
   color: var(--text-3);
   transition: transform 0.15s;
-}
-.approval-details summary > span {
+}.dsh-remote-ssh-root .approval-details summary > span{
   margin-left: auto;
   font-size: 11px;
-}
-.approval-details[open] summary::before {
+}.dsh-remote-ssh-root .approval-details[open] summary::before{
   transform: rotate(90deg);
-}
-.approval-details .approval-rules {
+}.dsh-remote-ssh-root .approval-details .approval-rules{
   margin-top: 4px;
-}
-.approval-note {
+}.dsh-remote-ssh-root .approval-note{
   margin: 8px 0 0;
   font-size: 11.5px;
   line-height: 1.65;
   color: var(--text-3);
-}
-.modal.file-preview-modal {
+}.dsh-remote-ssh-root .modal.file-preview-modal{
   padding: 0;
   gap: 0;
-}
-.modal.file-preview-modal .modal-head {
+}.dsh-remote-ssh-root .modal.file-preview-modal .modal-head{
   align-items: center;
   padding: 12px 16px;
-}
-.file-preview-head .modal-head-icon {
+}.dsh-remote-ssh-root .file-preview-head .modal-head-icon{
   width: 34px;
   height: 34px;
   border-radius: 8px;
   color: var(--action-text);
   background: var(--action-soft);
-}
-.file-preview-head .modal-head-copy p {
+}.dsh-remote-ssh-root .file-preview-head .modal-head-copy p{
   margin: 2px 0 0;
   color: var(--text-3);
   font: 11px var(--font-code);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.file-preview-content {
+}.dsh-remote-ssh-root .file-preview-content{
   flex: 1 1 auto;
   min-height: 0;
   padding: 0;
   gap: 0;
   overflow: hidden;
-}
-.file-preview-modal .file-preview-toolbar {
+}.dsh-remote-ssh-root .file-preview-modal .file-preview-toolbar{
   border-bottom: 0;
   padding-inline: 16px;
-}
-.file-preview-modal .file-preview-status {
+}.dsh-remote-ssh-root .file-preview-modal .file-preview-status{
   border-top: 0;
-}
-.file-preview-modal .file-close-confirm {
+}.dsh-remote-ssh-root .file-preview-modal .file-close-confirm{
   border-top: 0;
 }

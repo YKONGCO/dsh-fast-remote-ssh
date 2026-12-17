@@ -1,0 +1,781 @@
+/*
+ * Harness host integration.
+ *
+ * Everything here is scoped to `.dsh-remote-ssh-root`, which wraps both the
+ * plugin page surface and the right-sidebar panels (and receives portaled
+ * dialogs/menus). The desktop stylesheets stay untouched; this layer maps
+ * their palette onto the host's semantic variables and fixes the layout for
+ * an embedded page rather than a standalone window.
+ */
+
+.dsh-remote-ssh-root {
+  /* Typography from the host */
+  --font-interface: var(
+    --dsw-font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif
+  );
+  --font-heading: var(--font-interface);
+  --font-code: var(
+    --ds-font-family-code,
+    "SF Mono",
+    "JetBrains Mono",
+    Consolas,
+    "Microsoft YaHei",
+    monospace
+  );
+
+  /* Surfaces & ink */
+  --bg-app: var(--dsw-alias-bg-base, #ffffff);
+  --bg-sidebar: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-base, #ffffff) 94%,
+    var(--dsw-alias-label-primary, #0f1115)
+  );
+  --bg-subtle: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-base, #ffffff) 93%,
+    var(--dsw-alias-label-primary, #0f1115)
+  );
+  --bg-selected: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-base, #ffffff) 86%,
+    var(--dsw-alias-label-primary, #0f1115)
+  );
+  --bg-card: var(--dsw-alias-bg-base, #ffffff);
+  --border-default: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.1));
+  --border-strong: var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.14));
+  --text-1: var(--dsw-alias-label-primary, #0f1115);
+  --text-2: var(--dsw-alias-label-secondary, #4b5058);
+  --text-3: var(--dsw-alias-label-tertiary, #8a9099);
+  --overlay: var(--dsw-alias-bg-overlay, rgba(15, 17, 21, 0.4));
+
+  /* Accent & state */
+  --action-bg: #4176e6;
+  --action-hover: #3467d1;
+  --action-pressed: #2c59b8;
+  --action-fg: #ffffff;
+  --action-text: #2f63cc;
+  --action-soft: color-mix(in srgb, #4176e6 12%, transparent);
+  --direct-fill: #4176e6;
+  --direct-text: #2f63cc;
+  --direct-soft: color-mix(in srgb, #4176e6 12%, transparent);
+  --success: var(--dsw-alias-state-success-primary, #16a34a);
+  --success-text: var(--dsw-alias-state-success-primary, #0d7a38);
+  --success-soft: color-mix(in srgb, var(--success) 14%, transparent);
+  --warning: var(--dsw-alias-state-warn-primary, #d97706);
+  --warning-text: var(--dsw-alias-state-warn-label, #9a5b00);
+  --warning-soft: color-mix(in srgb, var(--warning) 16%, transparent);
+  --danger: var(--dsw-alias-state-error-primary, #dc2626);
+  --danger-text: var(--dsw-alias-state-error-primary, #c02626);
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md:
+    0 6px 18px rgba(16, 24, 40, 0.1), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-lg:
+    0 18px 48px rgba(16, 24, 40, 0.16), 0 4px 12px rgba(16, 24, 40, 0.07);
+  --dialog-shadow: var(--shadow-lg);
+
+  color: var(--ink);
+  font-family: var(--font-interface);
+  font-weight: var(--weight-body);
+}
+
+.dsh-remote-ssh-root[data-theme="dark"] {
+  --action-text: #8eb4ff;
+  --action-soft: color-mix(in srgb, #6f9ff0 20%, transparent);
+  --direct-text: #8eb4ff;
+  --success-text: var(--dsw-alias-state-success-primary, #4ade80);
+  --warning-text: var(--dsw-alias-state-warn-label, #fbbf24);
+  --danger-text: var(--dsw-alias-state-error-primary, #f87171);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Scrollbars were globally suppressed for the desktop chrome; inside the
+   embedded page the host keeps them, so restore a thin themed scrollbar. */
+.dsh-remote-ssh-root * {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.dsh-remote-ssh-root *::-webkit-scrollbar,
+.dsh-remote-ssh-root *::-webkit-scrollbar-thumb,
+.dsh-remote-ssh-root *::-webkit-scrollbar-track {
+  display: block !important;
+  background: transparent !important;
+}
+.dsh-remote-ssh-root *::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+.dsh-remote-ssh-root *::-webkit-scrollbar-thumb {
+  background: var(--border-strong) !important;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Portal host node: zero-size fixed anchor that only carries theming. */
+.dsh-remote-ssh-portal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483000;
+}
+
+/* ------------------------------------------------------------------ */
+/* Plugin page surface                                                */
+/* ------------------------------------------------------------------ */
+
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-portal):not(.dsh-remote-ssh-sidebar) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .app {
+  /* The desktop window filled 100vh; inside a page that overflowed the slot
+     and made the whole plugin tab scroll. Cap it to the visible area with a
+     comfortable floor and ceiling. */
+  height: clamp(440px, calc(100vh - 250px), 720px);
+  width: 100%;
+  grid-template-columns: 164px minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
+  font-size: 12.5px;
+}
+
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .window-bar {
+  height: 40px;
+  background: color-mix(in srgb, var(--surface-2) 88%, var(--surface-1));
+  border-bottom: 1px solid var(--hairline);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .window-bar h1 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 0 0 0 16px;
+  line-height: 40px;
+  color: var(--ink);
+}
+
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar {
+  padding: 10px 8px 10px;
+  background: var(--surface-1);
+  gap: 1px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand {
+  width: auto;
+  padding: 2px 6px 10px;
+  gap: 8px;
+}
+.dsh-remote-ssh-root .sidebar-app-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand-name strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand-name small {
+  display: none;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item {
+  height: 34px;
+  padding: 0 9px;
+  margin: 1px 0;
+  border-radius: 8px;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item:hover {
+  background: var(--ghost-hover);
+  color: var(--ink);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item.active::before {
+  display: none;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item .nav-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: inherit;
+  font-size: 10.5px;
+  line-height: 17px;
+  text-align: center;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item.has-pending {
+  color: var(--warning-text);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .nav-item.has-pending
+  .nav-count {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-bottom {
+  padding-top: 10px;
+  gap: 1px;
+}
+
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .main-shell {
+  background: var(--surface-2);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  main.page-content {
+  padding: 16px 20px 22px;
+  background: var(--surface-2);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .main-shell
+  > .page-heading,
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .terminal-heading {
+  height: 46px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--hairline);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .page-heading h1 {
+  font-size: 14px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .server-toolbar {
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .server-list {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .server-card {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hairline);
+  transition: background 0.12s;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .server-card:hover {
+  background: color-mix(in srgb, var(--surface-3) 94%, var(--ink));
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .server-card:last-child {
+  border-bottom: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .list-caption {
+  padding: 10px 2px 0;
+  color: var(--ink-tertiary);
+  font-size: 11.5px;
+}
+
+/* On the plugin page the inner panels should scroll, not make the card taller. */
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) main.page-content.audit-page,
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) main.page-content.terminal-page {
+  overflow: hidden;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) main.page-content.terminal-page {
+  padding: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .terminal-heading {
+  height: 46px;
+  min-height: 46px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .terminal-workspace
+  .terminal-window {
+  margin: 12px 16px 14px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .files-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .files-workspace .file-surface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .files-workspace
+  .file-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Smaller, calmer form controls inside the embedded page */
+.dsh-remote-ssh-root .btn,
+.dsh-remote-ssh-root .icon-btn {
+  border-radius: 8px;
+}
+.dsh-remote-ssh-root .search-box,
+.dsh-remote-ssh-root .path-input,
+.dsh-remote-ssh-root .server-select {
+  border-radius: 8px;
+}
+.dsh-remote-ssh-root .toast {
+  position: fixed;
+  bottom: 22px;
+  left: auto;
+  right: 22px;
+  transform: none;
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 210;
+  max-width: min(420px, calc(100vw - 44px));
+}
+
+/* ------------------------------------------------------------------ */
+/* Approval dock                                                      */
+/* ------------------------------------------------------------------ */
+
+.approval-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147482000;
+  width: min(400px, calc(100vw - 32px));
+  max-height: min(72vh, 600px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-interface);
+  font-size: 12.5px;
+  animation: approval-dock-in 0.16s ease-out;
+}
+@keyframes approval-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.approval-dock-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface-3) 90%, var(--surface-1));
+  flex-shrink: 0;
+}
+.approval-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  flex-shrink: 0;
+}
+.approval-dock-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.approval-dock-title strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.approval-dock-title span {
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.approval-dock-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+}
+.approval-dock-close:hover {
+  background: var(--ghost-hover);
+  color: var(--ink);
+}
+.approval-dock-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.approval-target {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.approval-host {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.approval-dock .approval-code {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 140px;
+  overflow: auto;
+}
+.approval-dock .approval-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  font-size: 11.5px;
+}
+.approval-dock .approval-meta dt {
+  color: var(--ink-tertiary);
+}
+.approval-dock .approval-meta dd {
+  margin: 0;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.approval-dock .approval-request-note,
+.approval-dock .approval-ai {
+  font-size: 11.5px;
+}
+.approval-dock .approval-details {
+  font-size: 11.5px;
+}
+.approval-dock-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface-3) 92%, var(--surface-1));
+  flex-shrink: 0;
+}
+.approval-dock .approval-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 4px;
+  text-align: center;
+  color: var(--ink-tertiary);
+}
+.approval-dock .approval-empty p {
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 270px;
+}
+.approval-dock .approval-empty svg {
+  color: var(--ink-tertiary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Right sidebar panels                                               */
+/* ------------------------------------------------------------------ */
+
+.dsh-remote-ssh-sidebar {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base, var(--surface-2));
+  font-size: 12.5px;
+}
+.remote-side-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.remote-side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--surface-2) 90%, var(--surface-1));
+}
+.remote-side-head .server-select {
+  flex: 1;
+  min-width: 0;
+}
+.remote-side-head .server-select [role="combobox"] {
+  width: 100%;
+  height: 30px;
+  min-width: 0;
+}
+.remote-side-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.remote-side-notice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  text-align: center;
+  color: var(--ink-tertiary);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.remote-side-toast {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+}
+.remote-side-toast.error {
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline));
+}
+.remote-side-toast span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.remote-side-toast button {
+  color: var(--ink-tertiary);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+.remote-side-toast button:hover {
+  background: var(--ghost-hover);
+  color: var(--ink);
+}
+
+/* Terminal panel */
+.dsh-remote-ssh-sidebar .remote-side-body > .terminal-workspace {
+  flex: 1;
+  min-height: 0;
+}
+.dsh-remote-ssh-sidebar .terminal-heading {
+  height: auto;
+  min-height: 0;
+  padding: 8px 10px;
+  gap: 8px;
+  background: color-mix(in srgb, var(--surface-2) 90%, var(--surface-1));
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+.dsh-remote-ssh-sidebar .terminal-heading h1 {
+  display: none;
+}
+.dsh-remote-ssh-sidebar .terminal-heading .terminal-heading-actions {
+  width: 100%;
+  gap: 6px;
+  justify-content: space-between;
+}
+.dsh-remote-ssh-sidebar .terminal-heading-actions .server-select {
+  flex: 1;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar
+  .terminal-heading-actions
+  .server-select
+  [role="combobox"] {
+  width: 100%;
+  height: 28px;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar .terminal-heading-actions .btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+.dsh-remote-ssh-sidebar .terminal-workspace .terminal-window {
+  margin: 8px 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.dsh-remote-ssh-sidebar .terminal-workspace .terminal-tabs {
+  height: 34px;
+  padding: 0 6px;
+  gap: 4px;
+}
+.dsh-remote-ssh-sidebar .terminal-workspace .terminal-tab-label {
+  max-width: 110px;
+}
+.dsh-remote-ssh-sidebar .terminal-workspace .terminal-host {
+  padding: 8px 6px 6px 10px;
+}
+.dsh-remote-ssh-sidebar .terminal-empty {
+  padding: 16px;
+}
+
+/* Files panel */
+.dsh-remote-ssh-sidebar .files-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar {
+  margin: 0;
+  padding: 8px 10px;
+  gap: 6px;
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input {
+  order: -1;
+  flex: 1 1 100%;
+  height: 30px;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter {
+  flex: 1 1 110px;
+  min-width: 90px;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter input {
+  width: 100%;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.dsh-remote-ssh-sidebar .files-workspace .file-surface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.dsh-remote-ssh-sidebar .files-workspace .file-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dsh-remote-ssh-sidebar .file-table {
+  min-width: 0;
+  width: 100%;
+}
+.dsh-remote-ssh-sidebar .file-table .file-col-size,
+.dsh-remote-ssh-sidebar .file-table .file-col-permission,
+.dsh-remote-ssh-sidebar .file-table .file-col-time {
+  display: none;
+}
+.dsh-remote-ssh-sidebar .data-table th,
+.dsh-remote-ssh-sidebar .data-table td {
+  padding: 8px 10px;
+}
+.dsh-remote-ssh-sidebar .file-name {
+  gap: 7px;
+  min-width: 0;
+}
+.dsh-remote-ssh-sidebar .file-name-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsh-remote-ssh-sidebar .file-table .row-actions {
+  opacity: 1;
+}
+.dsh-remote-ssh-sidebar .files-workspace > .error-inline {
+  margin: 8px 10px;
+}
+.dsh-remote-ssh-sidebar .file-preview-modal {
+  max-width: calc(100vw - 24px);
+}
+
+/* Keep the compact layout on narrower panes */
+@media (max-width: 720px) {
+  .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .app {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+  .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item span:not(.nav-count):not(.status-dot) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .approval-dock {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+}

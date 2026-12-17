@@ -87,6 +87,12 @@ import type {
 import { ServerModal } from "./components/ServerModal";
 import { mcpPermissionSummary } from "./mcp-permissions";
 import appIcon from "./assets/app-icon.svg";
+import { syncPortalTheme } from "./portal";
+import {
+  isRemoteSidebarAvailable,
+  openRemoteSidebarPane,
+  type RemoteSidebarPane,
+} from "./sidebar-intent";
 import { Files } from "./components/Files";
 import { ExecSessions } from "./components/ExecSessions";
 import { PortForwards } from "./components/PortForwards";
@@ -188,24 +194,44 @@ export default function App() {
   const [titlebarActions, setTitlebarActions] = useState<HTMLDivElement | null>(
     null,
   );
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(
+    "light",
+  );
   useEffect(() => {
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
     const apply = () => {
-      document.documentElement.dataset.theme =
+      // Inside the harness the host owns the page palette; mirror it instead
+      // of writing dataset.theme on <html>, which would repaint the host.
+      const hostDark = document.body.hasAttribute("data-ds-dark-theme");
+      const dark =
         preferences.theme === "system"
-          ? media?.matches
-            ? "dark"
-            : "light"
-          : preferences.theme;
-      document.documentElement.dataset.density = "comfortable";
-      document.documentElement.dataset.motion = "true";
+          ? hostDark || !!media?.matches
+          : preferences.theme === "dark";
+      const theme = dark ? "dark" : "light";
+      setResolvedTheme(theme);
+      syncPortalTheme(theme);
     };
     apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-ds-dark-theme"],
+    });
     media?.addEventListener("change", apply);
-    return () => media?.removeEventListener("change", apply);
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener("change", apply);
+    };
   }, [preferences.theme]);
   useEffect(() => {
-    const disableContextMenu = (event: MouseEvent) => event.preventDefault();
+    const disableContextMenu = (event: MouseEvent) => {
+      // Only our own surface keeps the desktop app's context-menu behaviour;
+      // the host page keeps its menu.
+      const target = event.target;
+      if (target instanceof Element && target.closest(".dsh-remote-ssh-root")) {
+        event.preventDefault();
+      }
+    };
     document.addEventListener("contextmenu", disableContextMenu);
     return () =>
       document.removeEventListener("contextmenu", disableContextMenu);
@@ -251,6 +277,21 @@ export default function App() {
   const notify = useCallback(
     (message: string, error = false) => setToast({ message, error }),
     [],
+  );
+  /** Try the host's right sidebar first; returns false to use the page view. */
+  const openInSidebar = useCallback(
+    (pane: RemoteSidebarPane, serverId?: string) => {
+      if (!isRemoteSidebarAvailable()) return false;
+      if (!openRemoteSidebarPane(pane, serverId ? { serverId } : undefined))
+        return false;
+      notify(
+        pane === "files"
+          ? "已在右侧侧边栏打开远程文件"
+          : "已在右侧侧边栏打开远程终端",
+      );
+      return true;
+    },
+    [notify],
   );
   const updateTerminals = useCallback(
     (update: (current: Session[]) => Session[]) => {
@@ -719,8 +760,9 @@ export default function App() {
   const openServerTerminal = (s: Server) => {
     if (!s.enabled) return;
     setSelectedId(s.id);
-    setPage("terminals");
     setMenu("");
+    if (openInSidebar("terminal", s.id)) return;
+    setPage("terminals");
     terminalRequestId.current += 1;
     setTerminalRequest({
       serverId: s.id,
@@ -750,7 +792,13 @@ export default function App() {
     }
   };
   return (
-    <div className="app" onClick={() => menu && setMenu("")}>
+    <div
+      className="app"
+      data-theme={resolvedTheme}
+      data-density="comfortable"
+      data-motion="true"
+      onClick={() => menu && setMenu("")}
+    >
       <header className="window-bar">
         <div className="window-drag">
           <h1>{titles[page]}</h1>
@@ -804,11 +852,21 @@ export default function App() {
           {navigation.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              title={label}
+              title={
+                id === "files" || id === "terminals"
+                  ? label + "（在右侧侧边栏打开）"
+                  : label
+              }
               aria-label={label}
               aria-current={page === id ? "page" : undefined}
               className={page === id ? "nav-item active" : "nav-item"}
               onClick={() => {
+                if (id === "files") {
+                  if (openInSidebar("files", fileServer?.id || selectedId))
+                    return;
+                } else if (id === "terminals") {
+                  if (openInSidebar("terminal", selectedId)) return;
+                }
                 setPage(id);
                 if (id === "terminals" && page !== id) void refresh();
               }}
@@ -1041,9 +1099,17 @@ export default function App() {
                           size="icon"
                           className="icon-btn"
                           disabled={!s.enabled}
-                          title="浏览文件"
+                          title={
+                            isRemoteSidebarAvailable()
+                              ? "在侧边栏浏览文件"
+                              : "浏览文件"
+                          }
                           aria-label={"浏览文件 " + s.name}
-                          onClick={() => visit(s, "files")}
+                          onClick={() => {
+                            setSelectedId(s.id);
+                            if (!openInSidebar("files", s.id))
+                              visit(s, "files");
+                          }}
                         >
                           <FolderOpen size={16} />
                         </Button>
@@ -1052,7 +1118,11 @@ export default function App() {
                           size="icon"
                           className="icon-btn"
                           disabled={!s.enabled}
-                          title="打开终端"
+                          title={
+                            isRemoteSidebarAvailable()
+                              ? "在侧边栏打开终端"
+                              : "打开终端"
+                          }
                           aria-label={"打开终端 " + s.name}
                           onClick={() => openServerTerminal(s)}
                         >

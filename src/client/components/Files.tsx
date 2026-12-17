@@ -160,7 +160,7 @@ export function Files({
     try {
       const r = await listing;
       if (request !== listingRequest.current) return;
-      setEntries(r.entries);
+      setEntries(Array.isArray(r.entries) ? r.entries : []);
       setError("");
       if (!quiet) {
         setPath(r.path);

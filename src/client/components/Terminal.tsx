@@ -84,19 +84,40 @@ export function Terminals({
       );
   }, [selected?.id]);
   useEffect(() => {
-    const apply = () =>
+    const apply = () => {
+      const hostDark =
+        document.body.hasAttribute("data-ds-dark-theme") ||
+        !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+      const surface = document.querySelector<HTMLElement>(
+        ".dsh-remote-ssh-root .app",
+      );
+      const surfaceTheme = surface?.dataset.theme;
       setAppearance(
         preferences.terminalTheme === "app"
-          ? document.documentElement.dataset.theme || "light"
+          ? surfaceTheme || (hostDark ? "dark" : "light")
           : preferences.terminalTheme,
       );
+    };
     apply();
     const observer = new MutationObserver(apply);
-    observer.observe(document.documentElement, {
+    observer.observe(document.body, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-ds-dark-theme", "class"],
     });
-    return () => observer.disconnect();
+    const surface = document.querySelector<HTMLElement>(
+      ".dsh-remote-ssh-root .app",
+    );
+    if (surface)
+      observer.observe(surface, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    media?.addEventListener?.("change", apply);
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener?.("change", apply);
+    };
   }, [preferences.terminalTheme, preferences.theme]);
   const select = (session: Session) =>
     setActiveByServer((previous) => ({

@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { sshPortalContainer } from "../../portal";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -35,7 +36,7 @@ const DialogContent = React.forwardRef<
     showCloseButton?: boolean;
   }
 >(({ className, children, showCloseButton = true, ...props }, ref) => (
-  <DialogPortal>
+  <DialogPortal container={sshPortalContainer()}>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}

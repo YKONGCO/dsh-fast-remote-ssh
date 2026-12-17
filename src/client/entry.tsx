@@ -4,6 +4,13 @@ import { setRpcHandler } from "./rpc";
 import { REMOTE_SSH_INVOCATIONS } from "../wire";
 import appIcon from "./assets/app-icon.svg";
 import "./styles.css";
+import "./dsh.css";
+import {
+  SidebarFilesSurface,
+  SidebarTerminalSurface,
+} from "./components/SidebarPanels";
+import { registerRemoteSidebarOpener } from "./sidebar-intent";
+import { FolderOpen, TerminalSquare } from "lucide-react";
 
 export const name = "dsh-remote-ssh";
 export const inject = ["slots", "remote", "locale"];
@@ -25,6 +32,34 @@ const dictionaries = {
  * while the undeclared slot simply never fires.
  */
 const TAB_SLOTS = ["plugins.tab", "settings.plugins.tab"] as const;
+
+/** Host right-sidebar tab types contributed by this plugin. */
+const SIDEBAR_TABS = [
+  {
+    id: "dsh-remote-ssh-terminal",
+    kind: "remote-ssh-terminal",
+    title: "远程终端",
+    description: "连接并管理远程服务器终端",
+    icon: TerminalSquare,
+    surface: () => (
+      <SurfaceBoundary>
+        <SidebarTerminalSurface />
+      </SurfaceBoundary>
+    ),
+  },
+  {
+    id: "dsh-remote-ssh-files",
+    kind: "remote-ssh-files",
+    title: "远程文件",
+    description: "浏览、上传和下载远程服务器文件",
+    icon: FolderOpen,
+    surface: () => (
+      <SurfaceBoundary>
+        <SidebarFilesSurface />
+      </SurfaceBoundary>
+    ),
+  },
+] as const;
 
 interface RegisterOptions {
   name: string;
@@ -205,4 +240,63 @@ export async function apply(ctx: any): Promise<void> {
       console.error("[dsh-remote-ssh] 设置页注册失败（插件页不受影响）", error);
     }
   });
+
+  // Right-sidebar integration: register two tab types plus the opener the
+  // plugin page uses for its terminal/file actions. Wrapped in inject so a
+  // host without the sidebar service still loads the page surfaces.
+  ctx.inject(
+    ["sidebarRight", "sidebarRightTabs", "slots"],
+    (scope: any) => {
+      ctx.effect(() => {
+        const disposers: unknown[] = [];
+        for (const tab of SIDEBAR_TABS) {
+          const disposeType = scope.sidebarRightTabs.register({
+            id: tab.id,
+            kind: tab.kind,
+            multiple: false,
+            priority: "extension",
+            title: () => tab.title,
+            guide: [
+              {
+                id: "open",
+                order: tab.kind === "remote-ssh-terminal" ? 45 : 46,
+                title: () => tab.title,
+                description: () => tab.description,
+                icon: tab.icon,
+              },
+            ],
+          });
+          if (typeof disposeType === "function") disposers.push(disposeType);
+          const disposeBody = scope.slots.inject(
+            "sidebar.right.pane.tab",
+            () =>
+              scope.slots.register(
+                {
+                  name: "sidebar.right.pane.tab",
+                  key: tab.id,
+                  locale: NS,
+                  inject: () => ({}),
+                },
+                tab.surface,
+              ),
+          );
+          if (typeof disposeBody === "function") disposers.push(disposeBody);
+        }
+        registerRemoteSidebarOpener((pane) => {
+          const tab = SIDEBAR_TABS.find((candidate) =>
+            pane === "terminal"
+              ? candidate.kind === "remote-ssh-terminal"
+              : candidate.kind === "remote-ssh-files",
+          );
+          if (!tab) return false;
+          scope.sidebarRight.openTab(tab.kind);
+          return true;
+        });
+        return () => {
+          registerRemoteSidebarOpener(null);
+          disposeAll(disposers);
+        };
+      }, "dsh-remote-ssh: right sidebar");
+    },
+  );
 }
