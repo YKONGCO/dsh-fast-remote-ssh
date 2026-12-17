@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="592" viewBox="0 0 1200 592" fill="none" role="img" aria-label="dsh-remote-ssh features">
+  <title>dsh-remote-ssh features</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="592" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1220"/>
+      <stop offset="0.55" stop-color="#0D1728"/>
+      <stop offset="1" stop-color="#101E35"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1040 60) rotate(135) scale(420 280)">
+      <stop stop-color="#3B82F6" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(140 540) rotate(-40) scale(400 240)">
+      <stop stop-color="#22D3EE" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="592" rx="28" fill="url(#bg)"/>
+  <rect width="1200" height="592" rx="28" fill="url(#dots)"/>
+  <rect width="1200" height="592" rx="28" fill="url(#glowA)"/>
+  <rect width="1200" height="592" rx="28" fill="url(#glowB)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="590.5" rx="27.25" stroke="#1E293B" stroke-width="1.5"/>
+
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif">
+    <!-- Header -->
+    <rect x="48" y="40" width="118" height="28" rx="14" fill="#3B82F6" fill-opacity="0.16" stroke="#3B82F6" stroke-opacity="0.45"/>
+    <text x="107" y="59" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="700" letter-spacing="1.6">CAPABILITIES</text>
+    <text x="48" y="118" fill="#F8FAFC" font-size="34" font-weight="700" letter-spacing="-0.4">为 Agent 打造的远程运维能力</text>
+    <text x="48" y="150" fill="#94A3B8" font-size="15">从连接、执行到审批与审计，全部内聚在一个 DSH 插件中</text>
+
+    <!-- Row 1 -->
+    <g>
+      <!-- 1 -->
+      <rect x="48" y="180" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="68" y="200" width="36" height="36" rx="10" fill="#60A5FA" fill-opacity="0.15"/>
+      <path d="M78 212H90V224H78ZM78 212V218M90 212V218" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="116" y="221" fill="#F1F5F9" font-size="15" font-weight="700">连接池与跳板机</text>
+      <text x="68" y="262" fill="#94A3B8" font-size="12.5">直连、多跳与跳板路由统一调度</text>
+      <text x="68" y="286" fill="#94A3B8" font-size="12.5">并发限制、空闲回收，多服务器集中管理</text>
+
+      <!-- 2 -->
+      <rect x="330" y="180" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="350" y="200" width="36" height="36" rx="10" fill="#38BDF8" fill-opacity="0.15"/>
+      <path d="M359 210L364 215L359 220M368 220H377" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="398" y="221" fill="#F1F5F9" font-size="15" font-weight="700">命令执行会话</text>
+      <text x="350" y="262" fill="#94A3B8" font-size="12.5">受控执行命令并保留会话记录</text>
+      <text x="350" y="286" fill="#94A3B8" font-size="12.5">支持命令安全检查与可配置等待时间</text>
+
+      <!-- 3 -->
+      <rect x="612" y="180" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="632" y="200" width="36" height="36" rx="10" fill="#F59E0B" fill-opacity="0.15"/>
+      <path d="M641 211H652L656 215V225H641Z" stroke="#F59E0B" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M652 211V215H656" stroke="#F59E0B" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="680" y="221" fill="#F1F5F9" font-size="15" font-weight="700">文件管理与传输</text>
+      <text x="632" y="262" fill="#94A3B8" font-size="12.5">浏览、读写、上传、下载与递归目录</text>
+      <text x="632" y="286" fill="#94A3B8" font-size="12.5">内置覆盖、跳过与大小限制策略</text>
+
+      <!-- 4 -->
+      <rect x="894" y="180" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="914" y="200" width="36" height="36" rx="10" fill="#34D399" fill-opacity="0.15"/>
+      <rect x="923" y="210" width="18" height="16" rx="2.5" stroke="#34D399" stroke-width="1.8"/>
+      <path d="M928 216L931 218.5L928 221M934 222H937" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="962" y="221" fill="#F1F5F9" font-size="15" font-weight="700">交互式终端</text>
+      <text x="914" y="262" fill="#94A3B8" font-size="12.5">完整终端体验，可停靠宿主侧边栏</text>
+      <text x="914" y="286" fill="#94A3B8" font-size="12.5">多标签、自适应尺寸与连接保活</text>
+    </g>
+
+    <!-- Row 2 -->
+    <g>
+      <!-- 5 -->
+      <rect x="48" y="354" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="68" y="374" width="36" height="36" rx="10" fill="#A78BFA" fill-opacity="0.15"/>
+      <path d="M77 392H88M88 392L83 387M88 392L83 397M78 384H94" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="116" y="395" fill="#F1F5F9" font-size="15" font-weight="700">端口转发</text>
+      <text x="68" y="436" fill="#94A3B8" font-size="12.5">本地、远程与动态转发</text>
+      <text x="68" y="460" fill="#94A3B8" font-size="12.5">后台保活、流量统计与快速关闭</text>
+
+      <!-- 6 -->
+      <rect x="330" y="354" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="350" y="374" width="36" height="36" rx="10" fill="#F472B6" fill-opacity="0.15"/>
+      <path d="M368 383L377 387V394C377 399 373 402 368 404C363 402 359 399 359 394V387L368 383Z" stroke="#F472B6" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M364 393L367 396L372 390" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="398" y="395" fill="#F1F5F9" font-size="15" font-weight="700">人工与 AI 审批</text>
+      <text x="350" y="436" fill="#94A3B8" font-size="12.5">全局浮层展示待审批命令，随时处理</text>
+      <text x="350" y="460" fill="#94A3B8" font-size="12.5">AI 可基于策略自动审批并附上理由</text>
+
+      <!-- 7 -->
+      <rect x="612" y="354" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="632" y="374" width="36" height="36" rx="10" fill="#22D3EE" fill-opacity="0.15"/>
+      <path d="M650 384L657 387V393C657 398 654 401 650 403C646 401 643 398 643 393V387L650 384Z" stroke="#22D3EE" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="650" cy="393" r="1.8" fill="#22D3EE"/>
+      <text x="680" y="395" fill="#F1F5F9" font-size="15" font-weight="700">权限与安全策略</text>
+      <text x="632" y="436" fill="#94A3B8" font-size="12.5">按服务器授权 Agent 可执行的操作</text>
+      <text x="632" y="460" fill="#94A3B8" font-size="12.5">命令策略、只读模式与目录访问限制</text>
+
+      <!-- 8 -->
+      <rect x="894" y="354" width="258" height="154" rx="16" fill="#0F1A2C" stroke="#223247" stroke-width="1.5"/>
+      <rect x="914" y="374" width="36" height="36" rx="10" fill="#FBBF24" fill-opacity="0.15"/>
+      <path d="M922 396H926L929 388L934 402L937 393H942" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="962" y="395" fill="#F1F5F9" font-size="15" font-weight="700">操作审计</text>
+      <text x="914" y="436" fill="#94A3B8" font-size="12.5">记录每次工具调用的参数与结果</text>
+      <text x="914" y="460" fill="#94A3B8" font-size="12.5">按服务器、时间与来源检索并导出</text>
+    </g>
+
+    <!-- Footer -->
+    <line x1="48" y1="538" x2="1152" y2="538" stroke="#1E293B"/>
+    <text x="48" y="566" fill="#64748B" font-size="12.5">Permission-controlled by design</text>
+    <text x="1152" y="566" text-anchor="end" fill="#64748B" font-size="12.5">原生工具 remote_ssh_* · 全局侧边栏面板 · 全局审批浮层</text>
+  </g>
+</svg>
