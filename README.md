@@ -52,7 +52,7 @@ dsh plugin --profile web add https://github.com/YKONGCO/dsh-remote-ssh/releases/
 dsh plugin --profile web add "C:\Users\you\Downloads\dsh-remote-ssh-0.4.5-win32-x64"
 ```
 
-支持的平台包：`win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64`。
+Release 提供的平台包：`win32-x64`、`darwin-arm64`、`linux-x64`（其他平台可按下文自行编译后端）。
 
 ### 方式二：从 GitHub 直接安装
 
