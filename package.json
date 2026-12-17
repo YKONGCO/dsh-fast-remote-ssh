@@ -3,17 +3,20 @@
   "version": "0.1.0",
   "description": "Remote SSH plugin for DeepSeek Harness: permission-controlled remote server access for AI agents over MCP and SSH",
   "license": "MIT",
+  "icon": "assets/icon.svg",
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
     ".": "./dist/index.js",
     "./client": "./dist/client.js",
+    "./icon": "./assets/icon.svg",
     "./typert": "./dist/typert.js",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "bin",
+    "assets",
     "cordis.patch.yml",
     "README.md"
   ],
