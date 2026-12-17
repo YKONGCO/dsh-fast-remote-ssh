@@ -558,7 +558,7 @@ async fn run(state: &Arc<AppState>, command: &str, args: Value) -> anyhow::Resul
             #[cfg(all(unix, not(target_os = "macos")))]
             let mut command = {
                 let mut command = std::process::Command::new("xdg-open");
-                command.arg(file.parent().ok_or("文件没有所在目录")?);
+                command.arg(file.parent().ok_or_else(|| anyhow::anyhow!("文件没有所在目录"))?);
                 command
             };
             command
