@@ -1,11 +1,14 @@
 import { productName } from "./branding";
-import { ToolsPanel } from "./components/ToolsPanel";
 import { Settings } from "./components/Settings";
 import {
   RUNTIME_SETTINGS_CHANGED,
   type RuntimeSettings,
 } from "./runtime-settings";
-import { readPreferences, usePreferences } from "./preferences";
+import {
+  readPreferences,
+  savePreferences,
+  usePreferences,
+} from "./preferences";
 import { observeRefresh, useRefreshRequest } from "./refresh";
 import { CompactTime } from "./components/CompactTime";
 import { AuditDetails } from "./components/AuditDetails";
@@ -66,7 +69,8 @@ import {
   LoaderCircle,
   Network,
   StickyNote,
-  WandSparkles,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { api, desktop, operate } from "./api";
 import { newServer, labels, isExecSession } from "./types";
@@ -106,7 +110,6 @@ type Page =
   | "exec-sessions"
   | "tunnels"
   | "audit"
-  | "mcp"
   | "settings";
 const navigation = [
   { id: "servers", label: "服务器", icon: ServerIcon },
@@ -123,7 +126,6 @@ const titles: Record<Page, string> = {
   "exec-sessions": "执行会话",
   tunnels: "端口转发",
   audit: "操作记录",
-  mcp: "Agent 工具",
   settings: "设置",
 };
 const empty: Snapshot = {
@@ -329,8 +331,7 @@ export default function App() {
         if (!signal.aborted) setLoadError(String(e));
       }
     },
-    page === "mcp" ||
-      page === "terminals" ||
+    page === "terminals" ||
       terminals.some((session) => session.alive)
       ? 10000
       : undefined,
@@ -783,9 +784,18 @@ export default function App() {
       requestId: terminalRequestId.current,
     });
   };
+  const toggleSidebar = () => {
+    const current = readPreferences();
+    savePreferences({
+      ...current,
+      sidebarCollapsed: !current.sidebarCollapsed,
+    });
+  };
   return (
     <div
-      className="app"
+      className={
+        "app" + (preferences.sidebarCollapsed ? " sidebar-collapsed" : "")
+      }
       data-theme={resolvedTheme}
       data-density="comfortable"
       data-motion="true"
@@ -876,17 +886,21 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <button
-            title="Agent 工具"
-            aria-label="Agent 工具"
-            aria-current={page === "mcp" ? "page" : undefined}
-            className={"nav-item " + (page === "mcp" ? "active" : "")}
-            onClick={() => {
-              setPage("mcp");
-              if (page !== "mcp") void refresh();
-            }}
+            type="button"
+            className="nav-item sidebar-collapse"
+            title={preferences.sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"}
+            aria-label={
+              preferences.sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"
+            }
+            aria-expanded={!preferences.sidebarCollapsed}
+            onClick={toggleSidebar}
           >
-            <WandSparkles size={17} />
-            <span>Agent 工具</span>
+            {preferences.sidebarCollapsed ? (
+              <PanelLeftOpen size={17} />
+            ) : (
+              <PanelLeftClose size={17} />
+            )}
+            <span>折叠侧边栏</span>
           </button>
           <button
             title="设置"
@@ -1469,14 +1483,6 @@ export default function App() {
                 </div>
               </div>
             </>
-          )}
-          {page === "mcp" && (
-            <ToolsPanel
-              servers={data.servers}
-              toolMode={runtimeSettings?.mcp_tool_mode ?? "standard"}
-              edit={setModal}
-              notify={notify}
-            />
           )}
           {page === "settings" && <Settings initialRuntime={runtimeSettings} />}
         </main>

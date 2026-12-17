@@ -107,8 +107,7 @@
   .dsh-remote-ssh-root .mcp-service-card,
   .dsh-remote-ssh-root .mcp-client-list,
   .dsh-remote-ssh-root .mcp-manual-card,
-  .dsh-remote-ssh-root .mcp-permission-list,
-  .dsh-remote-ssh-root .tool-list{
+  .dsh-remote-ssh-root .mcp-permission-list{
     background: var(--surface-3);
     border: 1px solid var(--hairline);
     border-radius: 8px;

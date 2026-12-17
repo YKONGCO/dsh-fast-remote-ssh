@@ -155,7 +155,7 @@
   height: 100%;
   min-height: 0;
   width: 100%;
-  grid-template-columns: 172px minmax(0, 1fr);
+  grid-template-columns: 148px minmax(0, 1fr);
   grid-template-rows: 52px minmax(0, 1fr);
   border: 0;
   border-radius: 0;
@@ -248,6 +248,75 @@
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-bottom {
   padding-top: 10px;
   gap: 1px;
+}
+
+/* Collapsible icon-only sidebar */
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .app.sidebar-collapsed {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar {
+  padding: 10px 6px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar-brand {
+  justify-content: center;
+  padding: 2px 0 10px;
+  gap: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar-brand-name {
+  display: none;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar
+  .nav-item {
+  position: relative;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar
+  .nav-item
+  > span:not(.status-dot) {
+  display: none;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar
+  .nav-item
+  > .status-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  margin: 0;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar
+  .nav-item
+  .nav-count {
+  display: block;
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 14px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar-collapse
+  > span {
+  display: none;
 }
 
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .main-shell {

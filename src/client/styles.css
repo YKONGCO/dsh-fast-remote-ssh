@@ -2799,34 +2799,6 @@
     font-size: 11px;
     line-height: 1.7;
     margin: 8px 2px 0;
-  }.dsh-remote-ssh-root .tool-list{
-    background: var(--surface-3);
-    border-radius: 8px;
-    min-width: 0;
-  }.dsh-remote-ssh-root .tool-row{
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 18px;
-    min-height: 42px;
-    border-bottom: 1px solid var(--surface-1);
-    font-size: 12px;
-    min-width: 0;
-  }.dsh-remote-ssh-root .tool-row:last-child{
-    border-bottom: 0;
-  }.dsh-remote-ssh-root .tool-name{
-    color: var(--ink);
-    font-size: 12px;
-    white-space: nowrap;
-  }.dsh-remote-ssh-root .tool-desc{
-    margin-left: auto;
-    min-width: 0;
-    color: var(--ink-secondary);
-    font-size: 11px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: right;
   }.dsh-remote-ssh-root .mcp-loading{
     padding: 16px;
     color: var(--ink-secondary);

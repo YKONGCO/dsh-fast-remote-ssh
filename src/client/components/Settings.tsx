@@ -476,7 +476,6 @@ export function Settings({
               ["exec-sessions", "执行会话"],
               ["tunnels", "端口转发"],
               ["audit", "操作记录"],
-              ["mcp", "Agent 工具"],
               ["settings", "设置"],
             ])}
           </Row>

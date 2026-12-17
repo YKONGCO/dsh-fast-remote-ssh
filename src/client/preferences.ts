@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 export const defaults = {
   theme: "system",
   startPage: "servers",
+  sidebarCollapsed: false,
   showHidden: true,
   terminalFontSize: "13",
   terminalTheme: "dark",
@@ -15,6 +16,7 @@ export function readPreferences(): Preferences {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "{}");
     if (saved.startPage === "jobs") saved.startPage = "exec-sessions";
+    if (saved.startPage === "mcp") saved.startPage = "servers";
     const result = { ...defaults };
     const choices: Record<string, string[]> = {
       theme: ["system", "light", "dark"],
@@ -25,7 +27,6 @@ export function readPreferences(): Preferences {
         "exec-sessions",
         "tunnels",
         "audit",
-        "mcp",
         "settings",
       ],
       terminalFontSize: ["12", "13", "14", "15", "16"],
