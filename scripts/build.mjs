@@ -46,7 +46,22 @@ const styleInjector = css
       css,
     )};document.head.appendChild(s);}catch(e){console.error("[dsh-remote-ssh] 样式注入失败",e);}})();\n`
   : "";
-const wrapped = `window.__ModuleLoader__.load({id:"dsh-remote-ssh",factory:(require)=>{var module={exports:{}};var exports=module.exports;\n${styleInjector}${code}\nreturn module.exports;}});\n`;
+
+// The bundle executes in the DSH renderer, where `process` is undefined. Vite
+// folds `process.env.NODE_ENV` away (see vite.config.ts), but a dependency may
+// still reference `process` directly, which throws ReferenceError and blanks the
+// whole surface. A factory-scoped shim keeps such code on the browser branch
+// without touching the host's globals.
+const processShim = `var process=typeof globalThis!=="undefined"&&globalThis.process?globalThis.process:{env:{NODE_ENV:"production"},platform:"browser",versions:{},nextTick:function(f){queueMicrotask(f)},cwd:function(){return"/"}};\n`;
+
+const leftovers = code.match(/process\.env\.NODE_ENV/g)?.length ?? 0;
+if (leftovers > 0) {
+  console.warn(
+    `[dsh-remote-ssh] dist/client.js 仍含 ${leftovers} 处 process.env.NODE_ENV（已由运行时 shim 兜底，请检查 vite define）`,
+  );
+}
+
+const wrapped = `window.__ModuleLoader__.load({id:"dsh-remote-ssh",factory:(require)=>{var module={exports:{}};var exports=module.exports;\n${processShim}${styleInjector}${code}\nreturn module.exports;}});\n`;
 writeFileSync(join(dist, "client.js"), wrapped, "utf8");
 rmSync(bundlePath, { force: true });
 for (const name of cssFiles) rmSync(join(dist, name), { force: true });

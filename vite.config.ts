@@ -3,8 +3,18 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
+  // The client bundle runs inside the DSH renderer (a browser context) where
+  // `process` does not exist. Vite's lib mode leaves `process.env.NODE_ENV`
+  // untouched, so dependencies such as @tanstack/react-virtual crash with
+  // "process is not defined" the first time a virtualizer is constructed.
+  // Folding it at build time removes the reference entirely; scripts/build.mjs
+  // additionally installs a runtime shim for anything that slips through.
+  define:
+    command === "build"
+      ? { "process.env.NODE_ENV": JSON.stringify("production") }
+      : {},
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src/client", import.meta.url)),
@@ -38,4 +48,4 @@ export default defineConfig({
     include: ["src/client/tests/**/*.test.{ts,tsx}"],
     environment: "jsdom",
   },
-});
+}));

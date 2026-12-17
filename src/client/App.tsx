@@ -127,6 +127,25 @@ const empty: Snapshot = {
   mcp: { running: false, port: 19920, token: "" },
   data_dir: "",
 };
+/**
+ * Fills in every field the UI reads unconditionally.
+ *
+ * The snapshot crosses a process boundary (Typert RPC → JSON), so a backend
+ * that is still starting up, an older build or an empty RPC reply can hand us
+ * a partial object. Without this, `terminals.some(...)` on the next frame
+ * throws and the host's slot error boundary blanks the whole surface.
+ */
+function normalizeSnapshot(raw: Snapshot | null | undefined): Snapshot {
+  const source = (raw ?? {}) as Partial<Snapshot>;
+  return {
+    ...empty,
+    ...source,
+    servers: Array.isArray(source.servers) ? source.servers : [],
+    audits: Array.isArray(source.audits) ? source.audits : [],
+    terminals: Array.isArray(source.terminals) ? source.terminals : [],
+    mcp: { ...empty.mcp, ...(source.mcp ?? {}) },
+  };
+}
 function serverIcon(s: Server) {
   return s.color === "purple"
     ? Database
@@ -248,7 +267,7 @@ export default function App() {
     async (signal) => {
       const revision = terminalRevision.current;
       try {
-        const snapshot = await api<Snapshot>("snapshot");
+        const snapshot = normalizeSnapshot(await api<Snapshot>("snapshot"));
         if (signal.aborted) return;
         setData((current) =>
           JSON.stringify(current) === JSON.stringify(snapshot)
