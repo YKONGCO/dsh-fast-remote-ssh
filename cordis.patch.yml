@@ -11,11 +11,14 @@
         # dataDir: ~/.dsh/remote-ssh
         # Management API port on 127.0.0.1 (default: an automatically picked free port).
         # adminPort: 18921
-        # MCP registration strategy: "patch" appends an @deepseek-ai/dsh-mcp-client
-        # row to the profile patch layer; "off" disables automatic registration.
+        # MCP registration strategy: "patch" registers an @deepseek-ai/dsh-mcp-client
+        # row in the profile patch; "off" disables automatic registration.
         mcpRegistration: patch
-        # Namespace used for the model-facing MCP tool names.
+        # Namespace used for the model-facing MCP tool names (mcp__<serverName>__<tool>).
         serverName: remote_ssh
-        # "env" writes the token as a !!js expression reading DSH_REMOTE_SSH_MCP_TOKEN;
-        # "plain" writes the token literally into the patch file.
-        mcpTokenMode: env
+        # "credential" (default) stores the token through ctx.credentials and writes a
+        # ${credential:...} template, then starts the row through ctx.configEditor, so
+        # the tools appear without a restart and no secret lands in the patch file.
+        # "env" writes the token as a !!js expression reading DSH_REMOTE_SSH_MCP_TOKEN
+        # and "plain" writes it literally; both need a DSH restart to take effect.
+        mcpTokenMode: credential

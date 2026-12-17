@@ -59,10 +59,10 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 
 1. 在 `$DSH_HOME/remote-ssh` 创建数据目录并拉起 Rust 后端；
 2. 通过管理 API 读取 MCP 状态与 Token；
-3. 向当前 profile 的 `cordis.patch.yml` 追加一条 `@deepseek-ai/dsh-mcp-client` 条目（追加前自动备份），Token 以 `!!js` 表达式读取环境变量 `DSH_REMOTE_SSH_MCP_TOKEN`；
+3. 把 Token 交给宿主 `ctx.credentials` 保存，再通过 `ctx.configEditor` 写入并**立即启动** `@deepseek-ai/dsh-mcp-client` 行（无需再重启一次），行内 Token 用 `${credential:DSH_REMOTE_SSH_MCP_TOKEN}` 模板引用，不落明文；后端端口变化时会改写同一行；
 4. 插件卸载或禁用时结束后端进程。
 
-界面入口：**设置 → 插件 → Remote SSH**。
+界面入口：**插件 → Remote SSH**（DSH 0.3.0 的 `plugins.tab` 槽位；旧版本回退到 设置 → 插件）。
 
 ## 插件配置（cordis.patch.yml）
 
@@ -73,7 +73,7 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 | `adminPort` | 自动分配空闲端口 | 管理 API 端口（仅 127.0.0.1） |
 | `mcpRegistration` | `patch` | `patch` 自动写入 MCP 条目，`off` 关闭 |
 | `serverName` | `remote_ssh` | MCP 工具命名空间 |
-| `mcpTokenMode` | `env` | `env` 用环境变量引用 Token，`plain` 明文写入 patch |
+| `mcpTokenMode` | `credential` | `credential` 走 `ctx.credentials` + 模板并立即启动；`env` / `plain` 退回写 patch，需重启 |
 
 ## 与原项目的差异
 
@@ -90,7 +90,7 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 ## 已知限制（初始版本）
 
 - 插件页面样式（含 Tailwind 基础层）以全局 `<style>` 注入，尚未做宿主作用域隔离。
-- MCP 自动注册采用写 patch 的方式，首次注册后需要重启 DSH 才会挂载；`dsh-mcp-manager` 的动态注册接口尚未接入。
+- MCP 自动注册依赖宿主的 `configEditor` 与 `credentials` 服务（DSH 0.3.0 已具备）；缺少时回退为追加 patch，需重启 DSH。
 - 客户端 bundle 依赖宿主的 `react` / `react-dom` 模块表，未在真实 DSH 环境中做端到端验证。
 - 原前端测试中依赖浏览器演示模式与 Tauri mock 的用例已移除，其余用例保留在 `src/client/tests/`。
 

@@ -13,11 +13,23 @@ const dictionaries = {
   en: { tab: "Remote SSH" },
 };
 
+/**
+ * Tab slots this plugin registers into.
+ *
+ * DSH 0.3.0 dropped `settings.plugins.tab` and renders the Plugins page's
+ * contributed tabs through `plugins.tab`, which
+ * `@deepseek-ai/dsh-client-ui-plugin-manager` declares as
+ * `{ kind: 'list', scope: 'root', owner: PluginTabProps }`. `slots.inject`
+ * fires only for a slot the host declares, so registering into both keeps
+ * older hosts working while the undeclared slot simply never fires.
+ */
+const TAB_SLOTS = ["plugins.tab", "settings.plugins.tab"] as const;
+
 interface SlotsRegistry {
   inject(slot: string, callback: () => unknown): void;
   register(
     options: {
-      name: "settings.plugins.tab";
+      name: string;
       id: string;
       order: number;
       label: () => string;
@@ -55,18 +67,20 @@ export async function apply(ctx: any): Promise<void> {
       return result.value as string;
     });
     const slots = scope.get("slots") as SlotsRegistry;
-    slots.inject("settings.plugins.tab", () =>
-      slots.register(
-        {
-          name: "settings.plugins.tab",
-          id: "remote-ssh",
-          order: 40,
-          label: () => "Remote SSH",
-          locale: NS,
-          inject: () => ({}),
-        },
-        RemoteSshTab,
-      ),
-    );
+    for (const slot of TAB_SLOTS) {
+      slots.inject(slot, () =>
+        slots.register(
+          {
+            name: slot,
+            id: "remote-ssh",
+            order: 40,
+            label: () => "Remote SSH",
+            locale: NS,
+            inject: () => ({}),
+          },
+          RemoteSshTab,
+        ),
+      );
+    }
   });
 }

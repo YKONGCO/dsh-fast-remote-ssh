@@ -13,7 +13,15 @@ export interface RemoteSshConfig {
   adminPort?: number;
   mcpRegistration?: "patch" | "off";
   serverName?: string;
-  mcpTokenMode?: "env" | "plain";
+  /**
+   * How the MCP bearer token reaches `@deepseek-ai/dsh-mcp-client`:
+   * - `credential` (default) stores it through `ctx.credentials` and writes a
+   *   `${credential:…}` template into the row, so no secret lands in the patch
+   *   file and the row starts immediately through `ctx.configEditor`.
+   * - `env` / `plain` keep the legacy append-only patch write, which needs a
+   *   DSH restart before the row mounts.
+   */
+  mcpTokenMode?: "credential" | "env" | "plain";
 }
 
 export interface BackendStatus {
@@ -26,6 +34,22 @@ export interface BackendStatus {
 const PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const ENTRY_ID = "dsh-remote-ssh-mcp";
 const TOKEN_ENV = "DSH_REMOTE_SSH_MCP_TOKEN";
+const MCP_CLIENT_PACKAGE = "@deepseek-ai/dsh-mcp-client";
+
+/** Minimal faces of the host services this plugin drives for MCP registration. */
+interface ConfigEditorLike {
+  entries(): { options?: { id?: string } }[];
+  insert(row: { id: string; name: string; config: Record<string, unknown> }): Promise<void>;
+  editRow(
+    entry: unknown,
+    change: (current: Record<string, unknown>, base: Record<string, unknown>) => Record<string, unknown>,
+  ): Promise<void>;
+  remove(entry: unknown): Promise<void>;
+}
+
+interface CredentialsLike {
+  set(ref: string, value: string): Promise<void>;
+}
 
 function log(message: string): void {
   console.log(`[dsh-remote-ssh] ${message}`);
@@ -120,7 +144,7 @@ export class RemoteSshService extends TypertRemoteService {
 
   constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ctx: any,
+    private readonly ctx: any,
     private readonly config: RemoteSshConfig = {},
   ) {
     super(ctx, "remoteSsh");
@@ -238,7 +262,71 @@ export class RemoteSshService extends TypertRemoteService {
       return;
     }
     const serverName = this.config.serverName ?? "remote_ssh";
-    const url = `http://${this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host}:${this.mcp.port}/mcp`;
+    const host = this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host;
+    const url = `http://${host}:${this.mcp.port}/mcp`;
+    const token = process.env[TOKEN_ENV] ?? "";
+    const mode = this.config.mcpTokenMode ?? "credential";
+
+    if (mode === "credential" && token) {
+      const editor = this.ctx?.get?.("configEditor") as ConfigEditorLike | undefined;
+      const credentials = this.ctx?.get?.("credentials") as CredentialsLike | undefined;
+      if (editor && credentials) {
+        try {
+          await credentials.set(TOKEN_ENV, token);
+          await this.ensureRow(editor, {
+            serverName,
+            transport: "streamable-http",
+            url,
+            expandTemplates: true,
+            headers: { Authorization: `Bearer \${credential:${TOKEN_ENV}}` },
+          });
+          return;
+        } catch (error) {
+          log(`通过 configEditor 注册失败，回退到写入 patch：${String(error)}`);
+        }
+      } else {
+        log("宿主缺少 configEditor 或 credentials 服务，回退到写入 patch");
+      }
+    }
+
+    await this.writePatchRow(serverName, url, token, mode === "env" ? "env" : "plain");
+  }
+
+  /**
+   * Make the MCP client row match the running backend and start it now.
+   *
+   * `configEditor.insert()` appends the row to the profile patch and reconciles
+   * the Loader, so the tools appear without a DSH restart; `editRow()` rewrites
+   * an existing row, which is what keeps a restarted backend's new port from
+   * leaving a stale URL behind.
+   */
+  private async ensureRow(editor: ConfigEditorLike, config: Record<string, unknown>): Promise<void> {
+    const find = () => editor.entries().find((entry) => entry?.options?.id === ENTRY_ID);
+    const existing = find();
+    if (existing) {
+      await editor.editRow(existing, () => config);
+      log(`已更新 MCP 条目 ${ENTRY_ID} 并重启该行`);
+      return;
+    }
+    try {
+      await editor.insert({ id: ENTRY_ID, name: MCP_CLIENT_PACKAGE, config });
+      log(`已插入并启动 MCP 条目 ${ENTRY_ID}`);
+    } catch (error) {
+      if (!/already exists/i.test(String(error))) throw error;
+      const entry = find();
+      if (!entry) throw error;
+      await editor.editRow(entry, () => config);
+      log(`已更新 MCP 条目 ${ENTRY_ID} 并重启该行`);
+    }
+  }
+
+  /** Legacy path for hosts without `configEditor`: append the row to the patch file. */
+  private async writePatchRow(
+    serverName: string,
+    url: string,
+    token: string,
+    tokenMode: "env" | "plain",
+  ): Promise<void> {
     const file = patchFilePath();
     try {
       const current = existsSync(file) ? readFileSync(file, "utf8") : "";
@@ -249,13 +337,7 @@ export class RemoteSshService extends TypertRemoteService {
       if (existsSync(file)) {
         copyFileSync(file, `${file}.${Date.now()}.bak`);
       }
-      const token = process.env[TOKEN_ENV] ?? "";
-      const fragment = mcpFragment({
-        serverName,
-        url,
-        token,
-        tokenMode: this.config.mcpTokenMode ?? "env",
-      });
+      const fragment = mcpFragment({ serverName, url, token, tokenMode });
       writeFileSync(file, `${current.replace(/\s*$/, "")}\n${fragment}`, "utf8");
       log(`已写入 MCP 条目 ${ENTRY_ID} → ${file}（重启 DSH 后生效）`);
     } catch (error) {

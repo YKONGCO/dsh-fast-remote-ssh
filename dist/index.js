@@ -12,6 +12,7 @@ import { TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
 var PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 var ENTRY_ID = "dsh-remote-ssh-mcp";
 var TOKEN_ENV = "DSH_REMOTE_SSH_MCP_TOKEN";
+var MCP_CLIENT_PACKAGE = "@deepseek-ai/dsh-mcp-client";
 function log(message) {
   console.log(`[dsh-remote-ssh] ${message}`);
 }
@@ -83,6 +84,7 @@ function mcpFragment(options) {
 var RemoteSshService = class extends TypertRemoteService {
   constructor(ctx, config = {}) {
     super(ctx, "remoteSsh");
+    this.ctx = ctx;
     this.config = config;
   }
   child = null;
@@ -190,7 +192,62 @@ var RemoteSshService = class extends TypertRemoteService {
       return;
     }
     const serverName = this.config.serverName ?? "remote_ssh";
-    const url = `http://${this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host}:${this.mcp.port}/mcp`;
+    const host = this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host;
+    const url = `http://${host}:${this.mcp.port}/mcp`;
+    const token = process.env[TOKEN_ENV] ?? "";
+    const mode = this.config.mcpTokenMode ?? "credential";
+    if (mode === "credential" && token) {
+      const editor = this.ctx?.get?.("configEditor");
+      const credentials = this.ctx?.get?.("credentials");
+      if (editor && credentials) {
+        try {
+          await credentials.set(TOKEN_ENV, token);
+          await this.ensureRow(editor, {
+            serverName,
+            transport: "streamable-http",
+            url,
+            expandTemplates: true,
+            headers: { Authorization: `Bearer \${credential:${TOKEN_ENV}}` }
+          });
+          return;
+        } catch (error) {
+          log(`\u901A\u8FC7 configEditor \u6CE8\u518C\u5931\u8D25\uFF0C\u56DE\u9000\u5230\u5199\u5165 patch\uFF1A${String(error)}`);
+        }
+      } else {
+        log("\u5BBF\u4E3B\u7F3A\u5C11 configEditor \u6216 credentials \u670D\u52A1\uFF0C\u56DE\u9000\u5230\u5199\u5165 patch");
+      }
+    }
+    await this.writePatchRow(serverName, url, token, mode === "env" ? "env" : "plain");
+  }
+  /**
+   * Make the MCP client row match the running backend and start it now.
+   *
+   * `configEditor.insert()` appends the row to the profile patch and reconciles
+   * the Loader, so the tools appear without a DSH restart; `editRow()` rewrites
+   * an existing row, which is what keeps a restarted backend's new port from
+   * leaving a stale URL behind.
+   */
+  async ensureRow(editor, config) {
+    const find = () => editor.entries().find((entry) => entry?.options?.id === ENTRY_ID);
+    const existing = find();
+    if (existing) {
+      await editor.editRow(existing, () => config);
+      log(`\u5DF2\u66F4\u65B0 MCP \u6761\u76EE ${ENTRY_ID} \u5E76\u91CD\u542F\u8BE5\u884C`);
+      return;
+    }
+    try {
+      await editor.insert({ id: ENTRY_ID, name: MCP_CLIENT_PACKAGE, config });
+      log(`\u5DF2\u63D2\u5165\u5E76\u542F\u52A8 MCP \u6761\u76EE ${ENTRY_ID}`);
+    } catch (error) {
+      if (!/already exists/i.test(String(error))) throw error;
+      const entry = find();
+      if (!entry) throw error;
+      await editor.editRow(entry, () => config);
+      log(`\u5DF2\u66F4\u65B0 MCP \u6761\u76EE ${ENTRY_ID} \u5E76\u91CD\u542F\u8BE5\u884C`);
+    }
+  }
+  /** Legacy path for hosts without `configEditor`: append the row to the patch file. */
+  async writePatchRow(serverName, url, token, tokenMode) {
     const file = patchFilePath();
     try {
       const current = existsSync(file) ? readFileSync(file, "utf8") : "";
@@ -201,13 +258,7 @@ var RemoteSshService = class extends TypertRemoteService {
       if (existsSync(file)) {
         copyFileSync(file, `${file}.${Date.now()}.bak`);
       }
-      const token = process.env[TOKEN_ENV] ?? "";
-      const fragment = mcpFragment({
-        serverName,
-        url,
-        token,
-        tokenMode: this.config.mcpTokenMode ?? "env"
-      });
+      const fragment = mcpFragment({ serverName, url, token, tokenMode });
       writeFileSync(file, `${current.replace(/\s*$/, "")}
 ${fragment}`, "utf8");
       log(`\u5DF2\u5199\u5165 MCP \u6761\u76EE ${ENTRY_ID} \u2192 ${file}\uFF08\u91CD\u542F DSH \u540E\u751F\u6548\uFF09`);
