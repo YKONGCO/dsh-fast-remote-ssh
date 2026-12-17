@@ -1,0 +1,5 @@
+node_modules/
+core/target/
+*.log
+.DS_Store
+scripts-cargo.sh

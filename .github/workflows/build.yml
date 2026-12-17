@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core:
+    name: core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - name: Build backend
+        run: cargo build --release --manifest-path core/Cargo.toml --bin dsh-remote-ssh-core
+      - name: Collect binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ runner.os }}"
+          case "$target" in
+            Windows) folder="win32-x64"; name="dsh-remote-ssh-core.exe" ;;
+            macOS)   arch="$(uname -m)"; [ "$arch" = "arm64" ] && folder="darwin-arm64" || folder="darwin-x64"; name="dsh-remote-ssh-core" ;;
+            Linux)   folder="linux-x64"; name="dsh-remote-ssh-core" ;;
+          esac
+          mkdir -p "bin/$folder"
+          cp "core/target/release/$name" "bin/$folder/$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-${{ matrix.os }}
+          path: bin/
+          if-no-files-found: error
+
+  plugin:
+    name: plugin bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-dist
+          path: dist/
+          if-no-files-found: error

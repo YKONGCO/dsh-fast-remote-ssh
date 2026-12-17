@@ -1,0 +1,43 @@
+[package]
+name = "dsh-remote-ssh-core"
+version = "0.1.0"
+license = "MIT"
+description = "Permission-controlled remote server access for AI agents over MCP and SSH, hosted by DeepSeek Harness"
+edition = "2021"
+
+[lib]
+name = "dsh_remote_ssh_core"
+crate-type = ["rlib"]
+
+[dependencies]
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+rmcp = { version = "=3.8.0", features = ["server", "macros", "transport-streamable-http-server"] }
+schemars = "1"
+axum = "0.8"
+http-body-util = "0.1"
+ssh2 = { version = "0.9", features = ["openssl-on-win32", "vendored-openssl"] }
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+base64 = "0.22"
+sha2 = "0.10"
+anyhow = "1"
+subtle = "2"
+shlex = "2"
+tree-sitter = "0.27.1"
+tree-sitter-bash = "0.25.1"
+unicode-normalization = "0.1"
+similar = "2"
+tempfile = "3"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "system-proxy"] }
+
+[[bin]]
+name = "dsh-remote-ssh-core"
+path = "src/bin/core.rs"
+
+[profile.release]
+strip = true
