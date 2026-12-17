@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Remote SSH",
+    "description": "Permission-controlled remote server access for AI agents over MCP and SSH: connection pool with jump hosts, command execution sessions, file management and transfer, interactive terminal, port forwarding, human and AI approval, and operation audit."
+  }
+}

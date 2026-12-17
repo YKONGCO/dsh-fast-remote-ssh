@@ -10,6 +10,7 @@
     ".": "./dist/index.js",
     "./client": "./dist/client.js",
     "./icon": "./assets/icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./typert": "./dist/typert.js",
     "./package.json": "./package.json"
   },
@@ -17,6 +18,7 @@
     "dist",
     "bin",
     "assets",
+    "locale",
     "cordis.patch.yml",
     "README.md"
   ],
