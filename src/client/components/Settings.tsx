@@ -1,5 +1,5 @@
 import { api, desktop } from "../api";
-import { promptPaths } from "../path-prompt";
+import { pickLocalDirectory } from "../path-prompt";
 import type {
   CommandPolicy,
   McpTokenRotation,
@@ -129,12 +129,8 @@ export function Settings({
     setPickingDirectories(true);
     setError("");
     try {
-      const selected = await promptPaths({
-        title: "选择本地授权目录",
-        description: "每行填写一个本机目录路径",
-        multiple: true,
-      });
-      if (!selected || !selected.length) return;
+      const selected = await pickLocalDirectory();
+      if (!selected) return;
       const paths = rootsDraft
         .split(/\r?\n/)
         .map((line) => line.trim())
@@ -147,16 +143,12 @@ export function Settings({
         return normalized.replace(/\/+$/, "") || "/";
       };
       const seen = new Set(paths.map(key));
-      for (const path of selected) {
-        if (!seen.has(key(path))) {
-          paths.push(path);
-          seen.add(key(path));
-        }
-      }
-      if (paths.length > 64) {
+      if (seen.has(key(selected))) return;
+      if (paths.length >= 64) {
         setError("最多授权 64 个目录，请先移除部分目录。");
         return;
       }
+      paths.push(selected);
       setRootsDraft(paths.join("\n"));
     } catch (e) {
       setError(String(e));
@@ -188,20 +180,40 @@ export function Settings({
       await updateRuntime("ai_approval", { ...aiApproval, enabled: false });
       return;
     }
+    // The backend rejects an enabled AI approval config without a base URL
+    // and model ("must start with http://"). A stored key is not enough, so
+    // any incomplete configuration goes through the model dialog first;
+    // otherwise the switch used to snap back with an error at the page top.
+    const hasEndpoint =
+      /^https?:\/\/\S+$/.test(aiApproval.base_url.trim()) &&
+      aiApproval.model.trim().length > 0;
+    if (!hasEndpoint) {
+      let configured = false;
+      try {
+        configured = await api<boolean>("ai_approval_key_configured");
+      } catch {
+        configured = false;
+      }
+      setAiDialogKey(configured);
+      setAiEnableOnSave(true);
+      setAiDialogOpen(true);
+      setError("");
+      return;
+    }
     let configured = false;
     try {
       configured = await api<boolean>("ai_approval_key_configured");
     } catch {
       configured = false;
     }
-    if (configured) {
-      await updateRuntime("ai_approval", { ...aiApproval, enabled: true });
+    if (!configured) {
+      setAiDialogKey(false);
+      setAiEnableOnSave(true);
+      setAiDialogOpen(true);
+      setError("");
       return;
     }
-    setAiDialogKey(false);
-    setAiEnableOnSave(true);
-    setAiDialogOpen(true);
-    setError("");
+    await updateRuntime("ai_approval", { ...aiApproval, enabled: true });
   }
   async function openAiDialog() {
     if (!runtime || saving) return;
@@ -926,11 +938,7 @@ export function Settings({
                   type="button"
                   variant="outline"
                   disabled={!desktop || saving || pickingDirectories}
-                  title={
-                    desktop
-                      ? "可一次选择多个文件夹"
-                      : "仅桌面端支持选择，浏览器请手动填写"
-                  }
+                  title="选择本机文件夹，可重复点击添加多个目录"
                   onClick={() => void pickDirectories()}
                 >
                   <FolderOpen size={14} />

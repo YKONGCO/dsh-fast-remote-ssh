@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { FolderOpen, TerminalSquare } from "lucide-react";
 import App from "./App";
 import { setRpcHandler } from "./rpc";
 import { REMOTE_SSH_INVOCATIONS } from "../wire";
@@ -9,29 +10,32 @@ import {
   SidebarFilesSurface,
   SidebarTerminalSurface,
 } from "./components/SidebarPanels";
+import { ApprovalCenter } from "./components/ApprovalCenter";
 import { registerRemoteSidebarOpener } from "./sidebar-intent";
-import { FolderOpen, TerminalSquare } from "lucide-react";
+import { useHostTheme } from "./portal";
+import { setHostDirectoryPicker } from "./path-prompt";
 
 export const name = "dsh-remote-ssh";
 export const inject = ["slots", "remote", "locale"];
 
 const NS = "settings.remoteSsh";
 const SECTION_ID = "remote-ssh";
+const APPROVAL_OVERLAY_ID = "remote-ssh-approval";
 
 const dictionaries = {
-  zh: { tab: "Remote SSH", section: "Remote SSH" },
-  en: { tab: "Remote SSH", section: "Remote SSH" },
+  zh: {
+    tab: "Remote SSH",
+    section: "Remote SSH",
+    panel: "Remote SSH",
+    approval: "命令审批",
+  },
+  en: {
+    tab: "Remote SSH",
+    section: "Remote SSH",
+    panel: "Remote SSH",
+    approval: "Command approval",
+  },
 };
-
-/**
- * Tab slots this plugin registers into.
- *
- * DSH 0.3.0 renders the Plugins page's contributed tabs through `plugins.tab`;
- * `settings.plugins.tab` is the pre-0.3.0 name. `slots.inject` fires only for a
- * slot the host declares, so registering into both keeps older hosts working
- * while the undeclared slot simply never fires.
- */
-const TAB_SLOTS = ["plugins.tab", "settings.plugins.tab"] as const;
 
 /** Host right-sidebar tab types contributed by this plugin. */
 const SIDEBAR_TABS = [
@@ -63,7 +67,8 @@ const SIDEBAR_TABS = [
 
 interface RegisterOptions {
   name: string;
-  id: string;
+  id?: string;
+  key?: string;
   order?: number;
   label?: () => string;
   locale?: string;
@@ -133,6 +138,7 @@ class SurfaceBoundary extends Component<
   }
 }
 
+/** Full main-column page hosted by the global left-sidebar panel entry. */
 function RemoteSshSurface() {
   return (
     <div className="dsh-remote-ssh-root" data-dsh-remote-ssh="">
@@ -143,22 +149,51 @@ function RemoteSshSurface() {
   );
 }
 
-/** Navigation glyph for the settings row, addressed by the section id. */
-function RemoteSshNavIcon(props: { size?: number; active?: boolean }) {
+/**
+ * Sidebar row glyph. The host passes `size` and `active`; the panel list
+ * renders this beside Plugins / Automation tasks / Context Insights.
+ */
+function RemoteSshPanelIcon(props: { size?: number; active?: boolean }) {
   const size = typeof props?.size === "number" ? props.size : 16;
   return (
     <img
+      className="dsh-remote-ssh-panel-icon"
       src={appIcon}
       width={size}
       height={size}
       alt=""
       draggable={false}
       style={{
-        borderRadius: "4px",
+        width: size,
+        height: size,
+        borderRadius: Math.max(3, Math.round(size / 5)),
         display: "block",
-        opacity: props?.active === false ? 0.75 : 1,
+        opacity: props?.active === false ? 0.82 : 1,
       }}
     />
+  );
+}
+
+/**
+ * Command approvals live in the frame-wide overlay, so they stay visible on
+ * every main panel — chat sessions included — instead of only while the
+ * Remote SSH page is open.
+ */
+function GlobalApprovalDock() {
+  const theme = useHostTheme();
+  return (
+    <div
+      className="dsh-remote-ssh-root dsh-remote-ssh-overlay-host"
+      data-theme={theme}
+    >
+      <ApprovalCenter
+        enabled
+        mode="overlay"
+        onResolved={() => {
+          window.dispatchEvent(new Event("dsh-remote-ssh:approval-resolved"));
+        }}
+      />
+    </div>
   );
 }
 
@@ -172,6 +207,7 @@ export async function apply(ctx: any): Promise<void> {
     package: "dsh-remote-ssh",
     descriptors: REMOTE_SSH_INVOCATIONS,
   });
+
   ctx.inject(["remote.remoteSsh"], (scope: any) => {
     setRpcHandler(async (command, argsJson) => {
       const result = await scope.remote.remoteSsh.call(command, argsJson);
@@ -182,63 +218,69 @@ export async function apply(ctx: any): Promise<void> {
     });
     const slots = (scope.get("slots") ?? ctx.slots) as SlotsRegistry;
 
-    // Plugins page tab (0.3.0) and its pre-0.3.0 name.
-    for (const slot of TAB_SLOTS) {
-      slots.inject(slot, () =>
-        slots.register(
-          {
-            name: slot,
-            id: SECTION_ID,
-            order: 40,
-            label: () => "Remote SSH",
-            locale: NS,
-            inject: () => ({}),
-          },
-          RemoteSshSurface,
-        ),
-      );
-    }
-
-    // Settings page section, the way the shipped plugins register their UI:
-    // one `settings.section` entry plus a `settings.section.icon` with the
-    // same id. The Plugins page also surfaces this entry on our bundle row.
-    try {
-      slots.inject("settings.section", () => {
-        const disposers: unknown[] = [
+    // Global left-sidebar panel (same seat as Plugins / Context Insights):
+    // one `main` keyed panel renders the page, one `sidebar.panellist` row
+    // selects it. The host owns selection and remembers the active panel.
+    ctx.effect(() => {
+      const disposers: unknown[] = [];
+      disposers.push(
+        slots.inject("main", () =>
           slots.register(
             {
-              name: "settings.section",
-              id: SECTION_ID,
-              order: 40,
-              label: () => "Remote SSH",
+              name: "main",
+              key: SECTION_ID,
               locale: NS,
               inject: () => ({}),
             },
             RemoteSshSurface,
           ),
-        ];
-        try {
-          const iconInject = slots.inject("settings.section.icon", () => {
-            const iconDisposer = slots.register(
-              {
-                name: "settings.section.icon",
-                id: SECTION_ID,
-                locale: NS,
-              },
-              RemoteSshNavIcon,
-            );
-            disposers.push(iconDisposer);
-            return iconDisposer;
-          });
-          disposers.push(iconInject);
-        } catch (error) {
-          console.error("[dsh-remote-ssh] 设置导航图标注册失败（页面不受影响）", error);
-        }
-        return () => disposeAll(disposers);
+        ),
+      );
+      disposers.push(
+        slots.inject("sidebar.panellist", () =>
+          slots.register(
+            {
+              name: "sidebar.panellist",
+              id: SECTION_ID,
+              order: 25,
+              label: () => "Remote SSH",
+              locale: NS,
+            },
+            RemoteSshPanelIcon,
+          ),
+        ),
+      );
+      return () => disposeAll(disposers);
+    }, "dsh-remote-ssh: sidebar panel");
+
+    // Frame-wide approval dock above every main panel.
+    ctx.effect(() => {
+      const dispose = slots.inject("shell.overlay", () =>
+        slots.register(
+          {
+            name: "shell.overlay",
+            id: APPROVAL_OVERLAY_ID,
+            locale: NS,
+            inject: () => ({}),
+          },
+          GlobalApprovalDock,
+        ),
+      );
+      return () => disposeAll([dispose]);
+    }, "dsh-remote-ssh: approval overlay");
+  });
+
+  // Host directory picker for local path fields. When uiWorkspace is present
+  // (desktop / web harness), Settings and Files use the real folder chooser;
+  // the text-prompt fallback stays for hosts without it.
+  ctx.inject(["uiWorkspace"], (scope: any) => {
+    scope.effect(() => {
+      setHostDirectoryPicker(async () => {
+        const picked = await scope.uiWorkspace.pickDirectory();
+        return typeof picked === "string" && picked ? picked : null;
       });
-    } catch (error) {
-      console.error("[dsh-remote-ssh] 设置页注册失败（插件页不受影响）", error);
-    }
+      return () => setHostDirectoryPicker(null);
+    }, "dsh-remote-ssh: directory picker");
   });
 
   // Right-sidebar integration: register two tab types plus the opener the

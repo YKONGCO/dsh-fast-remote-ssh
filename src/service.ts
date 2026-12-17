@@ -1,27 +1,32 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
+import { MCP_ENTRY_ID, stripManagedMcpRows } from "./mcp-patch.js";
+import {
+  createHostTool,
+  type HostToolRegistry,
+  type HostToolResult,
+  type HostToolSpec,
+} from "./host-tools.js";
 
 export interface RemoteSshConfig {
   dataDir?: string;
   binaryPath?: string;
   adminPort?: number;
-  mcpRegistration?: "patch" | "off";
-  serverName?: string;
   /**
-   * How the MCP bearer token reaches `@deepseek-ai/dsh-mcp-client`:
-   * - `credential` (default) stores it through `ctx.credentials` and writes a
-   *   `${credential:…}` template into the row, so no secret lands in the patch
-   *   file and the row starts immediately through `ctx.configEditor`.
-   * - `env` / `plain` keep the legacy append-only patch write, which needs a
-   *   DSH restart before the row mounts.
+   * `patch` / `native` (default) registers the backend tools directly on the
+   * host through `ctx.tools`, so no MCP client row is needed. `off` disables
+   * tool registration. Legacy values stay accepted for config compatibility.
    */
+  mcpRegistration?: "native" | "patch" | "off";
+  /** Legacy field kept so old profile configs still type-check; native tools ignore it. */
   mcpTokenMode?: "credential" | "env" | "plain";
+  serverName?: string;
 }
 
 export interface BackendStatus {
@@ -32,24 +37,6 @@ export interface BackendStatus {
 }
 
 const PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const ENTRY_ID = "dsh-remote-ssh-mcp";
-const TOKEN_ENV = "DSH_REMOTE_SSH_MCP_TOKEN";
-const MCP_CLIENT_PACKAGE = "@deepseek-ai/dsh-mcp-client";
-
-/** Minimal faces of the host services this plugin drives for MCP registration. */
-interface ConfigEditorLike {
-  entries(): { options?: { id?: string } }[];
-  insert(row: { id: string; name: string; config: Record<string, unknown> }): Promise<void>;
-  editRow(
-    entry: unknown,
-    change: (current: Record<string, unknown>, base: Record<string, unknown>) => Record<string, unknown>,
-  ): Promise<void>;
-  remove(entry: unknown): Promise<void>;
-}
-
-interface CredentialsLike {
-  set(ref: string, value: string): Promise<void>;
-}
 
 function log(message: string): void {
   console.log(`[dsh-remote-ssh] ${message}`);
@@ -108,32 +95,10 @@ function patchFilePath(): string {
   return join(home, "cordis.patch.yml");
 }
 
-function mcpFragment(options: {
-  serverName: string;
-  url: string;
-  token: string;
-  tokenMode: "env" | "plain";
-}): string {
-  const authorization =
-    options.tokenMode === "plain"
-      ? `Bearer ${options.token}`
-      : `"Bearer " + process.env.${TOKEN_ENV}`;
-  return [
-    "",
-    "# dsh-remote-ssh: MCP server row managed by the plugin (append-only).",
-    "- insert:",
-    `    - id: ${ENTRY_ID}`,
-    '      name: "@deepseek-ai/dsh-mcp-client"',
-    "      config:",
-    `        serverName: ${options.serverName}`,
-    "        transport: streamable-http",
-    `        url: ${options.url}`,
-    "        headers:",
-    `          Authorization: !!js ${authorization}`,
-    "",
-  ].join("\n");
-}
-
+/**
+ * Host service exposing the SSH backend lifecycle and registering the backend
+ * tool set directly on `ctx.tools` for the plugin frontend and AI agents.
+ */
 export class RemoteSshService extends TypertRemoteService {
   private child: ChildProcess | null = null;
   private token = "";
@@ -141,6 +106,9 @@ export class RemoteSshService extends TypertRemoteService {
   private lastError: string | null = null;
   private mcp: BackendStatus["mcp"] = null;
   private starting: Promise<void> | null = null;
+  private toolRegistry: HostToolRegistry | null = null;
+  private toolSpecs: HostToolSpec[] | null = null;
+  private toolDisposers: (() => void)[] = [];
 
   constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -215,7 +183,8 @@ export class RemoteSshService extends TypertRemoteService {
       await ready;
       this.baseUrl = `http://127.0.0.1:${port}`;
       await this.refreshMcpStatus();
-      await this.registerMcp();
+      this.cleanupLegacyMcpRow();
+      await this.refreshHostTools();
       this.lastError = null;
     } catch (error) {
       this.lastError = String(error);
@@ -225,7 +194,7 @@ export class RemoteSshService extends TypertRemoteService {
     }
   }
 
-  private async adminFetch(path: string, body?: string): Promise<Response> {
+  private async adminFetch(path: string, body?: string, signal?: AbortSignal): Promise<Response> {
     if (this.baseUrl === null) throw new Error("Remote SSH 后端尚未就绪");
     return fetch(`${this.baseUrl}${path}`, {
       method: body === undefined ? "GET" : "POST",
@@ -234,6 +203,7 @@ export class RemoteSshService extends TypertRemoteService {
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body }),
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
@@ -243,7 +213,6 @@ export class RemoteSshService extends TypertRemoteService {
       running?: boolean;
       host?: string;
       port?: number;
-      token?: string;
       error?: string | null;
     };
     this.mcp = {
@@ -252,97 +221,115 @@ export class RemoteSshService extends TypertRemoteService {
       port: payload.port ?? 0,
       error: payload.error ?? null,
     };
-    if (payload.token) process.env[TOKEN_ENV] = payload.token;
-  }
-
-  private async registerMcp(): Promise<void> {
-    if ((this.config.mcpRegistration ?? "patch") === "off") return;
-    if (this.mcp === null || !this.mcp.running) {
-      log("MCP 服务未运行，跳过自动注册");
-      return;
-    }
-    const serverName = this.config.serverName ?? "remote_ssh";
-    const host = this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host;
-    const url = `http://${host}:${this.mcp.port}/mcp`;
-    const token = process.env[TOKEN_ENV] ?? "";
-    const mode = this.config.mcpTokenMode ?? "credential";
-
-    if (mode === "credential" && token) {
-      const editor = this.ctx?.get?.("configEditor") as ConfigEditorLike | undefined;
-      const credentials = this.ctx?.get?.("credentials") as CredentialsLike | undefined;
-      if (editor && credentials) {
-        try {
-          await credentials.set(TOKEN_ENV, token);
-          await this.ensureRow(editor, {
-            serverName,
-            transport: "streamable-http",
-            url,
-            expandTemplates: true,
-            headers: { Authorization: `Bearer \${credential:${TOKEN_ENV}}` },
-          });
-          return;
-        } catch (error) {
-          log(`通过 configEditor 注册失败，回退到写入 patch：${String(error)}`);
-        }
-      } else {
-        log("宿主缺少 configEditor 或 credentials 服务，回退到写入 patch");
-      }
-    }
-
-    await this.writePatchRow(serverName, url, token, mode === "env" ? "env" : "plain");
   }
 
   /**
-   * Make the MCP client row match the running backend and start it now.
-   *
-   * `configEditor.insert()` appends the row to the profile patch and reconciles
-   * the Loader, so the tools appear without a DSH restart; `editRow()` rewrites
-   * an existing row, which is what keeps a restarted backend's new port from
-   * leaving a stale URL behind.
+   * Remove a legacy `@deepseek-ai/dsh-mcp-client` row this plugin wrote into
+   * the profile patch before native tool registration existed. The broken
+   * `!!js Bearer …` row used to make the MCP client fail on load.
    */
-  private async ensureRow(editor: ConfigEditorLike, config: Record<string, unknown>): Promise<void> {
-    const find = () => editor.entries().find((entry) => entry?.options?.id === ENTRY_ID);
-    const existing = find();
-    if (existing) {
-      await editor.editRow(existing, () => config);
-      log(`已更新 MCP 条目 ${ENTRY_ID} 并重启该行`);
-      return;
-    }
+  private cleanupLegacyMcpRow(): void {
+    const file = patchFilePath();
     try {
-      await editor.insert({ id: ENTRY_ID, name: MCP_CLIENT_PACKAGE, config });
-      log(`已插入并启动 MCP 条目 ${ENTRY_ID}`);
+      if (!existsSync(file)) return;
+      const current = readFileSync(file, "utf8");
+      if (!current.includes(MCP_ENTRY_ID)) return;
+      const stripped = stripManagedMcpRows(current);
+      const next = `${stripped.replace(/\s+$/, "")}\n`;
+      if (next === current) return;
+      try {
+        writeFileSync(`${file}.${Date.now()}.bak`, current, "utf8");
+      } catch {
+        /* a best-effort backup must not block the repair */
+      }
+      const temporary = `${file}.${process.pid}.tmp`;
+      writeFileSync(temporary, next, "utf8");
+      renameSync(temporary, file);
+      log(`已移除旧版 MCP 客户端条目 ${MCP_ENTRY_ID}，改用原生工具注册`);
     } catch (error) {
-      if (!/already exists/i.test(String(error))) throw error;
-      const entry = find();
-      if (!entry) throw error;
-      await editor.editRow(entry, () => config);
-      log(`已更新 MCP 条目 ${ENTRY_ID} 并重启该行`);
+      log(`清理旧版 MCP 条目失败：${String(error)}`);
     }
   }
 
-  /** Legacy path for hosts without `configEditor`: append the row to the patch file. */
-  private async writePatchRow(
-    serverName: string,
-    url: string,
-    token: string,
-    tokenMode: "env" | "plain",
-  ): Promise<void> {
-    const file = patchFilePath();
-    try {
-      const current = existsSync(file) ? readFileSync(file, "utf8") : "";
-      if (current.includes(`id: ${ENTRY_ID}`)) {
-        log(`MCP 条目已存在：${file}`);
-        return;
+  /** Attach the host `ctx.tools` service; returns a disposer detaching it. */
+  attachToolRegistry(registry: HostToolRegistry): () => void {
+    this.toolRegistry = registry;
+    this.applyHostTools();
+    return () => {
+      if (this.toolRegistry === registry) this.toolRegistry = null;
+      this.disposeHostTools();
+    };
+  }
+
+  private disposeHostTools(): void {
+    for (const dispose of this.toolDisposers.splice(0)) {
+      try {
+        dispose();
+      } catch {
+        /* a failed disposer must not block the others */
       }
-      if (existsSync(file)) {
-        copyFileSync(file, `${file}.${Date.now()}.bak`);
-      }
-      const fragment = mcpFragment({ serverName, url, token, tokenMode });
-      writeFileSync(file, `${current.replace(/\s*$/, "")}\n${fragment}`, "utf8");
-      log(`已写入 MCP 条目 ${ENTRY_ID} → ${file}（重启 DSH 后生效）`);
-    } catch (error) {
-      log(`MCP 自动注册失败：${String(error)}`);
     }
+  }
+
+  private applyHostTools(): void {
+    this.disposeHostTools();
+    if (!this.toolRegistry || !this.toolSpecs) return;
+    const bridge = {
+      callTool: (name: string, args: unknown, signal?: AbortSignal) =>
+        this.callTool(name, args, signal),
+    };
+    for (const spec of this.toolSpecs) {
+      try {
+        const dispose = this.toolRegistry.register(createHostTool(bridge, spec));
+        if (typeof dispose === "function") this.toolDisposers.push(dispose as () => void);
+      } catch (error) {
+        log(`注册工具 ${spec.name} 失败：${String(error)}`);
+      }
+    }
+    log(`已注册 ${this.toolDisposers.length} 个原生 Remote SSH 工具`);
+  }
+
+  private async refreshHostTools(): Promise<void> {
+    if ((this.config.mcpRegistration ?? "native") === "off") return;
+    try {
+      const payload = await this.call("mcp_tools", "{}");
+      const parsed: unknown = JSON.parse(payload);
+      if (!Array.isArray(parsed)) throw new Error("mcp_tools 返回了无效格式");
+      this.toolSpecs = parsed.filter(
+        (item: unknown): item is HostToolSpec =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof (item as HostToolSpec).name === "string",
+      );
+      this.applyHostTools();
+    } catch (error) {
+      this.lastError = `读取工具列表失败：${String(error)}`;
+      log(this.lastError);
+    }
+  }
+
+  async callTool(name: string, args: unknown, signal?: AbortSignal): Promise<HostToolResult> {
+    const response = await this.adminFetch(
+      "/api/mcp_tool",
+      JSON.stringify({ name, arguments: args ?? {} }),
+      signal,
+    );
+    const text = await response.text();
+    if (!response.ok) {
+      let message = text;
+      try {
+        const parsed = JSON.parse(text) as { error?: string };
+        if (parsed.error) message = parsed.error;
+      } catch {
+        /* keep raw text */
+      }
+      throw new Error(message || `管理接口返回 ${response.status}`);
+    }
+    const parsed = JSON.parse(text) as { isError?: boolean; text?: string };
+    return {
+      isError: parsed.isError === true,
+      text: typeof parsed.text === "string" ? parsed.text : "",
+    };
   }
 
   async call(command: string, argsJson: string): Promise<string> {
@@ -371,6 +358,7 @@ export class RemoteSshService extends TypertRemoteService {
   }
 
   async stop(): Promise<void> {
+    this.disposeHostTools();
     const child = this.child;
     this.child = null;
     this.baseUrl = null;

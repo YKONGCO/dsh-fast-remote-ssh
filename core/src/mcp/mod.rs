@@ -486,6 +486,171 @@ impl RemoteMcp {
         }
         crate::mcp::response::success(&op, &data)
     }
+
+    /// Model-facing metadata for every tool the user enabled in settings.
+    pub fn registered_tools_json(&self) -> Vec<serde_json::Value> {
+        let settings = self.state.settings.lock().unwrap();
+        self.tool_router
+            .list_all()
+            .into_iter()
+            .filter(|tool| settings.mcp_tool_registered(&tool.name))
+            .map(|tool| {
+                serde_json::json!({
+                    "name": tool.name,
+                    "description": tool.description.unwrap_or_default(),
+                    "inputSchema": tool.input_schema,
+                })
+            })
+            .collect()
+    }
+
+    /// Call one tool by name without an MCP session, preserving the `"mcp"`
+    /// source so approvals, permissions and audits match MCP clients.
+    pub async fn invoke_tool(
+        &self,
+        name: &str,
+        arguments: serde_json::Value,
+    ) -> CallToolResult {
+        if !self.tool_registered(name) {
+            return CallToolResult::error(vec![ContentBlock::text(format!(
+                "Tool \"{name}\" is not enabled."
+            ))]);
+        }
+        if matches!(
+            *self.state.update.lock().unwrap(),
+            UpdaterPhase::StoppingMcp | UpdaterPhase::Updating
+        ) {
+            return CallToolResult::error(vec![ContentBlock::text(
+                "MCP is stopping for an application update; retry after the update completes.",
+            )]);
+        }
+        macro_rules! parse_args {
+            ($ty:ty) => {
+                match serde_json::from_value::<$ty>(arguments.clone()) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        return CallToolResult::error(vec![ContentBlock::text(format!(
+                            "Invalid arguments for tool \"{name}\": {error}"
+                        ))]);
+                    }
+                }
+            };
+        }
+        match name {
+            "list_servers" => {
+                let _: EmptyArgs = parse_args!(EmptyArgs);
+                self.list_servers(Parameters(EmptyArgs {})).await
+            }
+            "server_notes" => {
+                let a: ServerNotesArgs = parse_args!(ServerNotesArgs);
+                self.server_notes(Parameters(a)).await
+            }
+            "server_info" => {
+                let a: ServerInfoArgs = parse_args!(ServerInfoArgs);
+                self.server_info(Parameters(a)).await
+            }
+            "exec" => {
+                let a: ExecArgs = parse_args!(ExecArgs);
+                self.call_with_progress("exec", a, None).await
+            }
+            "exec_approved" => {
+                let a: ExecApprovedArgs = parse_args!(ExecApprovedArgs);
+                let mut op: Operation = a.into();
+                op.kind = "exec".into();
+                op.approval_request = true;
+                self.call_operation(op, None).await
+            }
+            "port_forward" => {
+                let a: PortForwardArgs = parse_args!(PortForwardArgs);
+                let op: Operation = a.into();
+                let kind = op.kind.clone();
+                self.call(&kind, op).await
+            }
+            "exec_session" => {
+                let a: ExecSessionArgs = parse_args!(ExecSessionArgs);
+                self.call_with_progress("exec_session", a, None).await
+            }
+            "upload_file" => {
+                let a: TransferRequest = parse_args!(TransferRequest);
+                let op = Operation {
+                    kind: "upload_file".into(),
+                    server_id: a.server_id.clone(),
+                    ..Default::default()
+                };
+                crate::mcp::response::from_outcome(
+                    &op,
+                    crate::transfer::planner::start(
+                        self.state.clone(),
+                        Direction::Upload,
+                        a,
+                        StartOptions::default(),
+                        "mcp",
+                    )
+                    .await,
+                )
+            }
+            "download_file" => {
+                let a: TransferRequest = parse_args!(TransferRequest);
+                let op = Operation {
+                    kind: "download_file".into(),
+                    server_id: a.server_id.clone(),
+                    ..Default::default()
+                };
+                crate::mcp::response::from_outcome(
+                    &op,
+                    crate::transfer::planner::start(
+                        self.state.clone(),
+                        Direction::Download,
+                        a,
+                        StartOptions::default(),
+                        "mcp",
+                    )
+                    .await,
+                )
+            }
+            "transfer" => {
+                let a: TransferArgs = parse_args!(TransferArgs);
+                self.call_with_progress("transfer", a, None).await
+            }
+            "read_file" => {
+                let a: ReadArgs = parse_args!(ReadArgs);
+                self.call("read_file", a).await
+            }
+            "list_files" => {
+                let a: ListArgs = parse_args!(ListArgs);
+                self.call("list_files", a).await
+            }
+            "stat_file" => {
+                let a: PathArgs = parse_args!(PathArgs);
+                self.call("stat_file", a).await
+            }
+            "write_file" => {
+                let a: WriteArgs = parse_args!(WriteArgs);
+                self.call("write_file", a).await
+            }
+            "edit_file" => {
+                let a: EditArgs = parse_args!(EditArgs);
+                self.call("edit_file", a).await
+            }
+            "remove_path" => {
+                let a: RemoveArgs = parse_args!(RemoveArgs);
+                self.call("remove_path", a).await
+            }
+            "terminal" => {
+                let a: TerminalArgs = parse_args!(TerminalArgs);
+                match a.operation() {
+                    Some(op) => {
+                        let kind = op.kind.clone();
+                        self.call(&kind, op).await
+                    }
+                    None => self.list_terminal_sessions(),
+                }
+            }
+            other => CallToolResult::error(vec![ContentBlock::text(format!(
+                "Unknown tool: {other}"
+            ))]),
+        }
+    }
 }
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for RemoteMcp {

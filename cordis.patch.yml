@@ -1,7 +1,7 @@
 # dsh-remote-ssh bundle patch: mounts the plugin host row. `name` is the
 # package name, resolved through the profile's node_modules. The row starts
 # the Rust backend process, serves the management API over Typert RPC and
-# registers the MCP server row for the official MCP client.
+# registers the backend tool set directly on the host's `ctx.tools`.
 - insert:
     - id: dsh-remote-ssh
       name: dsh-remote-ssh
@@ -11,14 +11,6 @@
         # dataDir: ~/.dsh/remote-ssh
         # Management API port on 127.0.0.1 (default: an automatically picked free port).
         # adminPort: 19921
-        # MCP registration strategy: "patch" registers an @deepseek-ai/dsh-mcp-client
-        # row in the profile patch; "off" disables automatic registration.
-        mcpRegistration: patch
-        # Namespace used for the model-facing MCP tool names (mcp__<serverName>__<tool>).
-        serverName: remote_ssh
-        # "credential" (default) stores the token through ctx.credentials and writes a
-        # ${credential:...} template, then starts the row through ctx.configEditor, so
-        # the tools appear without a restart and no secret lands in the patch file.
-        # "env" writes the token as a !!js expression reading DSH_REMOTE_SSH_MCP_TOKEN
-        # and "plain" writes it literally; both need a DSH restart to take effect.
-        mcpTokenMode: credential
+        # Native tool registration: "native" (or legacy "patch") registers the
+        # tools through ctx.tools without an MCP client row; "off" disables it.
+        mcpRegistration: native

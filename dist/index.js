@@ -3,16 +3,91 @@ import { createRequire as __cr } from 'node:module';const require = __cr(import.
 // src/service.ts
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol";
+
+// src/mcp-patch.ts
+var MCP_ENTRY_ID = "dsh-remote-ssh-mcp";
+var MCP_TOKEN_ENV = "DSH_REMOTE_SSH_MCP_TOKEN";
+var MANAGED_AUTH_CREDENTIAL = `Bearer \${credential:${MCP_TOKEN_ENV}}`;
+function stripManagedMcpRows(text) {
+  const lines = text.split(/\r?\n/);
+  const starts = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^-\s/.test(lines[i])) starts.push(i);
+  }
+  if (starts.length === 0) return text;
+  const out = lines.slice(0, starts[0]);
+  let changed = false;
+  for (let s = 0; s < starts.length; s++) {
+    const start = starts[s];
+    const end = s + 1 < starts.length ? starts[s + 1] : lines.length;
+    const block = lines.slice(start, end);
+    if (!/^-\s+insert:\s*(#.*)?$/.test(block[0] ?? "")) {
+      out.push(...block);
+      continue;
+    }
+    const kept = [block[0]];
+    let changedHere = false;
+    for (let j = 1; j < block.length; ) {
+      const row = /^(\s+)-\s+id:\s*["']?dsh-remote-ssh-mcp["']?\s*(#.*)?$/.exec(block[j]);
+      if (!row) {
+        kept.push(block[j]);
+        j++;
+        continue;
+      }
+      changedHere = true;
+      const indent = row[1].length;
+      j++;
+      while (j < block.length) {
+        const line = block[j];
+        const indentOf = line.length - line.trimStart().length;
+        if (line.trim() !== "" && indentOf <= indent) break;
+        j++;
+      }
+    }
+    if (changedHere) changed = true;
+    const rowsLeft = kept.some((line, index) => index > 0 && /^\s+-\s/.test(line));
+    if (!rowsLeft) {
+      while (out.length > 0 && out[out.length - 1].trim() === "") out.pop();
+      if (out.length > 0 && /^#\s*dsh-remote-ssh:/.test(out[out.length - 1])) out.pop();
+    } else {
+      out.push(...kept);
+    }
+  }
+  return changed ? out.join("\n") : text;
+}
+
+// src/host-tools.ts
+var TOOL_PREFIX = "remote_ssh";
+function createHostTool(bridge, spec) {
+  const rawName = spec.name;
+  return {
+    name: `${TOOL_PREFIX}_${rawName}`,
+    description: spec.description?.trim() || `Remote SSH tool: ${rawName}`,
+    parameters: spec.inputSchema ?? { type: "object", properties: {} },
+    output: {
+      schema: { type: "string" },
+      render: (_args, value) => [
+        { type: "text", text: typeof value === "string" ? value : String(value ?? "") }
+      ]
+    },
+    async execute(args, exec) {
+      const result = await bridge.callTool(rawName, args ?? {}, exec?.signal);
+      if (result.isError) {
+        throw new Error(result.text || `Remote SSH tool "${rawName}" failed`);
+      }
+      return result.text;
+    }
+  };
+}
+
+// src/service.ts
 var PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-var ENTRY_ID = "dsh-remote-ssh-mcp";
-var TOKEN_ENV = "DSH_REMOTE_SSH_MCP_TOKEN";
-var MCP_CLIENT_PACKAGE = "@deepseek-ai/dsh-mcp-client";
 function log(message) {
   console.log(`[dsh-remote-ssh] ${message}`);
 }
@@ -64,23 +139,6 @@ function patchFilePath() {
   const home = process.env.DSH_HOME ?? join(homedir(), ".dsh");
   return join(home, "cordis.patch.yml");
 }
-function mcpFragment(options) {
-  const authorization = options.tokenMode === "plain" ? `Bearer ${options.token}` : `"Bearer " + process.env.${TOKEN_ENV}`;
-  return [
-    "",
-    "# dsh-remote-ssh: MCP server row managed by the plugin (append-only).",
-    "- insert:",
-    `    - id: ${ENTRY_ID}`,
-    '      name: "@deepseek-ai/dsh-mcp-client"',
-    "      config:",
-    `        serverName: ${options.serverName}`,
-    "        transport: streamable-http",
-    `        url: ${options.url}`,
-    "        headers:",
-    `          Authorization: !!js ${authorization}`,
-    ""
-  ].join("\n");
-}
 var RemoteSshService = class extends TypertRemoteService {
   constructor(ctx, config = {}) {
     super(ctx, "remoteSsh");
@@ -93,6 +151,9 @@ var RemoteSshService = class extends TypertRemoteService {
   lastError = null;
   mcp = null;
   starting = null;
+  toolRegistry = null;
+  toolSpecs = null;
+  toolDisposers = [];
   async start() {
     if (this.child !== null) return;
     if (this.starting !== null) return this.starting;
@@ -154,7 +215,8 @@ var RemoteSshService = class extends TypertRemoteService {
       await ready;
       this.baseUrl = `http://127.0.0.1:${port}`;
       await this.refreshMcpStatus();
-      await this.registerMcp();
+      this.cleanupLegacyMcpRow();
+      await this.refreshHostTools();
       this.lastError = null;
     } catch (error) {
       this.lastError = String(error);
@@ -163,7 +225,7 @@ var RemoteSshService = class extends TypertRemoteService {
       throw error;
     }
   }
-  async adminFetch(path, body) {
+  async adminFetch(path, body, signal) {
     if (this.baseUrl === null) throw new Error("Remote SSH \u540E\u7AEF\u5C1A\u672A\u5C31\u7EEA");
     return fetch(`${this.baseUrl}${path}`, {
       method: body === void 0 ? "GET" : "POST",
@@ -171,7 +233,8 @@ var RemoteSshService = class extends TypertRemoteService {
         authorization: `Bearer ${this.token}`,
         ...body === void 0 ? {} : { "content-type": "application/json" }
       },
-      ...body === void 0 ? {} : { body }
+      ...body === void 0 ? {} : { body },
+      ...signal === void 0 ? {} : { signal }
     });
   }
   async refreshMcpStatus() {
@@ -183,88 +246,103 @@ var RemoteSshService = class extends TypertRemoteService {
       port: payload.port ?? 0,
       error: payload.error ?? null
     };
-    if (payload.token) process.env[TOKEN_ENV] = payload.token;
-  }
-  async registerMcp() {
-    if ((this.config.mcpRegistration ?? "patch") === "off") return;
-    if (this.mcp === null || !this.mcp.running) {
-      log("MCP \u670D\u52A1\u672A\u8FD0\u884C\uFF0C\u8DF3\u8FC7\u81EA\u52A8\u6CE8\u518C");
-      return;
-    }
-    const serverName = this.config.serverName ?? "remote_ssh";
-    const host = this.mcp.host.includes(":") ? `[${this.mcp.host}]` : this.mcp.host;
-    const url = `http://${host}:${this.mcp.port}/mcp`;
-    const token = process.env[TOKEN_ENV] ?? "";
-    const mode = this.config.mcpTokenMode ?? "credential";
-    if (mode === "credential" && token) {
-      const editor = this.ctx?.get?.("configEditor");
-      const credentials = this.ctx?.get?.("credentials");
-      if (editor && credentials) {
-        try {
-          await credentials.set(TOKEN_ENV, token);
-          await this.ensureRow(editor, {
-            serverName,
-            transport: "streamable-http",
-            url,
-            expandTemplates: true,
-            headers: { Authorization: `Bearer \${credential:${TOKEN_ENV}}` }
-          });
-          return;
-        } catch (error) {
-          log(`\u901A\u8FC7 configEditor \u6CE8\u518C\u5931\u8D25\uFF0C\u56DE\u9000\u5230\u5199\u5165 patch\uFF1A${String(error)}`);
-        }
-      } else {
-        log("\u5BBF\u4E3B\u7F3A\u5C11 configEditor \u6216 credentials \u670D\u52A1\uFF0C\u56DE\u9000\u5230\u5199\u5165 patch");
-      }
-    }
-    await this.writePatchRow(serverName, url, token, mode === "env" ? "env" : "plain");
   }
   /**
-   * Make the MCP client row match the running backend and start it now.
-   *
-   * `configEditor.insert()` appends the row to the profile patch and reconciles
-   * the Loader, so the tools appear without a DSH restart; `editRow()` rewrites
-   * an existing row, which is what keeps a restarted backend's new port from
-   * leaving a stale URL behind.
+   * Remove a legacy `@deepseek-ai/dsh-mcp-client` row this plugin wrote into
+   * the profile patch before native tool registration existed. The broken
+   * `!!js Bearer …` row used to make the MCP client fail on load.
    */
-  async ensureRow(editor, config) {
-    const find = () => editor.entries().find((entry) => entry?.options?.id === ENTRY_ID);
-    const existing = find();
-    if (existing) {
-      await editor.editRow(existing, () => config);
-      log(`\u5DF2\u66F4\u65B0 MCP \u6761\u76EE ${ENTRY_ID} \u5E76\u91CD\u542F\u8BE5\u884C`);
-      return;
-    }
-    try {
-      await editor.insert({ id: ENTRY_ID, name: MCP_CLIENT_PACKAGE, config });
-      log(`\u5DF2\u63D2\u5165\u5E76\u542F\u52A8 MCP \u6761\u76EE ${ENTRY_ID}`);
-    } catch (error) {
-      if (!/already exists/i.test(String(error))) throw error;
-      const entry = find();
-      if (!entry) throw error;
-      await editor.editRow(entry, () => config);
-      log(`\u5DF2\u66F4\u65B0 MCP \u6761\u76EE ${ENTRY_ID} \u5E76\u91CD\u542F\u8BE5\u884C`);
-    }
-  }
-  /** Legacy path for hosts without `configEditor`: append the row to the patch file. */
-  async writePatchRow(serverName, url, token, tokenMode) {
+  cleanupLegacyMcpRow() {
     const file = patchFilePath();
     try {
-      const current = existsSync(file) ? readFileSync(file, "utf8") : "";
-      if (current.includes(`id: ${ENTRY_ID}`)) {
-        log(`MCP \u6761\u76EE\u5DF2\u5B58\u5728\uFF1A${file}`);
-        return;
+      if (!existsSync(file)) return;
+      const current = readFileSync(file, "utf8");
+      if (!current.includes(MCP_ENTRY_ID)) return;
+      const stripped = stripManagedMcpRows(current);
+      const next = `${stripped.replace(/\s+$/, "")}
+`;
+      if (next === current) return;
+      try {
+        writeFileSync(`${file}.${Date.now()}.bak`, current, "utf8");
+      } catch {
       }
-      if (existsSync(file)) {
-        copyFileSync(file, `${file}.${Date.now()}.bak`);
-      }
-      const fragment = mcpFragment({ serverName, url, token, tokenMode });
-      writeFileSync(file, `${current.replace(/\s*$/, "")}
-${fragment}`, "utf8");
-      log(`\u5DF2\u5199\u5165 MCP \u6761\u76EE ${ENTRY_ID} \u2192 ${file}\uFF08\u91CD\u542F DSH \u540E\u751F\u6548\uFF09`);
+      const temporary = `${file}.${process.pid}.tmp`;
+      writeFileSync(temporary, next, "utf8");
+      renameSync(temporary, file);
+      log(`\u5DF2\u79FB\u9664\u65E7\u7248 MCP \u5BA2\u6237\u7AEF\u6761\u76EE ${MCP_ENTRY_ID}\uFF0C\u6539\u7528\u539F\u751F\u5DE5\u5177\u6CE8\u518C`);
     } catch (error) {
-      log(`MCP \u81EA\u52A8\u6CE8\u518C\u5931\u8D25\uFF1A${String(error)}`);
+      log(`\u6E05\u7406\u65E7\u7248 MCP \u6761\u76EE\u5931\u8D25\uFF1A${String(error)}`);
     }
+  }
+  /** Attach the host `ctx.tools` service; returns a disposer detaching it. */
+  attachToolRegistry(registry) {
+    this.toolRegistry = registry;
+    this.applyHostTools();
+    return () => {
+      if (this.toolRegistry === registry) this.toolRegistry = null;
+      this.disposeHostTools();
+    };
+  }
+  disposeHostTools() {
+    for (const dispose of this.toolDisposers.splice(0)) {
+      try {
+        dispose();
+      } catch {
+      }
+    }
+  }
+  applyHostTools() {
+    this.disposeHostTools();
+    if (!this.toolRegistry || !this.toolSpecs) return;
+    const bridge = {
+      callTool: (name2, args, signal) => this.callTool(name2, args, signal)
+    };
+    for (const spec of this.toolSpecs) {
+      try {
+        const dispose = this.toolRegistry.register(createHostTool(bridge, spec));
+        if (typeof dispose === "function") this.toolDisposers.push(dispose);
+      } catch (error) {
+        log(`\u6CE8\u518C\u5DE5\u5177 ${spec.name} \u5931\u8D25\uFF1A${String(error)}`);
+      }
+    }
+    log(`\u5DF2\u6CE8\u518C ${this.toolDisposers.length} \u4E2A\u539F\u751F Remote SSH \u5DE5\u5177`);
+  }
+  async refreshHostTools() {
+    if ((this.config.mcpRegistration ?? "native") === "off") return;
+    try {
+      const payload = await this.call("mcp_tools", "{}");
+      const parsed = JSON.parse(payload);
+      if (!Array.isArray(parsed)) throw new Error("mcp_tools \u8FD4\u56DE\u4E86\u65E0\u6548\u683C\u5F0F");
+      this.toolSpecs = parsed.filter(
+        (item) => typeof item === "object" && item !== null && typeof item.name === "string"
+      );
+      this.applyHostTools();
+    } catch (error) {
+      this.lastError = `\u8BFB\u53D6\u5DE5\u5177\u5217\u8868\u5931\u8D25\uFF1A${String(error)}`;
+      log(this.lastError);
+    }
+  }
+  async callTool(name2, args, signal) {
+    const response = await this.adminFetch(
+      "/api/mcp_tool",
+      JSON.stringify({ name: name2, arguments: args ?? {} }),
+      signal
+    );
+    const text = await response.text();
+    if (!response.ok) {
+      let message = text;
+      try {
+        const parsed2 = JSON.parse(text);
+        if (parsed2.error) message = parsed2.error;
+      } catch {
+      }
+      throw new Error(message || `\u7BA1\u7406\u63A5\u53E3\u8FD4\u56DE ${response.status}`);
+    }
+    const parsed = JSON.parse(text);
+    return {
+      isError: parsed.isError === true,
+      text: typeof parsed.text === "string" ? parsed.text : ""
+    };
   }
   async call(command, argsJson) {
     const response = await this.adminFetch(`/api/${encodeURIComponent(command)}`, argsJson || "{}");
@@ -289,6 +367,7 @@ ${fragment}`, "utf8");
     });
   }
   async stop() {
+    this.disposeHostTools();
     const child = this.child;
     this.child = null;
     this.baseUrl = null;
@@ -375,6 +454,14 @@ async function apply(ctx, config = {}) {
   await ctx.plugin(RemoteSshService, config);
   if (ctx.fiber?.uid === null) return;
   const service = ctx.get("remoteSsh");
+  ctx.inject(["tools"], (scope) => {
+    scope.effect(() => {
+      const detach = service.attachToolRegistry({
+        register: (definition) => scope.tools.register(definition)
+      });
+      return () => detach();
+    }, "dsh-remote-ssh: native tools");
+  });
   ctx.effect(
     () => {
       void service.start().catch((error) => {

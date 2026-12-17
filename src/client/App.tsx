@@ -5,7 +5,6 @@ import {
   RUNTIME_SETTINGS_CHANGED,
   type RuntimeSettings,
 } from "./runtime-settings";
-import { ApprovalCenter } from "./components/ApprovalCenter";
 import { readPreferences, usePreferences } from "./preferences";
 import { observeRefresh, useRefreshRequest } from "./refresh";
 import { CompactTime } from "./components/CompactTime";
@@ -210,6 +209,14 @@ export default function App() {
       const theme = dark ? "dark" : "light";
       setResolvedTheme(theme);
       syncPortalTheme(theme);
+      // The scoped stylesheet keys its dark palette on the wrapper carrying
+      // `data-theme`; mirror the resolved value there (and on any sidebar
+      // surface holding the same app) so dark mode actually applies.
+      for (const root of document.querySelectorAll<HTMLElement>(
+        ".dsh-remote-ssh-root[data-dsh-remote-ssh]",
+      )) {
+        root.dataset.theme = theme;
+      }
     };
     apply();
     const observer = new MutationObserver(apply);
@@ -641,6 +648,22 @@ export default function App() {
       setExporting(false);
     }
   };
+  useEffect(() => {
+    const onResolved = () => {
+      void refresh();
+      if (page === "audit") {
+        setAuditQuery((query) =>
+          query.offset === 0 ? { ...query } : query,
+        );
+      }
+    };
+    window.addEventListener("dsh-remote-ssh:approval-resolved", onResolved);
+    return () =>
+      window.removeEventListener(
+        "dsh-remote-ssh:approval-resolved",
+        onResolved,
+      );
+  }, [refresh, page]);
   const save = async (
     s: Server,
     secret = "",
@@ -883,26 +906,6 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          {runtimeSettings?.approval_mode !== false && (
-            <ApprovalCenter
-              enabled
-              onResolved={() => {
-                void refresh();
-                if (page === "audit")
-                  setAuditQuery((query) =>
-                    query.offset === 0 ? { ...query } : query,
-                  );
-              }}
-              onOpenSettings={() => {
-                setPage("settings");
-                requestAnimationFrame(() =>
-                  document
-                    .getElementById("security-settings")
-                    ?.scrollIntoView({ block: "start" }),
-                );
-              }}
-            />
-          )}
           <button
             title="MCP 服务"
             aria-label="MCP 服务"

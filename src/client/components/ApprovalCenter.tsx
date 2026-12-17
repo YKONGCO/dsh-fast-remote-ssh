@@ -26,12 +26,14 @@ const aiDecisionLabels: Record<string, string> = {
  * leaving the page usable, and collapses to the sidebar badge when dismissed.
  */
 export function ApprovalCenter({
-  enabled,
+  enabled = true,
+  mode = "nav",
   onResolved,
   onOpenSettings,
 }: {
-  enabled: boolean;
-  onResolved: () => void;
+  enabled?: boolean;
+  mode?: "nav" | "overlay";
+  onResolved?: () => void;
   onOpenSettings?: () => void;
 }) {
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
@@ -100,7 +102,7 @@ export function ApprovalCenter({
         current.filter((item) => item.id !== request.id),
       );
       if (requests.length === 1) setOpen(false);
-      onResolved();
+      onResolved?.();
     } catch (e) {
       setError(String(e));
     } finally {
@@ -287,6 +289,30 @@ export function ApprovalCenter({
           sshPortalContainer(),
         )
       : null;
+  if (mode === "overlay") {
+    // Frame-wide mode: no sidebar entry exists here, so an empty queue renders
+    // nothing and a dismissed queue leaves a compact pill to reopen the dock.
+    if (!requests.length) return null;
+    if (open) return <>{dock}</>;
+    return (
+      <button
+        type="button"
+        className="approval-pill"
+        aria-label={`命令审批，${requests.length} 条待处理`}
+        title={`${requests.length} 条命令待审批`}
+        onClick={() => {
+          dismissed.current.clear();
+          setOpen(true);
+        }}
+      >
+        <ShieldCheck size={15} />
+        <span>命令审批</span>
+        <span className="approval-pill-count tabular-nums">
+          {requests.length}
+        </span>
+      </button>
+    );
+  }
   return (
     <>
       <button

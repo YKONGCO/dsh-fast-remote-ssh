@@ -12,6 +12,18 @@ export async function apply(ctx: any, config: RemoteSshConfig = {}): Promise<voi
   await ctx.plugin(RemoteSshService, config);
   if (ctx.fiber?.uid === null) return;
   const service = ctx.get("remoteSsh") as RemoteSshService;
+
+  // Register the backend tool set directly on the host's tool registry, so no
+  // MCP client row, credential template or patch rewrite is involved.
+  ctx.inject(["tools"], (scope: any) => {
+    scope.effect(() => {
+      const detach = service.attachToolRegistry({
+        register: (definition: Record<string, unknown>) => scope.tools.register(definition),
+      });
+      return () => detach();
+    }, "dsh-remote-ssh: native tools");
+  });
+
   ctx.effect(
     () => {
       void service.start().catch((error: unknown) => {

@@ -1,3 +1,5 @@
+import { sshPortalContainer } from "./portal";
+
 export type PathPromptOptions = {
   title: string;
   description?: string;
@@ -5,6 +7,41 @@ export type PathPromptOptions = {
   confirmLabel?: string;
   multiple?: boolean;
 };
+
+type HostDirectoryPicker = () => Promise<string | null>;
+
+let hostDirectoryPicker: HostDirectoryPicker | null = null;
+
+/**
+ * Called by the plugin entry when the host exposes `uiWorkspace`, wiring the
+ * platform folder chooser (native dialog on desktop, browse dialog on web).
+ */
+export function setHostDirectoryPicker(picker: HostDirectoryPicker | null): void {
+  hostDirectoryPicker = picker;
+}
+
+/**
+ * Pick one local directory: the host chooser first, ours as the fallback.
+ * Returns null when the person cancels either dialog.
+ */
+export async function pickLocalDirectory(): Promise<string | null> {
+  if (hostDirectoryPicker) {
+    try {
+      const picked = await hostDirectoryPicker();
+      if (typeof picked === "string" && picked.trim()) return picked;
+      return null;
+    } catch (error) {
+      console.warn("[dsh-remote-ssh] 宿主目录选择不可用，改用路径输入框", error);
+    }
+  }
+  const paths = await promptPaths({
+    title: "选择本地目录",
+    description: "填写本机绝对路径（由 Harness 宿主进程访问）",
+    placeholder: "例如 D:/data 或 /home/user/data",
+    confirmLabel: "使用此目录",
+  });
+  return paths && paths.length ? paths[0] : null;
+}
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -26,6 +63,7 @@ export function promptPaths(
       className: "path-prompt-dialog",
       role: "dialog",
     });
+    dialog.setAttribute("aria-modal", "true");
     const title = element("h2", { className: "path-prompt-title" });
     title.textContent = options.title;
     dialog.append(title);
@@ -45,6 +83,7 @@ export function promptPaths(
           type: "text",
           placeholder: options.placeholder ?? "填写本地路径",
         });
+    input.setAttribute("aria-label", options.title);
     dialog.append(input);
     const error = element("p", { className: "path-prompt-error" });
     error.hidden = true;
@@ -61,7 +100,9 @@ export function promptPaths(
     actions.append(cancel, confirm);
     dialog.append(actions);
     overlay.append(dialog);
-    document.body.append(overlay);
+    // Rendered inside our themed portal host so the scoped stylesheet and
+    // palette variables reach the dialog, the same way dialogs and menus do.
+    sshPortalContainer().append(overlay);
 
     const close = (value: string[] | null) => {
       document.removeEventListener("keydown", onKey, true);

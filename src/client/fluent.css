@@ -625,7 +625,6 @@
   }.dsh-remote-ssh-root .fluent-overlay,
   .dsh-remote-ssh-root .overlay{
     background: var(--overlay-fill);
-    backdrop-filter: blur(3px);
   }.dsh-remote-ssh-root .modal,
   .dsh-remote-ssh-root[role="dialog"]{
     background: var(--surface-3);

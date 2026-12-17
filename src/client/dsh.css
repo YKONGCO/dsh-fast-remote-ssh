@@ -52,7 +52,9 @@
   --text-1: var(--dsw-alias-label-primary, #0f1115);
   --text-2: var(--dsw-alias-label-secondary, #4b5058);
   --text-3: var(--dsw-alias-label-tertiary, #8a9099);
-  --overlay: var(--dsw-alias-bg-overlay, rgba(15, 17, 21, 0.4));
+  /* `--dsw-alias-bg-overlay` is a solid host surface, not a scrim; using it
+     made dialogs hide the entire app behind an opaque sheet. */
+  --overlay: rgba(15, 17, 21, 0.32);
 
   /* Accent & state */
   --action-bg: #4176e6;
@@ -87,6 +89,7 @@
 }
 
 .dsh-remote-ssh-root[data-theme="dark"] {
+  --overlay: rgba(0, 0, 0, 0.52);
   --action-text: #8eb4ff;
   --action-soft: color-mix(in srgb, #6f9ff0 20%, transparent);
   --direct-text: #8eb4ff;
@@ -135,39 +138,47 @@
 /* Plugin page surface                                                */
 /* ------------------------------------------------------------------ */
 
-.dsh-remote-ssh-root:not(.dsh-remote-ssh-portal):not(.dsh-remote-ssh-sidebar) {
-  display: block;
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-portal):not(.dsh-remote-ssh-sidebar):not(.dsh-remote-ssh-overlay-host) {
+  display: flex;
+  flex: 1 1 auto;
   width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .app {
-  /* The desktop window filled 100vh; inside a page that overflowed the slot
-     and made the whole plugin tab scroll. Cap it to the visible area with a
-     comfortable floor and ceiling. */
-  height: clamp(440px, calc(100vh - 250px), 720px);
+  /* The page now fills the host's global main panel (same seat as the Plugins
+     page): take the whole column height instead of a capped card. */
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
   width: 100%;
-  grid-template-columns: 164px minmax(0, 1fr);
-  grid-template-rows: 40px minmax(0, 1fr);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
+  grid-template-columns: 172px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr);
+  border: 0;
+  border-radius: 0;
   background: var(--surface-2);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   font-size: 12.5px;
 }
 
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .window-bar {
-  height: 40px;
-  background: color-mix(in srgb, var(--surface-2) 88%, var(--surface-1));
+  height: 52px;
+  background: var(--surface-2);
   border-bottom: 1px solid var(--hairline);
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .window-bar h1 {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0;
-  padding: 0 0 0 16px;
-  line-height: 40px;
+  letter-spacing: -0.01em;
+  padding: 0 0 0 22px;
+  line-height: 52px;
   color: var(--ink);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .titlebar-actions {
+  padding-right: 18px;
 }
 
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar {
@@ -244,7 +255,7 @@
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   main.page-content {
-  padding: 16px 20px 22px;
+  padding: 20px 24px 28px;
   background: var(--surface-2);
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
@@ -778,4 +789,153 @@
     bottom: 12px;
     width: auto;
   }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Global overlay host & approval pill                                 */
+/* ------------------------------------------------------------------ */
+
+.dsh-remote-ssh-overlay-host {
+  /* Zero-size anchor: only fixed children receive pointer events. */
+  position: static;
+  display: block;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
+.approval-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147482000;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-interface);
+  font-size: 12px;
+  cursor: pointer;
+}
+.approval-pill:hover {
+  background: color-mix(in srgb, var(--surface-3) 90%, var(--ink));
+}
+.approval-pill-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Path prompt (fallback dialog for local paths)                       */
+/* ------------------------------------------------------------------ */
+
+.dsh-remote-ssh-root .path-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--overlay);
+  font-family: var(--font-interface);
+}
+.dsh-remote-ssh-root .path-prompt-dialog {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+}
+.dsh-remote-ssh-root .path-prompt-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dsh-remote-ssh-root .path-prompt-description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+.dsh-remote-ssh-root .path-prompt-input {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 12px;
+  outline: none;
+  resize: vertical;
+}
+.dsh-remote-ssh-root .path-prompt-input:focus {
+  border-color: var(--action-bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--action-bg) 22%, transparent);
+}
+.dsh-remote-ssh-root .path-prompt-error {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--danger-text);
+}
+.dsh-remote-ssh-root .path-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.dsh-remote-ssh-root .path-prompt-button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+.dsh-remote-ssh-root .path-prompt-button:hover {
+  background: color-mix(in srgb, var(--surface-1) 88%, var(--ink));
+}
+.dsh-remote-ssh-root .path-prompt-button.primary {
+  border-color: transparent;
+  background: var(--action-bg);
+  color: var(--action-fg);
+}
+.dsh-remote-ssh-root .path-prompt-button.primary:hover {
+  background: var(--action-hover);
+}
+
+/* Settings error stays visible while scrolled deep in the page */
+.dsh-remote-ssh-root .settings-layout > .error-inline {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--surface-3);
+  box-shadow: var(--shadow-sm);
 }

@@ -566,6 +566,26 @@ async fn run(state: &Arc<AppState>, command: &str, args: Value) -> anyhow::Resul
                 .map_err(|error| anyhow::anyhow!("无法打开文件所在目录：{error}"))?;
             Ok(Value::Null)
         }
+        "mcp_tools" => {
+            let mcp = mcp::RemoteMcp::new(state.clone());
+            Ok(json!(mcp.registered_tools_json()))
+        }
+        "mcp_tool" => {
+            let name: String = field(&args, "name")?;
+            let arguments: Value = args.get("arguments").cloned().unwrap_or(Value::Null);
+            let mcp = mcp::RemoteMcp::new(state.clone());
+            let result = mcp.invoke_tool(&name, arguments).await;
+            let text = result
+                .content
+                .iter()
+                .filter_map(|block| block.as_text().map(|content| content.text.clone()))
+                .collect::<Vec<_>>()
+                .join("\n");
+            Ok(json!({
+                "isError": result.is_error.unwrap_or(false),
+                "text": text,
+            }))
+        }
         other => anyhow::bail!("未知管理命令：{other}"),
     }
 }
