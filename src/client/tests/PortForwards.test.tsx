@@ -51,7 +51,7 @@ function setup(servers = [server]) {
   render(<PortForwards servers={servers} notify={notify} />);
   return { user: userEvent.setup(), notify };
 }
-test("shows MCP-created mappings, traffic and close status", async () => {
+test("shows Agent-created mappings, traffic and close status", async () => {
   let closed = false;
   vi.mocked(api).mockImplementation(async (command, args) => {
     if (command === "port_forward") {
@@ -64,7 +64,7 @@ test("shows MCP-created mappings, traffic and close status", async () => {
   });
   const { user } = setup();
   await screen.findByText("127.0.0.1:18080 → 127.0.0.1:8080");
-  expect(screen.getByText("MCP")).toBeTruthy();
+  expect(screen.getByText("Agent")).toBeTruthy();
   expect(screen.getByText("发送 2.0 KiB / 接收 4.0 KiB")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "关闭" }));
   await screen.findByText("暂无运行中的端口转发");

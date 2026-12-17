@@ -2,7 +2,6 @@ import { api, desktop } from "../api";
 import { pickLocalDirectory } from "../path-prompt";
 import type {
   CommandPolicy,
-  McpTokenRotation,
   McpToolMode,
   RuntimeSettings,
   NumericRuntimeSetting,
@@ -386,8 +385,6 @@ export function Settings({
     name:
       | "deletion_protection"
       | "remote_read_only"
-      | "mcp_auto_start"
-      | "mcp_auto_sync_clients"
       | "approval_mode"
       | "retain_exec_session",
     label: string,
@@ -479,7 +476,7 @@ export function Settings({
               ["exec-sessions", "执行会话"],
               ["tunnels", "端口转发"],
               ["audit", "操作记录"],
-              ["mcp", "MCP 服务"],
+              ["mcp", "Agent 工具"],
               ["settings", "设置"],
             ])}
           </Row>
@@ -493,40 +490,8 @@ export function Settings({
         </div>
       </section>
       <section className="settings-section">
-        <h2 className="settings-group-title">MCP</h2>
+        <h2 className="settings-group-title">Agent 工具</h2>
         <div className="settings-card">
-          <Row title="自动启动 MCP 服务" description="打开应用时自动启动服务。">
-            {runtimeToggle("mcp_auto_start", "自动启动 MCP 服务")}
-          </Row>
-          <Row
-            title="自动同步客户端配置"
-            description="自动保持已配置客户端的连接信息为最新。"
-          >
-            {runtimeToggle("mcp_auto_sync_clients", "自动同步客户端配置")}
-          </Row>
-          <Row
-            title="Token 更新策略"
-            description="手动更新长期沿用当前 Token，应用启动时更新则每次打开应用更换。"
-          >
-            <SelectField
-              className="setting-select"
-              aria-label="Token 更新策略"
-              disabled={!runtime || saving}
-              value={runtime?.mcp_token_rotation ?? ""}
-              onValueChange={(value) =>
-                void updateRuntime(
-                  "mcp_token_rotation",
-                  value as McpTokenRotation,
-                )
-              }
-            >
-              {!runtime && (
-                <option value="">{loadFailed ? "加载失败" : "加载中…"}</option>
-              )}
-              <option value="manual">手动更新</option>
-              <option value="on_app_start">应用启动时更新</option>
-            </SelectField>
-          </Row>
           <Row
             title="工具模式"
             description="保留命令执行与文件传输，减少工具上下文开销。"
@@ -711,8 +676,8 @@ export function Settings({
             />
           </Row>
           <Row
-            title="MCP 本地上传目录"
-            description="AI 可上传的本机目录，留空禁用。"
+            title="Agent 本地上传目录"
+            description="Agent 可上传的本机目录，留空禁用。"
           >
             <div className="transfer-roots-summary">
               <span className="muted">
@@ -723,7 +688,7 @@ export function Settings({
               <Button
                 variant="outline"
                 size="sm"
-                aria-label="管理 MCP 本地上传目录"
+                aria-label="管理 Agent 本地上传目录"
                 disabled={!runtime || saving}
                 onClick={() => {
                   setRootsDraft((runtime?.local_upload_roots ?? []).join("\n"));
@@ -736,8 +701,8 @@ export function Settings({
             </div>
           </Row>
           <Row
-            title="MCP 本地下载目录"
-            description="AI 下载的本机保存目录，留空禁用。"
+            title="Agent 本地下载目录"
+            description="Agent 下载的本机保存目录，留空禁用。"
           >
             <div className="transfer-roots-summary">
               <span className="muted">
@@ -748,7 +713,7 @@ export function Settings({
               <Button
                 variant="outline"
                 size="sm"
-                aria-label="管理 MCP 本地下载目录"
+                aria-label="管理 Agent 本地下载目录"
                 disabled={!runtime || saving}
                 onClick={() => {
                   setRootsDraft(
@@ -913,8 +878,8 @@ export function Settings({
             <ModalHeader
               title={
                 rootsEditor === "local_upload_roots"
-                  ? "MCP 本地上传目录"
-                  : "MCP 本地下载目录"
+                  ? "Agent 本地上传目录"
+                  : "Agent 本地下载目录"
               }
               subtitle="目录位于运行此应用的电脑，保存后生效。"
             />

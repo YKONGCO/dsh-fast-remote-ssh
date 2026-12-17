@@ -150,7 +150,7 @@ export function withMcpPermissions(
 
 export function mcpPermissionSummary(server: Server): string {
   if (!server.enabled) return "已停用";
-  if (server.mcp_enabled === false) return "MCP 已禁用";
+  if (server.mcp_enabled === false) return "Agent 已禁用";
   const permissions = selectedMcpPermissions(server);
   const count = permissionGroups.filter(
     (group) => permissionGroupState(permissions, group) !== false,

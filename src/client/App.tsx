@@ -1,5 +1,5 @@
 import { productName } from "./branding";
-import { McpPanel } from "./components/McpPanel";
+import { ToolsPanel } from "./components/ToolsPanel";
 import { Settings } from "./components/Settings";
 import {
   RUNTIME_SETTINGS_CHANGED,
@@ -66,6 +66,7 @@ import {
   LoaderCircle,
   Network,
   StickyNote,
+  WandSparkles,
 } from "lucide-react";
 import { api, desktop, operate } from "./api";
 import { newServer, labels, isExecSession } from "./types";
@@ -122,7 +123,7 @@ const titles: Record<Page, string> = {
   "exec-sessions": "执行会话",
   tunnels: "端口转发",
   audit: "操作记录",
-  mcp: "MCP 服务",
+  mcp: "Agent 工具",
   settings: "设置",
 };
 const empty: Snapshot = {
@@ -265,12 +266,9 @@ export default function App() {
     [tab, setTab] = useState("all"),
     [auditSearch, setAuditSearch] = useState(""),
     [auditDetail, setAuditDetail] = useState<Audit | null>(null),
-    [port, setPort] = useState(19920),
-    [mcpHost, setMcpHost] = useState("127.0.0.1"),
     [runtimeSettings, setRuntimeSettings] = useState<RuntimeSettings | null>(
       null,
     ),
-    [mcpBusy, setMcpBusy] = useState(false),
     [loadError, setLoadError] = useState(""),
     [terminals, setTerminals] = useState<Session[]>([]),
     [creatingServers, setCreatingServers] = useState<Set<string>>(
@@ -335,9 +333,7 @@ export default function App() {
       page === "terminals" ||
       terminals.some((session) => session.alive)
       ? 10000
-      : data.mcp.running
-        ? 30000
-        : undefined,
+      : undefined,
   );
   const openTerminal = useCallback(
     (serverId: string): Promise<string | null> => {
@@ -435,9 +431,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
   useEffect(() => {
-    if (data.mcp.error) notify(data.mcp.error, true);
-  }, [data.mcp.error, notify]);
-  useEffect(() => {
     let active = true;
     let latestRequest = 0;
     const load = async () => {
@@ -446,8 +439,6 @@ export default function App() {
         const settings = await api<RuntimeSettings>("runtime_settings");
         if (!active || request !== latestRequest) return;
         setRuntimeSettings(settings);
-        setMcpHost(settings.mcp_host);
-        setPort(settings.mcp_port);
       } catch (error) {
         if (active && request === latestRequest) notify(String(error), true);
       }
@@ -792,28 +783,6 @@ export default function App() {
       requestId: terminalRequestId.current,
     });
   };
-  const toggleMcp = async () => {
-    setMcpBusy(true);
-    try {
-      if (data.mcp.running) await api("stop_mcp");
-      else await api("start_mcp", { port, host: mcpHost });
-      await refresh();
-      notify(data.mcp.running ? "MCP 服务已停止" : "MCP 服务已启动");
-    } catch (e) {
-      notify(String(e), true);
-    } finally {
-      setMcpBusy(false);
-    }
-  };
-  const rotateMcpToken = async () => {
-    try {
-      await api("rotate_mcp_token");
-      await refresh();
-      notify("MCP Token 已更新，旧 Token 已失效");
-    } catch (e) {
-      notify(String(e), true);
-    }
-  };
   return (
     <div
       className="app"
@@ -907,8 +876,8 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <button
-            title="MCP 服务"
-            aria-label="MCP 服务"
+            title="Agent 工具"
+            aria-label="Agent 工具"
             aria-current={page === "mcp" ? "page" : undefined}
             className={"nav-item " + (page === "mcp" ? "active" : "")}
             onClick={() => {
@@ -916,11 +885,8 @@ export default function App() {
               if (page !== "mcp") void refresh();
             }}
           >
-            <Plug size={17} />
-            <span>MCP 服务</span>
-            <span
-              className={"status-dot " + (data.mcp.running ? "green" : "gray")}
-            />
+            <WandSparkles size={17} />
+            <span>Agent 工具</span>
           </button>
           <button
             title="设置"
@@ -1402,7 +1368,7 @@ export default function App() {
                                   {a.server_name}
                                 </span>
                                 <span>
-                                  {a.source === "mcp" ? "MCP" : "手动操作"}
+                                  {a.source === "mcp" ? "Agent" : "手动操作"}
                                 </span>
                                 {isExecSession(a.kind) && a.summary && (
                                   <span>{a.summary}</span>
@@ -1417,11 +1383,11 @@ export default function App() {
                                 {a.server_name}
                               </span>
                               <span className="audit-server-source">
-                                {a.source === "mcp" ? "MCP" : "手动操作"}
+                                {a.source === "mcp" ? "Agent" : "手动操作"}
                               </span>
                             </td>
                             <td className="audit-col-source">
-                              {a.source === "mcp" ? "MCP" : "手动操作"}
+                              {a.source === "mcp" ? "Agent" : "手动操作"}
                             </td>
                             <td>
                               <span
@@ -1505,19 +1471,11 @@ export default function App() {
             </>
           )}
           {page === "mcp" && (
-            <McpPanel
-              status={data.mcp}
+            <ToolsPanel
               servers={data.servers}
-              port={port}
-              setPort={setPort}
-              host={mcpHost}
-              setHost={setMcpHost}
               toolMode={runtimeSettings?.mcp_tool_mode ?? "standard"}
-              busy={mcpBusy}
-              toggle={toggleMcp}
               edit={setModal}
               notify={notify}
-              rotateToken={rotateMcpToken}
             />
           )}
           {page === "settings" && <Settings initialRuntime={runtimeSettings} />}

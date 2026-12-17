@@ -481,7 +481,7 @@ export function ServerModal({
           )}
           <div className="section-label">
             <ShieldCheck size={14} />
-            MCP 访问权限
+            Agent 访问权限
           </div>
           <label className="mcp-access-toggle">
             <Checkbox
@@ -491,7 +491,7 @@ export function ServerModal({
                 set("mcp_enabled", checked === true)
               }
             />
-            允许 MCP 访问此服务器
+            允许 Agent 访问此服务器
           </label>
           <label>
             文件访问根目录
@@ -503,7 +503,7 @@ export function ServerModal({
           </label>
           <div className="mcp-permission-groups">
             <fieldset disabled={!mcpEnabled || busy}>
-              <legend>MCP 操作权限</legend>
+              <legend>Agent 操作权限</legend>
               <div className="permission-group-content permission-categories">
                 <button
                   type="button"

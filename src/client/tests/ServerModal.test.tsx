@@ -129,7 +129,7 @@ test("notes beyond 500 characters are rejected before saving", async () => {
   );
 });
 
-test("PATH follows MCP permissions and synchronization refreshes rows without marking them as manual edits", async () => {
+test("PATH follows Agent permissions and synchronization refreshes rows without marking them as manual edits", async () => {
   const user = userEvent.setup();
   const save = vi.fn().mockResolvedValue(undefined);
   const refreshed = vi.fn();
@@ -154,7 +154,7 @@ test("PATH follows MCP permissions and synchronization refreshes rows without ma
       onPathSynced={refreshed}
     />,
   );
-  const permissions = screen.getByRole("group", { name: "MCP 操作权限" });
+  const permissions = screen.getByRole("group", { name: "Agent 操作权限" });
   const paths = screen.getByRole("group", { name: "PATH 目录" });
   expect(
     permissions.compareDocumentPosition(paths) &
@@ -285,7 +285,7 @@ test("eight categories replace individual tool switches and master switch disabl
   mount();
   expect(screen.getAllByRole("checkbox")).toHaveLength(9);
   expect(screen.getAllByRole("button", { name: /全选/ })).toHaveLength(1);
-  await user.click(box("允许 MCP 访问此服务器"));
+  await user.click(box("允许 Agent 访问此服务器"));
   for (const control of screen.getAllByRole("checkbox").slice(1))
     expect((control as HTMLButtonElement).disabled).toBe(true);
   expect(

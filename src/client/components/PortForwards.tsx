@@ -239,7 +239,7 @@ export function PortForwards({
                   </td>
                   <td>
                     {item.server_name}
-                    <p>{item.source === "mcp" ? "MCP" : "桌面"}</p>
+                    <p>{item.source === "mcp" ? "Agent" : "桌面"}</p>
                   </td>
                   <td>
                     <span

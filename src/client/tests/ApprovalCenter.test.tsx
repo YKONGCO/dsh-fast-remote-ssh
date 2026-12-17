@@ -108,7 +108,7 @@ test("approval entry with no requests links to protected command settings", asyn
     <ApprovalCenter enabled onResolved={vi.fn()} onOpenSettings={settings} />,
   );
   await user.click(screen.getByRole("button", { name: "命令审批" }));
-  await screen.findByText("暂无待审批命令");
+  await screen.findByText("暂无待处理命令");
   expect(screen.queryByRole("button", { name: "批准本次执行" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "打开安全设置" }));
   expect(settings).toHaveBeenCalledOnce();

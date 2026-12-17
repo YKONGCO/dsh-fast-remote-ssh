@@ -191,9 +191,10 @@ export function ApprovalCenter({
                     <p className="approval-warning">{request.reason}</p>
                   )}
                   {request.justification && (
-                    <p className="approval-request-note">
-                      {request.justification}
-                    </p>
+                    <div className="approval-request-note">
+                      <span className="approval-request-label">申请说明</span>
+                      <p>{request.justification}</p>
+                    </div>
                   )}
                   {request.ai_review && (
                     <section className="approval-ai">

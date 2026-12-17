@@ -497,6 +497,15 @@
 .approval-dock .approval-ai {
   font-size: 11.5px;
 }
+.approval-dock .approval-request-note p {
+  margin: 2px 0 0;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.approval-request-label {
+  color: var(--ink-tertiary);
+  font-size: 11px;
+}
 .approval-dock .approval-details {
   font-size: 11.5px;
 }

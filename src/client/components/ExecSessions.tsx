@@ -213,7 +213,7 @@ export function ExecSessions({
                     )}
                     <div className="audit-inline-context">
                       <span>{item.server_name || item.server_id}</span>
-                      <span>{item.source === "mcp" ? "MCP" : "手动操作"}</span>
+                      <span>{item.source === "mcp" ? "Agent" : "手动操作"}</span>
                     </div>
                   </td>
                   <td className="audit-col-server">
@@ -225,7 +225,7 @@ export function ExecSessions({
                     </span>
                   </td>
                   <td className="audit-col-source">
-                    {item.source === "mcp" ? "MCP" : "手动操作"}
+                    {item.source === "mcp" ? "Agent" : "手动操作"}
                   </td>
                   <td>
                     <Status
@@ -534,7 +534,7 @@ function SessionDetails({
         <ModalBody>
           <div className="audit-detail-meta">
             <span>{session.server_name || session.server_id}</span>
-            <span>{session.source === "mcp" ? "MCP" : "手动操作"}</span>
+            <span>{session.source === "mcp" ? "Agent" : "手动操作"}</span>
             <Status
               status={view.status}
               code={view.code}

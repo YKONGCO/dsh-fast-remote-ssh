@@ -142,7 +142,7 @@ export function AuditDetails({
         [
           "发起来源",
           approval.request_source === "mcp"
-            ? "MCP 客户端"
+            ? "Agent 工具"
             : approval.request_source === "desktop"
               ? "桌面操作"
               : "—",
@@ -261,7 +261,7 @@ export function AuditDetails({
         <div className="audit-meta">
           <span>{labels[detail.kind] || detail.kind}</span>
           <span>{detail.server_name}</span>
-          <span>{detail.source === "mcp" ? "MCP" : "手动操作"}</span>
+          <span>{detail.source === "mcp" ? "Agent" : "手动操作"}</span>
           {isExecSession(detail.kind) && detail.summary && (
             <span>{detail.summary}</span>
           )}

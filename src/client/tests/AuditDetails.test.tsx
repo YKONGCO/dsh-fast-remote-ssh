@@ -144,7 +144,7 @@ test("approval audits show readable decision metadata and the complete original 
   expect(screen.getByText("request-approval-1")).toBeTruthy();
   expect(screen.getByText("申请说明")).toBeTruthy();
   expect(screen.getByText("清理临时文件")).toBeTruthy();
-  expect(screen.getByText("MCP 客户端")).toBeTruthy();
+  expect(screen.getByText("Agent 工具")).toBeTruthy();
   expect(screen.getByText("本机用户")).toBeTruthy();
   expect(screen.getByText("example.test:22")).toBeTruthy();
   expect(document.querySelector(".audit-result")?.textContent).toBe("已拒绝");
