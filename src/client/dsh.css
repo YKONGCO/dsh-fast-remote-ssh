@@ -157,6 +157,7 @@
   width: 100%;
   grid-template-columns: 148px minmax(0, 1fr);
   grid-template-rows: 52px minmax(0, 1fr);
+  transition: grid-template-columns 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
   border: 0;
   border-radius: 0;
   background: var(--surface-2);
@@ -185,11 +186,15 @@
   padding: 10px 8px 10px;
   background: var(--surface-1);
   gap: 1px;
+  overflow-x: hidden;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand {
   width: auto;
-  padding: 2px 6px 10px;
+  padding: 2px 6px 10px 9px;
   gap: 8px;
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand-name {
+  transition: opacity 140ms ease, visibility 140ms ease;
 }
 .dsh-remote-ssh-root .sidebar-app-icon {
   width: 22px;
@@ -206,12 +211,17 @@
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item {
   height: 34px;
-  padding: 0 9px;
+  padding: 0 9px 0 11px;
   margin: 1px 0;
   border-radius: 8px;
   gap: 8px;
   font-size: 12.5px;
   color: var(--ink-secondary);
+}
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .nav-item
+  > span:not(.status-dot):not(.nav-count) {
+  transition: opacity 140ms ease, visibility 140ms ease;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .nav-item:hover {
   background: var(--ghost-hover);
@@ -257,35 +267,35 @@
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   .app.sidebar-collapsed
   .sidebar {
-  padding: 10px 6px;
+  padding: 10px 8px;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   .app.sidebar-collapsed
   .sidebar-brand {
-  justify-content: center;
-  padding: 2px 0 10px;
+  justify-content: flex-start;
+  padding: 2px 9px 10px;
   gap: 0;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   .app.sidebar-collapsed
-  .sidebar-brand-name {
-  display: none;
+  .sidebar-brand-name,
+.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+  .app.sidebar-collapsed
+  .sidebar
+  .nav-item
+  > span:not(.status-dot):not(.nav-count) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   .app.sidebar-collapsed
   .sidebar
   .nav-item {
   position: relative;
-  justify-content: center;
-  padding: 0;
+  justify-content: flex-start;
+  padding: 0 9px 0 11px;
   gap: 0;
-}
-.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
-  .app.sidebar-collapsed
-  .sidebar
-  .nav-item
-  > span:not(.status-dot) {
-  display: none;
 }
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
   .app.sidebar-collapsed
@@ -312,13 +322,17 @@
   font-size: 9px;
   line-height: 14px;
 }
-.dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
-  .app.sidebar-collapsed
-  .sidebar-collapse
-  > span {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .app {
+    transition: none;
+  }
+  .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .sidebar-brand-name,
+  .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar)
+    .nav-item
+    > span:not(.status-dot):not(.nav-count) {
+    transition: none;
+  }
 }
-
 .dsh-remote-ssh-root:not(.dsh-remote-ssh-sidebar) .main-shell {
   background: var(--surface-2);
 }

@@ -888,10 +888,8 @@ export default function App() {
           <button
             type="button"
             className="nav-item sidebar-collapse"
-            title={preferences.sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"}
-            aria-label={
-              preferences.sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"
-            }
+            title={preferences.sidebarCollapsed ? "展开" : "折叠"}
+            aria-label={preferences.sidebarCollapsed ? "展开" : "折叠"}
             aria-expanded={!preferences.sidebarCollapsed}
             onClick={toggleSidebar}
           >
@@ -900,7 +898,7 @@ export default function App() {
             ) : (
               <PanelLeftClose size={17} />
             )}
-            <span>折叠侧边栏</span>
+            <span>折叠</span>
           </button>
           <button
             title="设置"
