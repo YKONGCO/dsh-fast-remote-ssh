@@ -61,3 +61,95 @@ jobs:
           name: plugin-dist
           path: dist/
           if-no-files-found: error
+
+  release:
+    name: release bundles
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [core, plugin]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Assemble per-platform bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          out="release-assets"
+          rm -rf "$out" && mkdir -p "$out"
+
+          candidate="$(find artifacts -type f -path '*/dist/index.js' | head -n1 || true)"
+          if [ -z "$candidate" ]; then
+            candidate="$(find artifacts -type f -name index.js | head -n1 || true)"
+          fi
+          dist=""
+          if [ -n "$candidate" ]; then
+            dist="$(dirname "$candidate")"
+          fi
+          if [ -z "$dist" ] || [ ! -f "$dist/index.js" ]; then
+            echo "plugin dist not found" >&2
+            find artifacts -maxdepth 4 -type f >&2
+            exit 1
+          fi
+          echo "plugin dist: $dist"
+
+          found=0
+          while IFS= read -r bin; do
+            plat="$(basename "$(dirname "$bin")")"
+            case "$plat" in
+              win32-x64|darwin-arm64|darwin-x64|linux-x64) ;;
+              *) continue ;;
+            esac
+            found=1
+            stage="$out/dsh-remote-ssh-$version-$plat"
+            rm -rf "$stage"
+            mkdir -p "$stage/bin/$plat"
+            cp -R "$dist" "$stage/dist"
+            cp package.json cordis.patch.yml README.md "$stage/"
+            cp -R assets locale scripts "$stage/"
+            cp "$bin" "$stage/bin/$plat/"
+            chmod +x "$stage/bin/$plat/"* || true
+
+            # Raw binary asset used by scripts/prepare.mjs for `github:` installs.
+            if [[ "$bin" == *.exe ]]; then
+              raw="$out/dsh-remote-ssh-core-$version-$plat.exe"
+            else
+              raw="$out/dsh-remote-ssh-core-$version-$plat"
+            fi
+            cp "$bin" "$raw"
+
+            # npm tarball (installable via `dsh plugin add <path|url>.tgz`).
+            tgz="$(cd "$stage" && npm pack --ignore-scripts --silent | tail -n1)"
+            mv "$stage/$tgz" "$out/dsh-remote-ssh-$version-$plat.tgz"
+
+            # Zip archive mirroring the unpacked plugin directory.
+            (cd "$out" && zip -qr "dsh-remote-ssh-$version-$plat.zip" "dsh-remote-ssh-$version-$plat")
+            echo "built bundle for $plat"
+          done < <(find artifacts -type f \( -name dsh-remote-ssh-core -o -name dsh-remote-ssh-core.exe \))
+
+          if [ "$found" -ne 1 ]; then
+            echo "no backend binaries found" >&2
+            find artifacts -maxdepth 4 -type f >&2
+            exit 1
+          fi
+          ls -lh "$out"
+      - name: Publish GitHub release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          assets=()
+          while IFS= read -r file; do assets+=("$file"); done < <(find release-assets -maxdepth 1 -type f \( -name '*.tgz' -o -name '*.zip' -o -name 'dsh-remote-ssh-core-*' \) | sort)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --title "$GITHUB_REF_NAME" --generate-notes
+          fi

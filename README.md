@@ -35,15 +35,36 @@
 
 ## 安装
 
+### 方式一：从 Releases 安装（推荐，无需本机编译）
+
+打开 [Releases](https://github.com/YKONGCO/dsh-remote-ssh/releases) 下载对应平台的 `.tgz`（或 `.zip`），然后执行：
+
+```bash
+# 直接用 Release 里的平台包地址安装（以 Windows x64 v0.4.5 为例）
+dsh plugin --profile web add https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.5/dsh-remote-ssh-0.4.5-win32-x64.tgz
+```
+
+也可以下载 `.zip` 解压后按本地目录安装（路径需为绝对路径）：
+
+```bash
+dsh plugin --profile web add "C:\Users\you\Downloads\dsh-remote-ssh-0.4.5-win32-x64"
+```
+
+支持的平台包：`win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64`。
+
+### 方式二：从 GitHub 直接安装
+
 ```bash
 dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 ```
 
-也可以克隆仓库后从本地目录安装：
+安装时 `prepare` 脚本会自动从对应版本的 Release 下载本机平台后端；若下载失败且本机装有 Rust 工具链，则回退到现场编译。
+
+### 方式三：克隆仓库本地安装
 
 ```bash
 git clone https://github.com/YKONGCO/dsh-remote-ssh.git
-dsh plugin --profile web add ./dsh-remote-ssh
+dsh plugin --profile web add "$(pwd)/dsh-remote-ssh"
 ```
 
 安装后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起 Rust 后端，无需手动启动服务。
@@ -130,7 +151,17 @@ npm run build
 cargo build --release --manifest-path core/Cargo.toml --bin dsh-remote-ssh-core
 ```
 
-将可执行文件放到 `bin/<platform>-<arch>/`（支持 `win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64`）。仓库已提交构建好的 `dist/`，从 GitHub 安装时无需再构建前端；GitHub Actions 会为 Windows、macOS、Linux 构建后端并打包插件产物。
+将可执行文件放到 `bin/<platform>-<arch>/`（支持 `win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64`）。仓库已提交构建好的 `dist/`，从 GitHub 安装时无需再构建前端。
+
+### 发布新版本
+
+推送 `v*` 标签即可触发完整发布流程：GitHub Actions 会为 Windows、macOS、Linux 构建后端，组装各平台的 `.tgz` / `.zip` 插件包与独立后端二进制，并自动上传到对应的 GitHub Release：
+
+```bash
+npm version patch --no-git-tag-version
+git add -A && git commit -m "chore: release"
+git tag v0.4.5 && git push origin main v0.4.5
+```
 
 ## 许可证
 
