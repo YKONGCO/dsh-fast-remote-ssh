@@ -649,20 +649,59 @@
 .remote-side-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 7px 8px;
   border-bottom: 1px solid var(--hairline);
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--surface-2) 90%, var(--surface-1));
+  background: color-mix(in srgb, var(--surface-2) 94%, var(--surface-1));
 }
 .remote-side-head .server-select {
   flex: 1;
   min-width: 0;
+  height: 32px;
+  padding: 0;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-tertiary);
+}
+.remote-side-head .server-select > svg {
+  flex-shrink: 0;
 }
 .remote-side-head .server-select [role="combobox"] {
   width: 100%;
-  height: 30px;
+  height: 32px;
   min-width: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.remote-side-head .server-select [role="combobox"]:hover:not(:disabled) {
+  background: var(--surface-1);
+  border-color: var(--hairline);
+}
+.remote-side-head .server-select [role="combobox"][data-state="open"] {
+  border-color: var(--accent-text);
+}
+.remote-side-head > .icon-btn {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink-secondary);
+}
+.remote-side-head > .icon-btn:hover:not(:disabled) {
+  background: var(--ghost-pressed);
+  color: var(--ink);
 }
 .remote-side-body {
   flex: 1;
@@ -733,9 +772,9 @@
 .dsh-remote-ssh-sidebar .terminal-heading {
   height: auto;
   min-height: 0;
-  padding: 8px 10px;
-  gap: 8px;
-  background: color-mix(in srgb, var(--surface-2) 90%, var(--surface-1));
+  padding: 7px 8px;
+  gap: 6px;
+  background: color-mix(in srgb, var(--surface-2) 94%, var(--surface-1));
   border-bottom: 1px solid var(--hairline);
   flex-wrap: wrap;
 }
@@ -750,18 +789,43 @@
 .dsh-remote-ssh-sidebar .terminal-heading-actions .server-select {
   flex: 1;
   min-width: 0;
+  height: 32px;
+  padding: 0;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-tertiary);
+}
+.dsh-remote-ssh-sidebar .terminal-heading-actions .server-select > svg {
+  flex-shrink: 0;
 }
 .dsh-remote-ssh-sidebar
   .terminal-heading-actions
   .server-select
   [role="combobox"] {
   width: 100%;
-  height: 28px;
+  height: 32px;
   min-width: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.dsh-remote-ssh-sidebar
+  .terminal-heading-actions
+  .server-select
+  [role="combobox"]:hover:not(:disabled) {
+  background: var(--surface-1);
+  border-color: var(--hairline);
 }
 .dsh-remote-ssh-sidebar .terminal-heading-actions .btn {
-  height: 28px;
+  height: 32px;
   padding: 0 9px;
+  border-radius: 8px;
   font-size: 11.5px;
   flex-shrink: 0;
 }
@@ -787,7 +851,17 @@
 }
 
 /* Files panel */
+.dsh-remote-ssh-root .file-name-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dsh-remote-ssh-root .file-name-meta {
+  display: none;
+}
 .dsh-remote-ssh-sidebar .files-workspace {
+  container: files-pane / inline-size;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -796,32 +870,155 @@
   min-width: 0;
 }
 .dsh-remote-ssh-sidebar .files-workspace .toolbar {
-  margin: 0;
-  padding: 8px 10px;
-  gap: 6px;
-  border-bottom: 1px solid var(--hairline);
+  display: flex;
   flex-wrap: wrap;
-  flex-shrink: 0;
   align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface-2) 94%, var(--surface-1));
+  flex-shrink: 0;
 }
 .dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input {
   order: -1;
   flex: 1 1 100%;
-  height: 30px;
+  height: 32px;
   min-width: 0;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink-tertiary);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input > svg {
+  flex-shrink: 0;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input input {
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input .icon-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  color: var(--ink-tertiary);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input .icon-btn:hover {
+  background: var(--ghost-pressed);
+  color: var(--ink);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .button-group {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 1px;
+  gap: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-1);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .button-group .icon-btn {
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--ink-secondary);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .button-group .icon-btn:hover {
+  background: var(--ghost-pressed);
+  color: var(--ink);
 }
 .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter {
-  flex: 1 1 110px;
-  min-width: 90px;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 8px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink-tertiary);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter > svg {
+  flex-shrink: 0;
 }
 .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter input {
   width: 100%;
   min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+}
+.dsh-remote-ssh-sidebar
+  .files-workspace
+  .toolbar
+  .file-filter
+  input::placeholder {
+  color: var(--ink-tertiary);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input:hover,
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter:hover {
+  border-color: var(--hairline);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .path-input:focus-within,
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter:focus-within {
+  border-color: var(--accent-text);
+  background: var(--surface-3);
 }
 .dsh-remote-ssh-sidebar .files-workspace .toolbar .btn {
-  height: 28px;
-  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 8px;
   font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar > .btn:not(.primary) {
+  border: 1px solid transparent;
+  background: var(--surface-1);
+  color: var(--ink-secondary);
+}
+.dsh-remote-ssh-sidebar
+  .files-workspace
+  .toolbar
+  > .btn:not(.primary):hover:not(:disabled) {
+  background: var(--ghost-pressed);
+  color: var(--ink);
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .transfer-menu-trigger {
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-upload-btn {
+  padding: 0 9px;
+}
+.dsh-remote-ssh-sidebar .files-workspace .toolbar .file-upload-btn .btn-caret {
+  opacity: 0.75;
 }
 .dsh-remote-ssh-sidebar .files-workspace .file-surface {
   flex: 1;
@@ -831,6 +1028,7 @@
   border: 0;
   border-radius: 0;
   overflow: hidden;
+  background: transparent;
 }
 .dsh-remote-ssh-sidebar .files-workspace .file-list-scroll {
   flex: 1;
@@ -839,8 +1037,34 @@
   overscroll-behavior: contain;
 }
 .dsh-remote-ssh-sidebar .file-table {
-  min-width: 0;
   width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.dsh-remote-ssh-sidebar .file-table col.file-col-name {
+  width: auto;
+}
+.dsh-remote-ssh-sidebar .file-table col.file-col-size,
+.dsh-remote-ssh-sidebar .file-table col.file-col-permission,
+.dsh-remote-ssh-sidebar .file-table col.file-col-time {
+  width: 0;
+}
+.dsh-remote-ssh-sidebar .file-table col.file-col-actions {
+  width: 72px;
+}
+.dsh-remote-ssh-sidebar .file-table th.file-col-name,
+.dsh-remote-ssh-sidebar .file-table td.file-col-name {
+  width: auto;
+}
+.dsh-remote-ssh-sidebar .file-table th.file-col-actions,
+.dsh-remote-ssh-sidebar .file-table td.file-col-actions {
+  width: 72px;
+}
+/* Narrow (default): two-line rows, no table header */
+.dsh-remote-ssh-sidebar .file-table thead {
+  display: none;
 }
 .dsh-remote-ssh-sidebar .file-table .file-col-size,
 .dsh-remote-ssh-sidebar .file-table .file-col-permission,
@@ -849,25 +1073,270 @@
 }
 .dsh-remote-ssh-sidebar .data-table th,
 .dsh-remote-ssh-sidebar .data-table td {
-  padding: 8px 10px;
+  padding: 0 6px;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--hairline) 62%, transparent);
+  vertical-align: middle;
+}
+.dsh-remote-ssh-sidebar .data-table th {
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: color-mix(in srgb, var(--surface-2) 82%, var(--surface-1));
+  color: var(--ink-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-align: left;
+}
+.dsh-remote-ssh-sidebar .data-table td {
+  height: 46px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+}
+.dsh-remote-ssh-sidebar .data-table th:first-child,
+.dsh-remote-ssh-sidebar .data-table td:first-child {
+  padding-left: 10px;
+}
+.dsh-remote-ssh-sidebar .data-table th:last-child,
+.dsh-remote-ssh-sidebar .data-table td:last-child {
+  padding-right: 6px;
+}
+.dsh-remote-ssh-sidebar .data-table tbody tr {
+  transition: background-color 110ms ease;
+}
+.dsh-remote-ssh-sidebar .data-table tbody tr:hover {
+  background: var(--row-hover);
+}
+.dsh-remote-ssh-sidebar .data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.dsh-remote-ssh-sidebar .file-table th.file-col-actions {
+  text-align: right;
 }
 .dsh-remote-ssh-sidebar .file-name {
+  display: flex;
+  align-items: center;
   gap: 7px;
+  width: 100%;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.dsh-remote-ssh-sidebar .file-name > svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.dsh-remote-ssh-sidebar .file-name .folder-icon {
+  color: var(--accent-text);
+  stroke-width: 1.5;
+}
+.dsh-remote-ssh-sidebar .file-name .file-icon {
+  color: var(--ink-tertiary);
 }
 .dsh-remote-ssh-sidebar .file-name-label {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.4;
+}
+.dsh-remote-ssh-sidebar .file-name:hover {
+  color: var(--ink);
+}
+.dsh-remote-ssh-sidebar .file-name:hover .file-name-label {
+  color: var(--accent-text);
+}
+.dsh-remote-ssh-sidebar .file-name:focus-visible {
+  outline: none;
+}
+.dsh-remote-ssh-sidebar .file-name:focus-visible .file-name-label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dsh-remote-ssh-sidebar .file-name .tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-1);
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.dsh-remote-ssh-sidebar .file-name-meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-tertiary);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dsh-remote-ssh-sidebar .file-name-meta .compact-time {
+  display: inline;
+}
+.dsh-remote-ssh-sidebar .file-name-meta .compact-date,
+.dsh-remote-ssh-sidebar .file-name-meta .compact-clock {
+  margin-left: 4px;
+  color: inherit;
+  font-size: inherit;
 }
 .dsh-remote-ssh-sidebar .file-table .row-actions {
+  justify-content: flex-end;
+  gap: 0;
   opacity: 1;
 }
+.dsh-remote-ssh-sidebar .file-table .row-actions .icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--ink-secondary);
+}
 .dsh-remote-ssh-sidebar .files-workspace > .error-inline {
-  margin: 8px 10px;
+  margin: 8px 8px 0;
+}
+.dsh-remote-ssh-sidebar .file-surface .empty-small {
+  padding: 36px 16px;
+  color: var(--ink-tertiary);
+  font-size: 11.5px;
+  line-height: 1.6;
 }
 .dsh-remote-ssh-sidebar .file-preview-modal {
   max-width: calc(100vw - 24px);
+}
+
+/* Compact toolbar actions when the pane gets tight */
+@container files-pane (max-width: 459px) {
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-action-btn {
+    width: 30px;
+    padding: 0;
+  }
+  .dsh-remote-ssh-sidebar .file-action-btn .btn-label {
+    display: none;
+  }
+}
+@container files-pane (max-width: 359px) {
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar {
+    gap: 4px;
+  }
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-upload-btn {
+    padding: 0 7px;
+  }
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-upload-btn .btn-label {
+    display: none;
+  }
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-action-btn,
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .transfer-menu-trigger {
+    width: 28px;
+    min-width: 28px;
+  }
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .button-group .icon-btn {
+    width: 26px;
+  }
+  .dsh-remote-ssh-sidebar .files-workspace .toolbar .file-filter {
+    padding: 0 6px;
+    gap: 4px;
+  }
+}
+
+/* Room for the timestamp column */
+@container files-pane (min-width: 440px) {
+  .dsh-remote-ssh-sidebar .file-table thead {
+    display: table-header-group;
+  }
+  .dsh-remote-ssh-sidebar .file-table th.file-col-time,
+  .dsh-remote-ssh-sidebar .file-table td.file-col-time {
+    display: table-cell;
+  }
+  .dsh-remote-ssh-sidebar .file-table col.file-col-time,
+  .dsh-remote-ssh-sidebar .file-table th.file-col-time,
+  .dsh-remote-ssh-sidebar .file-table td.file-col-time {
+    width: 82px;
+  }
+  .dsh-remote-ssh-sidebar .data-table td {
+    height: 40px;
+  }
+  .dsh-remote-ssh-sidebar .file-name-meta {
+    display: none;
+  }
+  .dsh-remote-ssh-sidebar .file-table .file-col-time .compact-time {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 10.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .dsh-remote-ssh-sidebar .file-table .file-col-time .compact-date {
+    color: var(--ink-secondary);
+  }
+  .dsh-remote-ssh-sidebar .file-table .file-col-time .compact-clock {
+    color: var(--ink-tertiary);
+    font-size: 10px;
+  }
+}
+
+/* Wide: restore size, then permission, and keep the timestamp on one line */
+@container files-pane (min-width: 620px) {
+  .dsh-remote-ssh-sidebar .file-table th.file-col-size,
+  .dsh-remote-ssh-sidebar .file-table td.file-col-size {
+    display: table-cell;
+    width: 72px;
+    font-size: 10.5px;
+  }
+  .dsh-remote-ssh-sidebar .file-table col.file-col-size {
+    width: 72px;
+  }
+  .dsh-remote-ssh-sidebar .file-table col.file-col-time,
+  .dsh-remote-ssh-sidebar .file-table th.file-col-time,
+  .dsh-remote-ssh-sidebar .file-table td.file-col-time {
+    width: 132px;
+  }
+  .dsh-remote-ssh-sidebar .file-table .file-col-time .compact-time {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .dsh-remote-ssh-sidebar .file-table .file-col-time .compact-clock {
+    font-size: 10.5px;
+  }
+}
+@container files-pane (min-width: 840px) {
+  .dsh-remote-ssh-sidebar .file-table th.file-col-permission,
+  .dsh-remote-ssh-sidebar .file-table td.file-col-permission {
+    display: table-cell;
+    width: 88px;
+    font-size: 10.5px;
+  }
+  .dsh-remote-ssh-sidebar .file-table col.file-col-permission {
+    width: 88px;
+  }
+}
+
+/* Fade row actions until the row is hovered (mouse / trackpad only) */
+@media (hover: hover) and (pointer: fine) {
+  @container files-pane (min-width: 440px) {
+    .dsh-remote-ssh-sidebar .file-table .row-actions {
+      opacity: 0.55;
+      transition: opacity 120ms ease;
+    }
+    .dsh-remote-ssh-sidebar .file-table tr:hover .row-actions,
+    .dsh-remote-ssh-sidebar .file-table tr:focus-within .row-actions {
+      opacity: 1;
+    }
+  }
 }
 
 /* Keep the compact layout on narrower panes */

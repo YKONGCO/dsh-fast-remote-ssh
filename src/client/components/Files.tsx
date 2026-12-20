@@ -473,22 +473,26 @@ export function Files({
         <Button
           variant="outline"
           size="sm"
-          className="btn"
+          className="btn file-action-btn"
+          title="新建目录"
+          aria-label="新建目录"
           disabled={security?.remote_read_only}
           onClick={() => setDialog({ kind: "mkdir", name: "" })}
         >
           <FolderPlus size={15} />
-          新建目录
+          <span className="btn-label">新建目录</span>
         </Button>
         <Button
           variant="outline"
           size="sm"
-          className="btn"
+          className="btn file-action-btn"
+          title="新建文件"
+          aria-label="新建文件"
           disabled={security?.remote_read_only}
           onClick={() => setDialog({ kind: "write_file", name: "" })}
         >
           <Plus size={15} />
-          新建文件
+          <span className="btn-label">新建文件</span>
         </Button>
         {desktop ? (
           <DropdownMenu>
@@ -496,12 +500,14 @@ export function Files({
               <Button
                 variant="default"
                 size="sm"
-                className="btn primary"
+                className="btn primary file-upload-btn"
+                title="上传"
+                aria-label="上传"
                 disabled={security?.remote_read_only}
               >
                 <Upload size={15} />
-                上传
-                <ChevronDown size={13} />
+                <span className="btn-label">上传</span>
+                <ChevronDown size={13} className="btn-caret" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-40">
@@ -573,12 +579,14 @@ export function Files({
           <Button
             variant="default"
             size="sm"
-            className="btn primary"
+            className="btn primary file-upload-btn"
+            title="上传"
+            aria-label="上传"
             disabled={security?.remote_read_only}
             onClick={() => upload.current?.click()}
           >
             <Upload size={15} />
-            上传
+            <span className="btn-label">上传</span>
           </Button>
         )}
         {!desktop && (
@@ -642,17 +650,17 @@ export function Files({
             </colgroup>
             <thead>
               <tr>
-                <th>名称</th>
+                <th className="file-col-name">名称</th>
                 <th className="file-col-size">文件大小</th>
                 <th className="file-col-permission">权限</th>
-                <th>修改时间</th>
-                <th>操作</th>
+                <th className="file-col-time">修改时间</th>
+                <th className="file-col-actions">操作</th>
               </tr>
             </thead>
             <tbody>
               {visibleEntries.map((e) => (
                 <tr key={e.path}>
-                  <td>
+                  <td className="file-col-name">
                     <button
                       className="file-name"
                       title={e.name}
@@ -662,9 +670,15 @@ export function Files({
                       {e.is_dir ? (
                         <Folder size={19} className="folder-icon" />
                       ) : (
-                        <FileText size={18} className="muted" />
+                        <FileText size={18} className="muted file-icon" />
                       )}
-                      <span className="file-name-label">{e.name}</span>
+                      <span className="file-name-text">
+                        <span className="file-name-label">{e.name}</span>
+                        <span className="file-name-meta" aria-hidden="true">
+                          {!e.is_dir && <>{formatSize(e.size)} · </>}
+                          <CompactTime value={e.modified * 1000} />
+                        </span>
+                      </span>
                       {e.is_symlink && <span className="tag">链接</span>}
                     </button>
                   </td>
@@ -674,10 +688,10 @@ export function Files({
                   <td className="mono muted file-col-permission">
                     {e.permissions}
                   </td>
-                  <td className="muted">
+                  <td className="muted file-col-time">
                     <CompactTime value={e.modified * 1000} />
                   </td>
-                  <td>
+                  <td className="file-col-actions">
                     <div className="row-actions">
                       {!e.is_dir && (
                         <Button
@@ -685,6 +699,7 @@ export function Files({
                           size="icon"
                           className="icon-btn"
                           title="下载"
+                          aria-label={`下载 ${e.name}`}
                           onClick={() => void download(e)}
                         >
                           <Download size={15} />
@@ -696,6 +711,7 @@ export function Files({
                           size="icon"
                           className="icon-btn"
                           title="下载文件夹"
+                          aria-label={`下载文件夹 ${e.name}`}
                           onClick={() =>
                             void promptPaths({
                               title: `下载文件夹 ${e.name}`,
