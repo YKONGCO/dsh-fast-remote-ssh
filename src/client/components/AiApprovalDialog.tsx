@@ -270,11 +270,11 @@ export function AiApprovalDialog({
             自定义接口
           </Button>
         </div>
-        <p className="field-help ai-source-hint">
-          {isDsh
-            ? "通过本机 OpenAI 兼容桥接复用 Harness 当前默认模型与登录凭据，无需外部接口或密钥。"
-            : "使用独立的 OpenAI 兼容接口与 API Key，不影响 Harness 自身模型。"}
-        </p>
+        {!isDsh && (
+          <p className="field-help ai-source-hint">
+            使用独立的 OpenAI 兼容接口与 API Key，不影响 Harness 自身模型。
+          </p>
+        )}
 
         {!isDsh && (
           <>

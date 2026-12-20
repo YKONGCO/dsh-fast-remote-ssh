@@ -36,7 +36,6 @@ interface ChatRequest {
 interface ModelSelection {
   provider: string;
   model: string;
-  reasoningEffort?: string;
 }
 
 class HttpError extends Error {
@@ -209,13 +208,8 @@ export class AiBridgeServer {
     const defaultModel = this.service("agentDefaultModel");
     const current = defaultModel?.currentSelection?.();
     if (typeof current?.provider === "string" && typeof current?.model === "string") {
-      return {
-        provider: current.provider,
-        model: current.model,
-        ...(typeof current.reasoningEffort === "string"
-          ? { reasoningEffort: current.reasoningEffort }
-          : {}),
-      };
+      // 只复用 Harness 的提供方与模型；推理等级统一由 callModel 关闭，不再沿用。
+      return { provider: current.provider, model: current.model };
     }
     const llm = this.llm();
     const providers = typeof llm.listProviders === "function" ? llm.listProviders() : [];

@@ -243,11 +243,7 @@ var AiBridgeServer = class {
     const defaultModel = this.service("agentDefaultModel");
     const current = defaultModel?.currentSelection?.();
     if (typeof current?.provider === "string" && typeof current?.model === "string") {
-      return {
-        provider: current.provider,
-        model: current.model,
-        ...typeof current.reasoningEffort === "string" ? { reasoningEffort: current.reasoningEffort } : {}
-      };
+      return { provider: current.provider, model: current.model };
     }
     const llm = this.llm();
     const providers = typeof llm.listProviders === "function" ? llm.listProviders() : [];
