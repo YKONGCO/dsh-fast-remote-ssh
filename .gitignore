@@ -1,5 +1,6 @@
 node_modules/
 core/target/
+bin/
 *.log
 .DS_Store
 scripts-cargo.sh
