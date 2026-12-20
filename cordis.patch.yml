@@ -7,8 +7,8 @@
       name: dsh-fast-remote-ssh
       config:
         # Data directory for SQLite, credentials and settings.
-        # Default: $DSH_HOME/remote-ssh
-        # dataDir: ~/.dsh/remote-ssh
+        # Default: $DSH_HOME/fast-remote-ssh
+        # dataDir: ~/.dsh/fast-remote-ssh
         # Management API port on 127.0.0.1 (default: an automatically picked free port).
         # adminPort: 19921
         # Native tool registration: "native" (or legacy "patch") registers the

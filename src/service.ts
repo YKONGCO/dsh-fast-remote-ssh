@@ -49,7 +49,7 @@ function platformFolder(): string {
 
 export function resolveBinary(config: RemoteSshConfig): string {
   if (config.binaryPath) return config.binaryPath;
-  const name = process.platform === "win32" ? "dsh-remote-ssh-core.exe" : "dsh-remote-ssh-core";
+  const name = process.platform === "win32" ? "dsh-fast-remote-ssh-core.exe" : "dsh-fast-remote-ssh-core";
   const candidates = [
     join(PACKAGE_ROOT, "bin", platformFolder(), name),
     join(PACKAGE_ROOT, "bin", name),
@@ -133,7 +133,7 @@ export class RemoteSshService extends TypertRemoteService {
   private async spawnBackend(): Promise<void> {
     const binary = resolveBinary(this.config);
     const dataDir =
-      this.config.dataDir ?? join(process.env.DSH_HOME ?? join(homedir(), ".dsh"), "remote-ssh");
+      this.config.dataDir ?? join(process.env.DSH_HOME ?? join(homedir(), ".dsh"), "fast-remote-ssh");
     mkdirSync(dataDir, { recursive: true });
     const port = this.config.adminPort ?? (await freePort());
     this.token = randomBytes(32).toString("hex");

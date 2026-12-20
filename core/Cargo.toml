@@ -1,12 +1,12 @@
 [package]
-name = "dsh-remote-ssh-core"
+name = "dsh-fast-remote-ssh-core"
 version = "0.1.0"
 license = "MIT"
 description = "Permission-controlled remote server access for AI agents over MCP and SSH, hosted by DeepSeek Harness"
 edition = "2021"
 
 [lib]
-name = "dsh_remote_ssh_core"
+name = "dsh_fast_remote_ssh_core"
 crate-type = ["rlib"]
 
 [dependencies]
@@ -36,7 +36,7 @@ tempfile = "3"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "system-proxy"] }
 
 [[bin]]
-name = "dsh-remote-ssh-core"
+name = "dsh-fast-remote-ssh-core"
 path = "src/bin/core.rs"
 
 [profile.release]

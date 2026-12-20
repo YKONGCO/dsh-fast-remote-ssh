@@ -1,4 +1,4 @@
-use dsh_remote_ssh_core::{admin, mcp, state::AppState};
+use dsh_fast_remote_ssh_core::{admin, mcp, state::AppState};
 use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
@@ -29,7 +29,7 @@ async fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
     let dir = args.next().ok_or_else(|| {
         anyhow::anyhow!(
-            "Usage: dsh-remote-ssh-core <data-directory> [admin-port] [admin-host]"
+            "Usage: dsh-fast-remote-ssh-core <data-directory> [admin-port] [admin-host]"
         )
     })?;
     let admin_port: u16 = args.next().unwrap_or_else(|| "19921".into()).parse()?;

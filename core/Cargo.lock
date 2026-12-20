@@ -367,7 +367,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dsh-remote-ssh-core"
+name = "dsh-fast-remote-ssh-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",

@@ -27,16 +27,16 @@ jobs:
         with:
           workspaces: core
       - name: Build backend
-        run: cargo build --release --manifest-path core/Cargo.toml --bin dsh-remote-ssh-core
+        run: cargo build --release --manifest-path core/Cargo.toml --bin dsh-fast-remote-ssh-core
       - name: Collect binary
         shell: bash
         run: |
           set -euo pipefail
           target="${{ runner.os }}"
           case "$target" in
-            Windows) folder="win32-x64"; name="dsh-remote-ssh-core.exe" ;;
-            macOS)   arch="$(uname -m)"; [ "$arch" = "arm64" ] && folder="darwin-arm64" || folder="darwin-x64"; name="dsh-remote-ssh-core" ;;
-            Linux)   folder="linux-x64"; name="dsh-remote-ssh-core" ;;
+            Windows) folder="win32-x64"; name="dsh-fast-remote-ssh-core.exe" ;;
+            macOS)   arch="$(uname -m)"; [ "$arch" = "arm64" ] && folder="darwin-arm64" || folder="darwin-x64"; name="dsh-fast-remote-ssh-core" ;;
+            Linux)   folder="linux-x64"; name="dsh-fast-remote-ssh-core" ;;
           esac
           mkdir -p "bin/$folder"
           cp "core/target/release/$name" "bin/$folder/$name"
@@ -119,9 +119,9 @@ jobs:
 
             # Raw binary asset used by scripts/prepare.mjs for `github:` installs.
             if [[ "$bin" == *.exe ]]; then
-              raw="$out/dsh-remote-ssh-core-$version-$plat.exe"
+              raw="$out/dsh-fast-remote-ssh-core-$version-$plat.exe"
             else
-              raw="$out/dsh-remote-ssh-core-$version-$plat"
+              raw="$out/dsh-fast-remote-ssh-core-$version-$plat"
             fi
             cp "$bin" "$raw"
 
@@ -132,7 +132,7 @@ jobs:
             # Zip archive mirroring the unpacked plugin directory.
             (cd "$out" && zip -qr "dsh-fast-remote-ssh-$version-$plat.zip" "dsh-fast-remote-ssh-$version-$plat")
             echo "built bundle for $plat"
-          done < <(find artifacts -type f \( -name dsh-remote-ssh-core -o -name dsh-remote-ssh-core.exe \))
+          done < <(find artifacts -type f \( -name dsh-fast-remote-ssh-core -o -name dsh-fast-remote-ssh-core.exe \))
 
           if [ "$found" -ne 1 ]; then
             echo "no backend binaries found" >&2
@@ -147,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           assets=()
-          while IFS= read -r file; do assets+=("$file"); done < <(find release-assets -maxdepth 1 -type f \( -name '*.tgz' -o -name '*.zip' -o -name 'dsh-remote-ssh-core-*' \) | sort)
+          while IFS= read -r file; do assets+=("$file"); done < <(find release-assets -maxdepth 1 -type f \( -name '*.tgz' -o -name '*.zip' -o -name 'dsh-fast-remote-ssh-core-*' \) | sort)
           version="${GITHUB_REF_NAME#v}"
           notes="release-notes.md"
           {
@@ -164,7 +164,7 @@ jobs:
             echo "### 附件说明"
             echo
             echo "- \`dsh-fast-remote-ssh-${version}-<平台>.tgz\` / \`.zip\`：完整插件包，已内置对应平台预编译后端"
-            echo "- \`dsh-remote-ssh-core-${version}-<平台>\`：独立后端可执行文件"
+            echo "- \`dsh-fast-remote-ssh-core-${version}-<平台>\`：独立后端可执行文件"
             echo
             echo "---"
             echo

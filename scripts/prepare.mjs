@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${process.platform}-${process.arch}`;
 const ext = process.platform === "win32" ? ".exe" : "";
-const name = `dsh-remote-ssh-core${ext}`;
+const name = `dsh-fast-remote-ssh-core${ext}`;
 const target = join(root, "bin", folder, name);
 
 if (existsSync(target)) {
@@ -24,8 +24,8 @@ if (existsSync(target)) {
 /** Fetch the prebuilt binary attached to the matching GitHub release. */
 async function downloadPrebuilt() {
   const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const asset = `dsh-remote-ssh-core-${version}-${folder}${ext}`;
-  const url = `https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v${version}/${asset}`;
+  const asset = `dsh-fast-remote-ssh-core-${version}-${folder}${ext}`;
+  const url = `https://github.com/YKONGCO/dsh-fast-remote-ssh/releases/download/v${version}/${asset}`;
   const response = await fetch(url, { redirect: "follow" });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} for ${url}`);
@@ -60,7 +60,7 @@ if (cargo.status !== 0) {
 try {
   execFileSync(
     process.platform === "win32" ? "cargo.exe" : "cargo",
-    ["build", "--release", "--manifest-path", "core/Cargo.toml", "--bin", "dsh-remote-ssh-core"],
+    ["build", "--release", "--manifest-path", "core/Cargo.toml", "--bin", "dsh-fast-remote-ssh-core"],
     { cwd: root, stdio: "inherit" },
   );
   const built = join(root, "core", "target", "release", name);
