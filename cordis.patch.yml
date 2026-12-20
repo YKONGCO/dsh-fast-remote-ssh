@@ -1,10 +1,10 @@
-# dsh-remote-ssh bundle patch: mounts the plugin host row. `name` is the
+# dsh-fast-remote-ssh bundle patch: mounts the plugin host row. `name` is the
 # package name, resolved through the profile's node_modules. The row starts
 # the Rust backend process, serves the management API over Typert RPC and
 # registers the backend tool set directly on the host's `ctx.tools`.
 - insert:
-    - id: dsh-remote-ssh
-      name: dsh-remote-ssh
+    - id: fast-remote-ssh
+      name: dsh-fast-remote-ssh
       config:
         # Data directory for SQLite, credentials and settings.
         # Default: $DSH_HOME/remote-ssh

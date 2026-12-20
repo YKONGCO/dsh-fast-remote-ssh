@@ -1,12 +1,13 @@
 <div align="center">
-  <img src="assets/icon.svg" width="88" height="88" alt="Remote SSH" />
-  <h1>dsh-remote-ssh</h1>
-  <p>为 DeepSeek Harness 打造的远程服务器访问插件：原生 Agent 工具 + 完整操作工作台。</p>
+  <img src="assets/icon.svg" width="88" height="88" alt="Fast Remote SSH" />
+  <h1>Fast Remote SSH</h1>
+  <p>高性能远程 SSH · Fast, lightweight, Rust-powered remote SSH for DeepSeek Harness.</p>
+  <p>基于 Rust 的轻量级远程 SSH 插件，支持多服务器管理、远程命令执行、文件传输、持久化终端及端口转发。</p>
 
   <p>
-    <a href="https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml"><img src="https://github.com/YKONGCO/dsh-remote-ssh/actions/workflows/build.yml/badge.svg" alt="build" /></a>
-    <a href="https://github.com/YKONGCO/dsh-remote-ssh/releases"><img src="https://img.shields.io/github/v/release/YKONGCO/dsh-remote-ssh" alt="release" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/YKONGCO/dsh-remote-ssh" alt="license" /></a>
+    <a href="https://github.com/YKONGCO/dsh-fast-remote-ssh/actions/workflows/build.yml"><img src="https://github.com/YKONGCO/dsh-fast-remote-ssh/actions/workflows/build.yml/badge.svg" alt="build" /></a>
+    <a href="https://github.com/YKONGCO/dsh-fast-remote-ssh/releases"><img src="https://img.shields.io/github/v/release/YKONGCO/dsh-fast-remote-ssh" alt="release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/YKONGCO/dsh-fast-remote-ssh" alt="license" /></a>
   </p>
 
 </div>
@@ -21,7 +22,7 @@
 
 ## 二、功能特性
 
-![dsh-remote-ssh 功能特性](assets/features.svg)
+![Fast Remote SSH 功能特性](assets/features.svg)
 
 - **SSH 连接池与跳板机**：直连、多跳与跳板路由统一调度，支持并发限制与空闲回收。
 - **命令执行会话**：受控执行命令、命令安全检查、保留会话与可配置等待时间。
@@ -36,17 +37,17 @@
 
 ### 方式一：从 Releases 安装（推荐，无需本机编译）
 
-打开 [Releases](https://github.com/YKONGCO/dsh-remote-ssh/releases) 下载对应平台的 `.tgz`（或 `.zip`），然后执行：
+打开 [Releases](https://github.com/YKONGCO/dsh-fast-remote-ssh/releases) 下载对应平台的 `.tgz`（或 `.zip`），然后执行：
 
 ```bash
 # 直接用 Release 里的平台包地址安装（以 Windows x64 v0.4.6 为例）
-dsh plugin --profile web add https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.6/dsh-remote-ssh-0.4.6-win32-x64.tgz
+dsh plugin --profile web add https://github.com/YKONGCO/dsh-fast-remote-ssh/releases/download/v0.4.6/dsh-fast-remote-ssh-0.4.6-win32-x64.tgz
 ```
 
 也可以下载 `.zip` 解压后按本地目录安装（路径需为绝对路径）：
 
 ```bash
-dsh plugin --profile web add "C:\Users\you\Downloads\dsh-remote-ssh-0.4.6-win32-x64"
+dsh plugin --profile web add "C:\Users\you\Downloads\dsh-fast-remote-ssh-0.4.6-win32-x64"
 ```
 
 Release 提供的平台包：`win32-x64`、`darwin-arm64`、`linux-x64`。
@@ -57,7 +58,7 @@ GitHub 下载缓慢时，可在 Release 下载地址前拼接国内公共加速�
 
 ```bash
 # Windows x64 国内 CDN 加速示例
-dsh plugin --profile web add https://gh-proxy.com/https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.6/dsh-remote-ssh-0.4.6-win32-x64.tgz
+dsh plugin --profile web add https://gh-proxy.com/https://github.com/YKONGCO/dsh-fast-remote-ssh/releases/download/v0.4.6/dsh-fast-remote-ssh-0.4.6-win32-x64.tgz
 ```
 
 其他平台替换文件名中的 `win32-x64` 为 `darwin-arm64` 或 `linux-x64` 即可。该 CDN 为第三方公共镜像，仅代理下载 Release 附件；如无法访问，请改用上方的 GitHub 原始地址或自行选择可信的加速节点。
@@ -65,7 +66,7 @@ dsh plugin --profile web add https://gh-proxy.com/https://github.com/YKONGCO/dsh
 ### 方式二：从 GitHub 直接安装
 
 ```bash
-dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh#v0.4.6
+dsh plugin --profile web add github:YKONGCO/dsh-fast-remote-ssh#v0.4.6
 ```
 
 `#v0.4.6` 是版本标签，用于锁定与该 Release 对应的代码版本；升级时替换为新的版本标签即可，去掉 `#v0.4.6` 则跟随主分支最新代码。安装脚本会自动下载对应版本的预编译后端（与当前版本号匹配，如该 Release 尚未发布或网络不可达则可能需要本机具备 Rust 工具链）。
@@ -75,10 +76,10 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh#v0.4.6
 打开 DSH 的插件管理界面，在安装入口选择从 Git 地址安装，粘贴带版本标签的仓库地址并确认：
 
 ```text
-https://github.com/YKONGCO/dsh-remote-ssh#v0.4.6
+https://github.com/YKONGCO/dsh-fast-remote-ssh#v0.4.6
 ```
 
-`#v0.4.6` 同样用于锁定版本，升级时改为新版本标签即可。界面安装与命令行 `dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh#v0.4.6` 等效，会拉取对应版本的仓库并准备对应平台的预编译后端。
+`#v0.4.6` 同样用于锁定版本，升级时改为新版本标签即可。界面安装与命令行 `dsh plugin --profile web add github:YKONGCO/dsh-fast-remote-ssh#v0.4.6` 等效，会拉取对应版本的仓库并准备对应平台的预编译后端。
 
 安装完成后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起后端，无需手动启动服务。
 
@@ -86,7 +87,7 @@ https://github.com/YKONGCO/dsh-remote-ssh#v0.4.6
 
 ### 界面入口
 
-- **全局左侧栏「Remote SSH」面板**：与 Context Insights、Plugins、Automation tasks 并列在全局侧边栏列表，支持折叠为纯图标模式。
+- **全局左侧栏「高性能远程 SSH」面板**：与 Context Insights、Plugins、Automation tasks 并列在全局侧边栏列表，支持折叠为纯图标模式。
 - **全局审批浮层**：无论当前停留在会话界面还是其他面板，待审批命令都会以悬浮胶囊提示，点击即可展开审批；收起后保留数量角标。
 - **宿主侧边栏联动**：终端会话与远程文件可以停靠到 DSH 右侧侧边栏，与主面板联动使用。
 - **设置页**：配置主题、启动页、Agent 工具模式、命令等待时间、执行会话保留策略、本地上传/下载目录等。
@@ -120,7 +121,7 @@ https://github.com/YKONGCO/dsh-remote-ssh#v0.4.6
 
 ## 五、安全说明
 
-dsh-remote-ssh 作为 DSH 插件运行，会在你授权后代表 Agent 访问远程服务器，使用前请了解以下行为：
+Fast Remote SSH 作为 DSH 插件运行，会在你授权后代表 Agent 访问远程服务器，使用前请了解以下行为：
 
 - **使用 DSH 的 API 与本地服务**：插件通过 DSH 提供的插件接口注册原生工具（`ctx.tools`）并挂载界面；启用 AI 自动审批时，会调用 DSH 当前配置的模型服务（`llm`）来评估待审批命令，这意味着待审批的命令、相关上下文会被发送给该模型，并可能产生相应的模型调用量与费用。除此之外，插件不会读取或上传你的 DSH 账号凭据。
 - **本地后端进程**：插件会自动启动随包的本地后端进程，管理接口仅监听 `127.0.0.1` 并使用随机 Bearer Token 鉴权，拒绝携带 `Origin` 的浏览器请求。

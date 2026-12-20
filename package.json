@@ -1,7 +1,7 @@
 {
-  "name": "dsh-remote-ssh",
+  "name": "dsh-fast-remote-ssh",
   "version": "0.4.6",
-  "description": "Remote SSH plugin for DeepSeek Harness: permission-controlled remote server access for AI agents via native DSH tools and SSH",
+  "description": "Fast, lightweight, Rust-powered remote SSH for DeepSeek Harness.",
   "license": "MIT",
   "icon": "assets/icon.svg",
   "type": "module",

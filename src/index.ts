@@ -1,6 +1,6 @@
 import { RemoteSshService, type RemoteSshConfig } from "./service.js";
 
-export const name = "dsh-remote-ssh";
+export const name = "fast-remote-ssh";
 
 export { RemoteSshService } from "./service.js";
 export type { RemoteSshConfig, BackendStatus } from "./service.js";

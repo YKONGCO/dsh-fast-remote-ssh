@@ -61,7 +61,7 @@ if (leftovers > 0) {
   );
 }
 
-const wrapped = `window.__ModuleLoader__.load({id:"dsh-remote-ssh",factory:(require)=>{var module={exports:{}};var exports=module.exports;\n${processShim}${styleInjector}${code}\nreturn module.exports;}});\n`;
+const wrapped = `window.__ModuleLoader__.load({id:"dsh-fast-remote-ssh",factory:(require)=>{var module={exports:{}};var exports=module.exports;\n${processShim}${styleInjector}${code}\nreturn module.exports;}});\n`;
 writeFileSync(join(dist, "client.js"), wrapped, "utf8");
 rmSync(bundlePath, { force: true });
 for (const name of cssFiles) rmSync(join(dist, name), { force: true });

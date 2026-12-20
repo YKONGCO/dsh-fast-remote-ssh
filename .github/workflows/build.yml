@@ -108,7 +108,7 @@ jobs:
               *) continue ;;
             esac
             found=1
-            stage="$out/dsh-remote-ssh-$version-$plat"
+            stage="$out/dsh-fast-remote-ssh-$version-$plat"
             rm -rf "$stage"
             mkdir -p "$stage/bin/$plat"
             cp -R "$dist" "$stage/dist"
@@ -127,10 +127,10 @@ jobs:
 
             # npm tarball (installable via `dsh plugin add <path|url>.tgz`).
             tgz="$(cd "$stage" && npm pack --ignore-scripts --silent | tail -n1)"
-            mv "$stage/$tgz" "$out/dsh-remote-ssh-$version-$plat.tgz"
+            mv "$stage/$tgz" "$out/dsh-fast-remote-ssh-$version-$plat.tgz"
 
             # Zip archive mirroring the unpacked plugin directory.
-            (cd "$out" && zip -qr "dsh-remote-ssh-$version-$plat.zip" "dsh-remote-ssh-$version-$plat")
+            (cd "$out" && zip -qr "dsh-fast-remote-ssh-$version-$plat.zip" "dsh-fast-remote-ssh-$version-$plat")
             echo "built bundle for $plat"
           done < <(find artifacts -type f \( -name dsh-remote-ssh-core -o -name dsh-remote-ssh-core.exe \))
 
@@ -151,19 +151,19 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           notes="release-notes.md"
           {
-            echo "为 DeepSeek Harness 打造的 Remote SSH 插件：原生 Agent 工具 + 完整操作工作台。"
+            echo "基于 Rust 的轻量级远程 SSH 插件，支持多服务器管理、远程命令执行、文件传输、持久化终端及端口转发。"
             echo
             echo "### 安装"
             echo
             echo '```bash'
-            echo "dsh plugin --profile web add https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/dsh-remote-ssh-${version}-win32-x64.tgz"
+            echo "dsh plugin --profile web add https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/dsh-fast-remote-ssh-${version}-win32-x64.tgz"
             echo '```'
             echo
             echo "支持平台：\`win32-x64\`、\`darwin-arm64\`、\`linux-x64\`，将命令中的 \`win32-x64\` 替换为当前平台即可。"
             echo
             echo "### 附件说明"
             echo
-            echo "- \`dsh-remote-ssh-${version}-<平台>.tgz\` / \`.zip\`：完整插件包，已内置对应平台预编译后端"
+            echo "- \`dsh-fast-remote-ssh-${version}-<平台>.tgz\` / \`.zip\`：完整插件包，已内置对应平台预编译后端"
             echo "- \`dsh-remote-ssh-core-${version}-<平台>\`：独立后端可执行文件"
             echo
             echo "---"
@@ -174,5 +174,5 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file "$notes"
           else
-            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --title "dsh-remote-ssh ${GITHUB_REF_NAME}" --notes-file "$notes"
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --title "Fast Remote SSH ${GITHUB_REF_NAME}" --notes-file "$notes"
           fi

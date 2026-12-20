@@ -825,7 +825,7 @@ function strictCodec(typeSymbol, schema) {
   };
 }
 var CALL_DESCRIPTOR = Object.freeze({
-  id: "dsh-remote-ssh#remoteSsh/call",
+  id: "dsh-fast-remote-ssh#remoteSsh/call",
   service: "remoteSsh",
   namespace: "remoteSsh",
   method: "call",
@@ -835,26 +835,26 @@ var CALL_DESCRIPTOR = Object.freeze({
       name: "command",
       wire: "command",
       source: "json",
-      codec: strictCodec("dsh-remote-ssh/types#Command", z.string())
+      codec: strictCodec("dsh-fast-remote-ssh/types#Command", z.string())
     }),
     Object.freeze({
       name: "argsJson",
       wire: "argsJson",
       source: "json",
-      codec: strictCodec("dsh-remote-ssh/types#ArgsJson", z.string())
+      codec: strictCodec("dsh-fast-remote-ssh/types#ArgsJson", z.string())
     })
   ]),
-  result: strictCodec("dsh-remote-ssh/types#CallResult", z.string()),
+  result: strictCodec("dsh-fast-remote-ssh/types#CallResult", z.string()),
   sourceLocation: Object.freeze({ file: "src/wire.ts", line: 1, column: 1 })
 });
 var STATUS_DESCRIPTOR = Object.freeze({
-  id: "dsh-remote-ssh#remoteSsh/status",
+  id: "dsh-fast-remote-ssh#remoteSsh/status",
   service: "remoteSsh",
   namespace: "remoteSsh",
   method: "status",
   invocation: Object.freeze({ kind: "direct" }),
   parameters: Object.freeze([]),
-  result: strictCodec("dsh-remote-ssh/types#StatusJson", z.string()),
+  result: strictCodec("dsh-fast-remote-ssh/types#StatusJson", z.string()),
   sourceLocation: Object.freeze({ file: "src/wire.ts", line: 1, column: 1 })
 });
 var REMOTE_SSH_INVOCATIONS = Object.freeze([
@@ -864,7 +864,7 @@ var REMOTE_SSH_INVOCATIONS = Object.freeze([
 
 // src/typert.host.ts
 var TYPERT = Object.freeze({
-  package: "dsh-remote-ssh",
+  package: "dsh-fast-remote-ssh",
   face: "host",
   schemas: Object.freeze([]),
   invocations: REMOTE_SSH_INVOCATIONS,
@@ -876,7 +876,7 @@ var TYPERT = Object.freeze({
 });
 
 // src/index.ts
-var name = "dsh-remote-ssh";
+var name = "fast-remote-ssh";
 async function apply(ctx, config = {}) {
   await ctx.plugin(RemoteSshService, config);
   if (ctx.fiber?.uid === null) return;

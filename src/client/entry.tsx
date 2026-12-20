@@ -15,7 +15,7 @@ import { registerRemoteSidebarOpener } from "./sidebar-intent";
 import { useHostTheme } from "./portal";
 import { setHostDirectoryPicker } from "./path-prompt";
 
-export const name = "dsh-remote-ssh";
+export const name = "fast-remote-ssh";
 export const inject = ["slots", "remote", "locale"];
 
 const NS = "settings.remoteSsh";
@@ -24,15 +24,15 @@ const APPROVAL_OVERLAY_ID = "remote-ssh-approval";
 
 const dictionaries = {
   zh: {
-    tab: "Remote SSH",
-    section: "Remote SSH",
-    panel: "Remote SSH",
+    tab: "高性能远程 SSH",
+    section: "高性能远程 SSH",
+    panel: "高性能远程 SSH",
     approval: "命令审批",
   },
   en: {
-    tab: "Remote SSH",
-    section: "Remote SSH",
-    panel: "Remote SSH",
+    tab: "Fast Remote SSH",
+    section: "Fast Remote SSH",
+    panel: "Fast Remote SSH",
     approval: "Command approval",
   },
 };
@@ -204,7 +204,7 @@ export async function apply(ctx: any): Promise<void> {
     "dsh-remote-ssh: dictionaries",
   );
   await ctx.remote.$mount({
-    package: "dsh-remote-ssh",
+    package: "dsh-fast-remote-ssh",
     descriptors: REMOTE_SSH_INVOCATIONS,
   });
 
