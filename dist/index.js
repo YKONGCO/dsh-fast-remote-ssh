@@ -268,7 +268,7 @@ var AiBridgeServer = class {
     const stream = llm.stream({
       provider: selection.provider,
       model: selection.model,
-      ...selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {},
+      reasoningEffort: "off",
       messages: toDshMessages(request.messages),
       temperature: request.temperature,
       maxTokens: request.max_tokens,
@@ -329,6 +329,83 @@ var AiBridgeServer = class {
       return value.filter((part) => part && typeof part === "object" && part.type === "text").map((part) => String(part.text ?? "")).join("");
     }
     return "";
+  }
+  /** Keep only the first balanced JSON object, dropping fences, thinking tags and trailing text. */
+  firstJsonObject(content) {
+    const text = content.replace(/<think[\s\S]*?<\/think>/gi, "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+    const start = text.indexOf("{");
+    if (start < 0) return null;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) return text.slice(start, i + 1);
+      }
+    }
+    return null;
+  }
+  parseJsonObject(content) {
+    const candidate = this.firstJsonObject(content);
+    if (!candidate) return null;
+    try {
+      JSON.parse(candidate);
+      return candidate;
+    } catch {
+      return null;
+    }
+  }
+  /**
+   * Non-stream completion used by the approval gate. DeepSeek JSON Mode guidance:
+   * the prompt already contains the "JSON" keyword and an example object (the
+   * backend SYSTEM_PROMPT does), so the model is steered to emit JSON only.
+   * DSH's provider-neutral llm.stream has no response_format option, so the
+   * bridge enforces the contract instead: extract the first balanced object,
+   * retry once with a larger token budget if the reply was blank/truncated, and
+   * fail with a clear error instead of handing garbage to the backend.
+   */
+  async completeJson(selection, request) {
+    let attempt = 0;
+    let content = "";
+    let maxTokens = request.max_tokens ?? 512;
+    while (attempt < 2) {
+      const messages = attempt === 0 ? request.messages : [
+        ...request.messages,
+        {
+          role: "user",
+          content: 'Your previous reply was not a single valid JSON object. Reply with only that JSON object, for example {"decision":"approve","reason":"..."}, with no markdown fences or extra text.'
+        }
+      ];
+      content = "";
+      for await (const piece of this.callModel(selection, {
+        ...request,
+        messages,
+        max_tokens: maxTokens
+      })) {
+        content += piece.text;
+      }
+      const candidate = this.parseJsonObject(content);
+      if (candidate) return candidate;
+      attempt++;
+      maxTokens = Math.min(4096, Math.max(maxTokens * 2, 1024));
+    }
+    throw new Error(
+      content.trim().length === 0 ? "\u6A21\u578B\u8FD4\u56DE\u4E86\u7A7A\u5185\u5BB9\uFF08JSON \u8F93\u51FA\u53EF\u80FD\u88AB\u4E22\u5F03\uFF09\uFF0C\u8BF7\u91CD\u8BD5" : "\u6A21\u578B\u672A\u8FD4\u56DE\u6709\u6548\u7684 JSON \u5BF9\u8C61"
+    );
   }
   async handle(request, response) {
     try {
@@ -400,10 +477,7 @@ var AiBridgeServer = class {
         response.end("data: [DONE]\n\n");
         return;
       }
-      let content = "";
-      for await (const piece of this.callModel(selection, chatRequest)) {
-        content += piece.text;
-      }
+      const content = await this.completeJson(selection, chatRequest);
       sendJson(response, 200, {
         id: completionId,
         object: "chat.completion",

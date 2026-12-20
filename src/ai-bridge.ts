@@ -240,10 +240,12 @@ export class AiBridgeServer {
     const llm = this.llm();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 300_000);
+    // 审批是短分类任务，关闭思考：DSH 里 reasoningEffort "off" 就是 OpenAI
+    // 的 thinking:{type:"disabled"}，让模型直接给出决策 JSON，不再裹思考文本。
     const stream = llm.stream({
       provider: selection.provider,
       model: selection.model,
-      ...(selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {}),
+      reasoningEffort: "off",
       messages: toDshMessages(request.messages),
       temperature: request.temperature,
       maxTokens: request.max_tokens,
@@ -308,6 +310,99 @@ export class AiBridgeServer {
         .join("");
     }
     return "";
+  }
+
+  /** Keep only the first balanced JSON object, dropping fences, thinking tags and trailing text. */
+  private firstJsonObject(content: string): string | null {
+    const text = content
+      .replace(/<think[\s\S]*?<\/think>/gi, "")
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim();
+    const start = text.indexOf("{");
+    if (start < 0) return null;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) return text.slice(start, i + 1);
+      }
+    }
+    return null;
+  }
+
+  private parseJsonObject(content: string): string | null {
+    const candidate = this.firstJsonObject(content);
+    if (!candidate) return null;
+    try {
+      JSON.parse(candidate);
+      return candidate;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Non-stream completion used by the approval gate. DeepSeek JSON Mode guidance:
+   * the prompt already contains the "JSON" keyword and an example object (the
+   * backend SYSTEM_PROMPT does), so the model is steered to emit JSON only.
+   * DSH's provider-neutral llm.stream has no response_format option, so the
+   * bridge enforces the contract instead: extract the first balanced object,
+   * retry once with a larger token budget if the reply was blank/truncated, and
+   * fail with a clear error instead of handing garbage to the backend.
+   */
+  private async completeJson(
+    selection: ModelSelection,
+    request: ChatRequest,
+  ): Promise<string> {
+    let attempt = 0;
+    let content = "";
+    let maxTokens = request.max_tokens ?? 512;
+    while (attempt < 2) {
+      const messages =
+        attempt === 0
+          ? request.messages
+          : [
+              ...request.messages,
+              {
+                role: "user" as const,
+                content:
+                  'Your previous reply was not a single valid JSON object. Reply with only that JSON object, for example {"decision":"approve","reason":"..."}, with no markdown fences or extra text.',
+              },
+            ];
+      content = "";
+      for await (const piece of this.callModel(selection, {
+        ...request,
+        messages,
+        max_tokens: maxTokens,
+      })) {
+        content += piece.text;
+      }
+      const candidate = this.parseJsonObject(content);
+      if (candidate) return candidate;
+      attempt++;
+      maxTokens = Math.min(4096, Math.max(maxTokens * 2, 1024));
+    }
+    throw new Error(
+      content.trim().length === 0
+        ? "模型返回了空内容（JSON 输出可能被丢弃），请重试"
+        : "模型未返回有效的 JSON 对象",
+    );
   }
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -384,10 +479,9 @@ export class AiBridgeServer {
         return;
       }
 
-      let content = "";
-      for await (const piece of this.callModel(selection, chatRequest)) {
-        content += piece.text;
-      }
+      // 后端 parse_decision 只接受单个 JSON 对象；这里按 DeepSeek JSON 模式
+      // 的兜底思路做提取、校验与一次重试，避免围栏/截断/空内容让审批误失败。
+      const content = await this.completeJson(selection, chatRequest);
       sendJson(response, 200, {
         id: completionId,
         object: "chat.completion",
