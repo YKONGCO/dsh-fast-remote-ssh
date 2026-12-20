@@ -11,16 +11,7 @@
 
 </div>
 
-**dsh-remote-ssh** 把受权限管控的远程 SSH 能力带进 DeepSeek Harness：Agent 通过直接注册在宿主上的原生工具管理多台服务器，用户则在全局侧边栏面板、全局审批浮层、交互式终端与设置页中完成日常运维。
-
-## 架构
-
-![dsh-remote-ssh 架构](assets/architecture.svg)
-
-- **原生 Agent 工具**：后端工具集以 `remote_ssh_*` 名称直接注册到宿主 `ctx.tools`，由插件宿主负责桥接与生命周期管理，无需额外配置客户端。
-- **Typert RPC 工作台**：React 界面通过 Typert Remote 调用插件宿主，由宿主转发到本地 Rust 后端。
-- **Rust Core**：负责 SSH 连接池与跳板机、命令执行、文件管理与传输、交互式终端、端口转发、审批校验、SQLite 存储与操作审计。
-- **本地安全边界**：管理 API 仅监听 `127.0.0.1`，强制 Bearer Token 鉴权，并拒绝携带 `Origin` 的浏览器请求。
+**dsh-remote-ssh** 把受权限管控的远程 SSH 能力带进 DeepSeek Harness：Agent 通过原生工具管理多台服务器，用户则在全局侧边栏面板、全局审批浮层、交互式终端与设置页中完成日常运维。
 
 ## 功能特性
 
@@ -42,17 +33,28 @@
 打开 [Releases](https://github.com/YKONGCO/dsh-remote-ssh/releases) 下载对应平台的 `.tgz`（或 `.zip`），然后执行：
 
 ```bash
-# 直接用 Release 里的平台包地址安装（以 Windows x64 v0.4.5 为例）
-dsh plugin --profile web add https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.5/dsh-remote-ssh-0.4.5-win32-x64.tgz
+# 直接用 Release 里的平台包地址安装（以 Windows x64 v0.4.6 为例）
+dsh plugin --profile web add https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.6/dsh-remote-ssh-0.4.6-win32-x64.tgz
 ```
 
 也可以下载 `.zip` 解压后按本地目录安装（路径需为绝对路径）：
 
 ```bash
-dsh plugin --profile web add "C:\Users\you\Downloads\dsh-remote-ssh-0.4.5-win32-x64"
+dsh plugin --profile web add "C:\Users\you\Downloads\dsh-remote-ssh-0.4.6-win32-x64"
 ```
 
-Release 提供的平台包：`win32-x64`、`darwin-arm64`、`linux-x64`（其他平台可按下文自行编译后端）。
+Release 提供的平台包：`win32-x64`、`darwin-arm64`、`linux-x64`。
+
+#### 国内 CDN 加速
+
+GitHub 下载缓慢时，可在 Release 下载地址前拼接国内公共加速节点：
+
+```bash
+# Windows x64 国内 CDN 加速示例
+dsh plugin --profile web add https://gh-proxy.com/https://github.com/YKONGCO/dsh-remote-ssh/releases/download/v0.4.6/dsh-remote-ssh-0.4.6-win32-x64.tgz
+```
+
+其他平台替换文件名中的 `win32-x64` 为 `darwin-arm64` 或 `linux-x64` 即可。该 CDN 为第三方公共镜像，仅代理下载 Release 附件；如无法访问，请改用上方的 GitHub 原始地址或自行选择可信的加速节点。
 
 ### 方式二：从 GitHub 直接安装
 
@@ -60,16 +62,9 @@ Release 提供的平台包：`win32-x64`、`darwin-arm64`、`linux-x64`（其他
 dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 ```
 
-安装时 `prepare` 脚本会自动从对应版本的 Release 下载本机平台后端；若下载失败且本机装有 Rust 工具链，则回退到现场编译。
+安装脚本会自动下载对应版本的预编译后端（与当前版本号匹配，如该 Release 尚未发布或网络不可达则可能需要本机具备 Rust 工具链）。
 
-### 方式三：克隆仓库本地安装
-
-```bash
-git clone https://github.com/YKONGCO/dsh-remote-ssh.git
-dsh plugin --profile web add "$(pwd)/dsh-remote-ssh"
-```
-
-安装后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起 Rust 后端，无需手动启动服务。
+安装完成后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起后端，无需手动启动服务。
 
 ## 使用
 
@@ -82,7 +77,7 @@ dsh plugin --profile web add "$(pwd)/dsh-remote-ssh"
 
 ### Agent 工具
 
-所有后端能力都注册为 `remote_ssh_<tool>` 形式的原生工具，例如：
+所有后端能力都以 `remote_ssh_<tool>` 形式的原生工具注册到 DSH，例如：
 
 | 工具 | 说明 |
 | --- | --- |
@@ -99,7 +94,7 @@ dsh plugin --profile web add "$(pwd)/dsh-remote-ssh"
 
 工具的可用范围取决于服务器权限、命令策略与当前工具模式；设置页中可切换标准/简洁模式以减少上下文开销。
 
-### 审批与安全
+### 审批与保护
 
 - **服务器权限**：按服务器配置 Agent 访问权限，以及命令、文件、上传下载、终端、端口转发等操作权限，支持只读模式。
 - **命令检查**：执行前进行 Shell 解析与命令策略校验。
@@ -107,63 +102,27 @@ dsh plugin --profile web add "$(pwd)/dsh-remote-ssh"
 - **凭据保护**：API Key 等敏感信息保存在系统凭据库中。
 - **完整审计**：每次工具调用都会记录来源（Agent / 手动）、参数、结果与耗时，并可在「操作记录」页面筛选、查看详情与导出。
 
+## 安全说明
+
+dsh-remote-ssh 作为 DSH 插件运行，会在你授权后代表 Agent 访问远程服务器，使用前请了解以下行为：
+
+- **使用 DSH 的 API 与本地服务**：插件通过 DSH 提供的插件接口注册原生工具（`ctx.tools`）并挂载界面；启用 AI 自动审批时，会调用 DSH 当前配置的模型服务（`llm`）来评估待审批命令，这意味着待审批的命令、相关上下文会被发送给该模型，并可能产生相应的模型调用量与费用。除此之外，插件不会读取或上传你的 DSH 账号凭据。
+- **本地后端进程**：插件会自动启动随包的本地后端进程，管理接口仅监听 `127.0.0.1` 并使用随机 Bearer Token 鉴权，拒绝携带 `Origin` 的浏览器请求。
+- **本地数据**：设置、审计记录等保存在 `$DSH_HOME/remote-ssh` 目录；SSH 密码、密钥口令及自定义 API Key 等敏感信息保存在系统凭据库。
+- **远程操作风险**：AI 生成的命令或文件修改可能存在错误或破坏性。请按服务器配置最小必要权限，保持命令策略与审批开启，对生产环境谨慎授予写权限或关闭审批。
+- **兼容性**：插件依赖 DSH 的插件与模型 API，DSH 升级后可能出现不兼容，请使用与当前插件版本匹配的 DSH。
+- **下载来源**：请只从本仓库的 GitHub Releases 或可信的加速节点获取安装包。README 中提到的国内 CDN 为第三方公共代理，仅用于加速下载，安装包内容仍来自本仓库的 Release。
+
 ## 配置
 
-插件在 `cordis.patch.yml` 中挂载，支持以下配置项：
+插件在 `cordis.patch.yml` 中挂载，一般无需修改，可用配置项如下：
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
 | `dataDir` | `$DSH_HOME/remote-ssh` | SQLite、凭据与设置的数据目录 |
 | `binaryPath` | 自动探测 `bin/` | 后端可执行文件路径 |
-| `adminPort` | 自动分配空闲端口 | 本机管理 API 端口（仅 `127.0.0.1`） |
-| `mcpRegistration` | `native` | `native` 通过 `ctx.tools` 注册原生工具；`off` 关闭工具注册 |
-
-## 目录结构
-
-```text
-core/                     # Rust 后端（SSH、审批、审计、SQLite、管理 API）
-  src/admin.rs            # Axum 管理 API 与工具桥接
-  src/mcp/mod.rs          # 工具定义与执行入口
-  src/bin/core.rs         # 后端可执行文件入口
-src/
-  index.ts                # DSH 插件入口：挂载服务并绑定 ctx.tools
-  service.ts              # 后端进程生命周期、管理 API 代理、原生工具注册
-  host-tools.ts           # 后端工具元数据 → DSH ToolDefinition 适配
-  wire.ts / typert.host.ts# Typert 调用描述符与宿主 manifest
-  client/                 # React 前端（工作台、审批、终端、文件、设置）
-assets/                   # 图标与 README 功能架构 SVG
-bin/<platform>-<arch>/    # 各平台预编译后端可执行文件
-scripts/build.mjs         # 构建 dist/index.js、dist/typert.js、dist/client.js
-```
-
-## 开发与构建
-
-需要 Node.js `^22.19.0 || >=24.9.0` 与 Rust stable。
-
-```bash
-npm install
-npm run typecheck
-npm test
-npm run build
-```
-
-构建 Rust 后端：
-
-```bash
-cargo build --release --manifest-path core/Cargo.toml --bin dsh-remote-ssh-core
-```
-
-将可执行文件放到 `bin/<platform>-<arch>/`（支持 `win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64`）。仓库已提交构建好的 `dist/`，从 GitHub 安装时无需再构建前端。
-
-### 发布新版本
-
-推送 `v*` 标签即可触发完整发布流程：GitHub Actions 会为 Windows、macOS、Linux 构建后端，组装各平台的 `.tgz` / `.zip` 插件包与独立后端二进制，并自动上传到对应的 GitHub Release：
-
-```bash
-npm version patch --no-git-tag-version
-git add -A && git commit -m "chore: release"
-git tag v0.4.5 && git push origin main v0.4.5
-```
+| `adminPort` | 自动分配空闲端口 | 本机管理接口端口（仅 `127.0.0.1`） |
+| `mcpRegistration` | `native` | 原生工具注册模式；设为 `off` 可关闭 Agent 工具注册 |
 
 ## 许可证
 
