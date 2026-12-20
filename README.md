@@ -65,20 +65,20 @@ dsh plugin --profile web add https://gh-proxy.com/https://github.com/YKONGCO/dsh
 ### 方式二：从 GitHub 直接安装
 
 ```bash
-dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
+dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh#v0.4.6
 ```
 
-安装脚本会自动下载对应版本的预编译后端（与当前版本号匹配，如该 Release 尚未发布或网络不可达则可能需要本机具备 Rust 工具链）。
+`#v0.4.6` 是版本标签，用于锁定与该 Release 对应的代码版本；升级时替换为新的版本标签即可，去掉 `#v0.4.6` 则跟随主分支最新代码。安装脚本会自动下载对应版本的预编译后端（与当前版本号匹配，如该 Release 尚未发布或网络不可达则可能需要本机具备 Rust 工具链）。
 
 ### 方式三：在 DSH 界面中填入 Git 地址
 
-打开 DSH 的插件管理界面，在安装入口选择从 Git 地址安装，粘贴仓库地址并确认：
+打开 DSH 的插件管理界面，在安装入口选择从 Git 地址安装，粘贴带版本标签的仓库地址并确认：
 
 ```text
-https://github.com/YKONGCO/dsh-remote-ssh
+https://github.com/YKONGCO/dsh-remote-ssh#v0.4.6
 ```
 
-界面安装与命令行 `dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh` 等效，会拉取仓库并准备对应平台的预编译后端。
+`#v0.4.6` 同样用于锁定版本，升级时改为新版本标签即可。界面安装与命令行 `dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh#v0.4.6` 等效，会拉取对应版本的仓库并准备对应平台的预编译后端。
 
 安装完成后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起后端，无需手动启动服务。
 
