@@ -2,9 +2,9 @@ import { createRequire as __cr } from 'node:module';const require = __cr(import.
 
 // src/service.ts
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { randomBytes as randomBytes2 } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
+import { createServer as createServer2 } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,6 +86,349 @@ function createHostTool(bridge, spec) {
   };
 }
 
+// src/ai-bridge.ts
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+
+// src/bridge-constants.ts
+var AI_BRIDGE_PORT = 38765;
+var AI_BRIDGE_BASE_URL = `http://127.0.0.1:${AI_BRIDGE_PORT}/v1`;
+
+// src/ai-bridge.ts
+var MAX_BODY_BYTES = 64 * 1024;
+var HttpError = class extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+};
+function sendJson(response, status, payload) {
+  const body = JSON.stringify(payload);
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "content-length": Buffer.byteLength(body)
+  });
+  response.end(body);
+}
+function sendOpenAiError(response, status, message) {
+  sendJson(response, status, {
+    error: { message, type: "invalid_request_error", code: null }
+  });
+}
+function readBody(request) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    request.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        reject(new HttpError(413, "\u8BF7\u6C42\u4F53\u8FC7\u5927"));
+        request.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    request.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    request.on("error", reject);
+  });
+}
+function parseRequest(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new HttpError(400, "\u8BF7\u6C42\u4F53\u5FC5\u987B\u662F JSON \u5BF9\u8C61");
+  }
+  const body = value;
+  if (!Array.isArray(body.messages) || body.messages.length === 0) {
+    throw new HttpError(400, "messages \u5FC5\u987B\u662F\u975E\u7A7A\u6570\u7EC4");
+  }
+  const messages = [];
+  for (const raw of body.messages) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new HttpError(400, "\u6BCF\u6761\u6D88\u606F\u5FC5\u987B\u662F\u5BF9\u8C61");
+    }
+    const message = raw;
+    if (typeof message.role !== "string") {
+      throw new HttpError(400, "\u6D88\u606F\u7F3A\u5C11 role");
+    }
+    let content;
+    if (typeof message.content === "string" || message.content === null) {
+      content = message.content;
+    } else if (Array.isArray(message.content)) {
+      content = message.content.map((part) => {
+        if (!part || typeof part !== "object" || Array.isArray(part)) {
+          throw new HttpError(400, "\u6D88\u606F content \u5206\u7247\u65E0\u6548");
+        }
+        const record = part;
+        if (typeof record.type !== "string") {
+          throw new HttpError(400, "\u6D88\u606F content \u5206\u7247\u7F3A\u5C11 type");
+        }
+        return {
+          type: record.type,
+          ...typeof record.text === "string" ? { text: record.text } : {}
+        };
+      });
+    } else {
+      throw new HttpError(400, "\u6D88\u606F content \u7C7B\u578B\u65E0\u6548");
+    }
+    messages.push({ role: message.role, content });
+  }
+  const temperature = typeof body.temperature === "number" && Number.isFinite(body.temperature) ? Math.min(2, Math.max(0, body.temperature)) : 0;
+  const maxTokens = typeof body.max_tokens === "number" && Number.isFinite(body.max_tokens) ? Math.min(32e4, Math.max(1, Math.floor(body.max_tokens))) : 512;
+  return { ...body, messages, temperature, max_tokens: maxTokens, stream: body.stream === true };
+}
+function toDshMessages(messages) {
+  return messages.map((message) => {
+    let text = "";
+    if (typeof message.content === "string") {
+      text = message.content;
+    } else if (Array.isArray(message.content)) {
+      text = message.content.filter((part) => part.type === "text" && typeof part.text === "string").map((part) => part.text ?? "").join("");
+    }
+    return { role: message.role, content: [{ type: "text", text }] };
+  });
+}
+var AiBridgeServer = class {
+  constructor(ctx) {
+    this.ctx = ctx;
+  }
+  server = null;
+  async start() {
+    if (this.server) {
+      return { url: `http://127.0.0.1:${AI_BRIDGE_PORT}/v1` };
+    }
+    const server = createServer((request, response) => {
+      void this.handle(request, response).catch((error) => {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!response.headersSent) sendOpenAiError(response, 500, message);
+      });
+    });
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(AI_BRIDGE_PORT, "127.0.0.1", () => {
+        server.off("error", reject);
+        resolve();
+      });
+    });
+    this.server = server;
+    return { url: `http://127.0.0.1:${AI_BRIDGE_PORT}/v1` };
+  }
+  async stop() {
+    const server = this.server;
+    this.server = null;
+    if (!server) return;
+    server.closeAllConnections?.();
+    await new Promise((resolve) => {
+      try {
+        server.close(() => resolve());
+      } catch {
+        resolve();
+      }
+    });
+  }
+  service(name2) {
+    try {
+      if (typeof this.ctx?.get === "function") return this.ctx.get(name2);
+    } catch {
+    }
+    return this.ctx?.[name2];
+  }
+  llm() {
+    const llm = this.service("llm");
+    if (!llm || typeof llm.stream !== "function") {
+      throw new Error("DSH \u6A21\u578B\u670D\u52A1\u4E0D\u53EF\u7528\uFF0C\u8BF7\u786E\u8BA4 Harness \u5DF2\u52A0\u8F7D\u6A21\u578B\u63D2\u4EF6");
+    }
+    return llm;
+  }
+  async resolveSelection() {
+    const defaultModel = this.service("agentDefaultModel");
+    const current = defaultModel?.currentSelection?.();
+    if (typeof current?.provider === "string" && typeof current?.model === "string") {
+      return {
+        provider: current.provider,
+        model: current.model,
+        ...typeof current.reasoningEffort === "string" ? { reasoningEffort: current.reasoningEffort } : {}
+      };
+    }
+    const llm = this.llm();
+    const providers = typeof llm.listProviders === "function" ? llm.listProviders() : [];
+    for (const provider of Array.isArray(providers) ? providers : []) {
+      if (typeof provider?.id !== "string") continue;
+      const models = typeof llm.listModels === "function" ? await llm.listModels(provider.id) : [];
+      const model = (Array.isArray(models) ? models : []).find(
+        (entry) => typeof entry?.id === "string" && (!Array.isArray(entry.inputModalities) || entry.inputModalities.includes("text"))
+      );
+      if (model) return { provider: provider.id, model: model.id };
+    }
+    throw new Error("DSH \u9ED8\u8BA4\u6A21\u578B\u4E0D\u53EF\u7528\uFF0C\u8BF7\u5148\u5728 Harness \u4E2D\u9009\u62E9\u6A21\u578B");
+  }
+  callModel(selection, request) {
+    const llm = this.llm();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3e5);
+    const stream = llm.stream({
+      provider: selection.provider,
+      model: selection.model,
+      ...selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {},
+      messages: toDshMessages(request.messages),
+      temperature: request.temperature,
+      maxTokens: request.max_tokens,
+      signal: controller.signal
+    });
+    const self = this;
+    return {
+      [Symbol.asyncIterator]() {
+        let iterator = null;
+        return {
+          async next() {
+            try {
+              if (!iterator) iterator = stream[Symbol.asyncIterator]();
+              while (true) {
+                const result = await iterator.next();
+                if (result.done) {
+                  clearTimeout(timer);
+                  return { value: { text: "", done: true }, done: true };
+                }
+                const chunk = result.value;
+                if (chunk?.type === "text-delta" && typeof chunk.text === "string") {
+                  return { value: { text: chunk.text, done: false }, done: false };
+                }
+                if (chunk?.type === "block-end" && chunk.block?.type === "text") {
+                  const text = self.extractBlockText(chunk.block.text);
+                  if (text) return { value: { text, done: false }, done: false };
+                }
+                if (chunk?.type === "finish") {
+                  const reason = chunk.reason;
+                  if (reason?.kind === "error" || reason?.kind === "aborted") {
+                    const failure = reason.failure;
+                    throw new Error(
+                      `DSH \u6A21\u578B\u8C03\u7528\u5931\u8D25\uFF1A${failure?.code ?? reason.kind} ${failure?.message ?? ""}`.trim()
+                    );
+                  }
+                  clearTimeout(timer);
+                  return { value: { text: "", done: true }, done: true };
+                }
+              }
+            } catch (error) {
+              clearTimeout(timer);
+              if (controller.signal.aborted) throw new Error("DSH \u6A21\u578B\u8C03\u7528\u8D85\u65F6");
+              throw error;
+            }
+          },
+          async return() {
+            clearTimeout(timer);
+            if (iterator && typeof iterator.return === "function") await iterator.return();
+            return { value: { text: "", done: true }, done: true };
+          }
+        };
+      }
+    };
+  }
+  extractBlockText(value) {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) {
+      return value.filter((part) => part && typeof part === "object" && part.type === "text").map((part) => String(part.text ?? "")).join("");
+    }
+    return "";
+  }
+  async handle(request, response) {
+    try {
+      const path = request.url?.split("?")[0] ?? "";
+      if (path === "/v1/models" && request.method === "GET") {
+        const selection2 = await this.resolveSelection();
+        sendJson(response, 200, {
+          object: "list",
+          data: [
+            {
+              id: `${selection2.provider}/${selection2.model}`,
+              object: "model",
+              created: Math.floor(Date.now() / 1e3),
+              owned_by: selection2.provider
+            }
+          ]
+        });
+        return;
+      }
+      if (path !== "/v1/chat/completions" && path !== "/chat/completions" || request.method !== "POST") {
+        throw new HttpError(404, "not found");
+      }
+      const raw = await readBody(request);
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        throw new HttpError(400, "\u8BF7\u6C42\u4F53\u4E0D\u662F\u6709\u6548\u7684 JSON");
+      }
+      const chatRequest = parseRequest(parsed);
+      const selection = await this.resolveSelection();
+      const modelId = `${selection.provider}/${selection.model}`;
+      const created = Math.floor(Date.now() / 1e3);
+      const completionId = `chatcmpl-${randomBytes(10).toString("hex")}`;
+      if (chatRequest.stream) {
+        response.writeHead(200, {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-store",
+          connection: "keep-alive"
+        });
+        const send = (payload) => response.write(`data: ${JSON.stringify(payload)}
+
+`);
+        send({
+          id: completionId,
+          object: "chat.completion.chunk",
+          created,
+          model: modelId,
+          choices: [{ index: 0, delta: { role: "assistant", content: "" }, finish_reason: null }]
+        });
+        for await (const piece of this.callModel(selection, chatRequest)) {
+          if (piece.text) {
+            send({
+              id: completionId,
+              object: "chat.completion.chunk",
+              created,
+              model: modelId,
+              choices: [{ index: 0, delta: { content: piece.text }, finish_reason: null }]
+            });
+          }
+        }
+        send({
+          id: completionId,
+          object: "chat.completion.chunk",
+          created,
+          model: modelId,
+          choices: [{ index: 0, delta: {}, finish_reason: "stop" }]
+        });
+        response.end("data: [DONE]\n\n");
+        return;
+      }
+      let content = "";
+      for await (const piece of this.callModel(selection, chatRequest)) {
+        content += piece.text;
+      }
+      sendJson(response, 200, {
+        id: completionId,
+        object: "chat.completion",
+        created,
+        model: modelId,
+        choices: [
+          {
+            index: 0,
+            message: { role: "assistant", content },
+            finish_reason: "stop"
+          }
+        ],
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (error instanceof HttpError) {
+        sendOpenAiError(response, error.status, message);
+      } else if (!response.headersSent) {
+        sendOpenAiError(response, 500, message);
+      }
+    }
+  }
+};
+
 // src/service.ts
 var PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 function log(message) {
@@ -112,7 +455,7 @@ function resolveBinary(config) {
 }
 function freePort() {
   return new Promise((resolve, reject) => {
-    const server = createServer();
+    const server = createServer2();
     server.on("error", reject);
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
@@ -144,6 +487,7 @@ var RemoteSshService = class extends TypertRemoteService {
     super(ctx, "remoteSsh");
     this.ctx = ctx;
     this.config = config;
+    this.aiBridge = new AiBridgeServer(ctx);
   }
   child = null;
   token = "";
@@ -154,6 +498,7 @@ var RemoteSshService = class extends TypertRemoteService {
   toolRegistry = null;
   toolSpecs = null;
   toolDisposers = [];
+  aiBridge;
   async start() {
     if (this.child !== null) return;
     if (this.starting !== null) return this.starting;
@@ -167,9 +512,19 @@ var RemoteSshService = class extends TypertRemoteService {
     const dataDir = this.config.dataDir ?? join(process.env.DSH_HOME ?? join(homedir(), ".dsh"), "remote-ssh");
     mkdirSync(dataDir, { recursive: true });
     const port = this.config.adminPort ?? await freePort();
-    this.token = randomBytes(32).toString("hex");
+    this.token = randomBytes2(32).toString("hex");
+    try {
+      const endpoint = await this.aiBridge.start();
+      log(`DSH OpenAI \u517C\u5BB9\u6865\u63A5\u5DF2\u542F\u52A8\uFF1A${endpoint.url}`);
+    } catch (error) {
+      log(`DSH OpenAI \u517C\u5BB9\u6865\u63A5\u542F\u52A8\u5931\u8D25\uFF1A${String(error)}`);
+    }
+    const env = {
+      ...process.env,
+      DSH_REMOTE_SSH_ADMIN_TOKEN: this.token
+    };
     const child = spawn(binary, [dataDir, String(port), "127.0.0.1"], {
-      env: { ...process.env, DSH_REMOTE_SSH_ADMIN_TOKEN: this.token },
+      env,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true
     });
@@ -372,18 +727,20 @@ var RemoteSshService = class extends TypertRemoteService {
     this.child = null;
     this.baseUrl = null;
     this.mcp = null;
-    if (child === null) return;
-    await new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        child.kill("SIGKILL");
-        resolve();
-      }, 5e3);
-      child.once("exit", () => {
-        clearTimeout(timer);
-        resolve();
+    if (child !== null) {
+      await new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          child.kill("SIGKILL");
+          resolve();
+        }, 5e3);
+        child.once("exit", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        child.kill();
       });
-      child.kill();
-    });
+    }
+    await this.aiBridge.stop();
   }
 };
 

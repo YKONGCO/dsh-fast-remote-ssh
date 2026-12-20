@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { PlugZap } from "lucide-react";
 import { api } from "../api";
+import {
+  AI_BRIDGE_API_KEY,
+  AI_BRIDGE_BASE_URL,
+  AI_BRIDGE_MODEL,
+} from "../../bridge-constants";
 import type { AiApprovalSettings, RuntimeSettings } from "../runtime-settings";
 import { ModalFrame, ModalHeader, ModalBody, ModalFooter } from "./ModalFrame";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
+
+type Source = "dsh" | "custom";
 
 type RequestParamsResult =
   | { error: string }
@@ -18,6 +25,10 @@ type RequestParamsResult =
       };
     };
 
+function isBridgeEndpoint(baseUrl: string): boolean {
+  return baseUrl.trim().replace(/\/+$/, "") === AI_BRIDGE_BASE_URL;
+}
+
 export function AiApprovalDialog({
   initial,
   enableOnSave,
@@ -29,8 +40,11 @@ export function AiApprovalDialog({
   enableOnSave: boolean;
   hasKey: boolean;
   onClose: () => void;
-  onSaved: (settings: RuntimeSettings) => void;
+  onSaved: (settings: RuntimeSettings, keyConfigured: boolean) => void;
 }) {
+  const [source, setSource] = useState<Source>(
+    isBridgeEndpoint(initial.base_url) || !initial.base_url.trim() ? "dsh" : "custom",
+  );
   const [baseUrl, setBaseUrl] = useState(initial.base_url);
   const [model, setModel] = useState(initial.model);
   const [apiKey, setApiKey] = useState("");
@@ -51,15 +65,27 @@ export function AiApprovalDialog({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const busy = saving || testing;
-  const valid = (() => {
-    const url = baseUrl.trim();
-    return (
-      /^https?:\/\/\S+$/.test(url) &&
-      model.trim().length > 0 &&
-      (hasKey || apiKey.trim().length > 0)
-    );
-  })();
-  function requestParams(): RequestParamsResult {
+  const isDsh = source === "dsh";
+
+  function switchSource(next: Source) {
+    if (busy || next === source) return;
+    setSource(next);
+    setError("");
+    setNotice("");
+    if (next === "dsh") {
+      setBaseUrl(AI_BRIDGE_BASE_URL);
+      setModel(AI_BRIDGE_MODEL);
+      setApiKey(AI_BRIDGE_API_KEY);
+      setExtraBody("");
+    } else {
+      setBaseUrl("");
+      setModel("");
+      setApiKey("");
+      setExtraBody("");
+    }
+  }
+
+  function requestParams(useDsh: boolean): RequestParamsResult {
     const timeout = Number(timeoutSecs.trim());
     if (
       timeoutSecs.trim() === "" ||
@@ -88,32 +114,34 @@ export function AiApprovalDialog({
       return { error: "温度需在 0–2 之间" } as const;
     }
     let extra: Record<string, unknown> = {};
-    const raw = extraBody.trim();
-    if (raw) {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(raw);
-      } catch {
-        return { error: "额外请求参数需为 JSON 对象" } as const;
+    if (!useDsh) {
+      const raw = extraBody.trim();
+      if (raw) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          return { error: "额外请求参数需为 JSON 对象" } as const;
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return { error: "额外请求参数需为 JSON 对象" } as const;
+        }
+        extra = parsed as Record<string, unknown>;
       }
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        return { error: "额外请求参数需为 JSON 对象" } as const;
+      for (const key of [
+        "model",
+        "messages",
+        "temperature",
+        "stream",
+        "max_tokens",
+      ]) {
+        if (key in extra) {
+          return { error: `额外请求参数不能覆盖 ${key}` } as const;
+        }
       }
-      extra = parsed as Record<string, unknown>;
-    }
-    for (const key of [
-      "model",
-      "messages",
-      "temperature",
-      "stream",
-      "max_tokens",
-    ]) {
-      if (key in extra) {
-        return { error: `额外请求参数不能覆盖 ${key}` } as const;
+      if (new TextEncoder().encode(JSON.stringify(extra)).length > 4096) {
+        return { error: "额外请求参数不能超过 4096 字节" } as const;
       }
-    }
-    if (new TextEncoder().encode(JSON.stringify(extra)).length > 4096) {
-      return { error: "额外请求参数不能超过 4096 字节" } as const;
     }
     return {
       params: {
@@ -124,23 +152,53 @@ export function AiApprovalDialog({
       },
     } as const;
   }
+
+  const parsedParams = requestParams(isDsh);
+  const endpointValid = isDsh
+    ? true
+    : /^https?:\/\/\S+$/.test(baseUrl.trim()) &&
+      model.trim().length > 0 &&
+      (hasKey || apiKey.trim().length > 0);
+  const valid = !("error" in parsedParams) && endpointValid;
+
+  function validateCustomEndpoint(): boolean {
+    if (isDsh) return true;
+    if (!/^https?:\/\/\S+$/.test(baseUrl.trim())) {
+      setError("API Base URL 需以 http:// 或 https:// 开头");
+      return false;
+    }
+    if (!model.trim()) {
+      setError("请填写模型名称");
+      return false;
+    }
+    if (!hasKey && !apiKey.trim()) {
+      setError("请填写 API Key");
+      return false;
+    }
+    return true;
+  }
+
+  function effectiveSettings(parsed: Extract<RequestParamsResult, { params: unknown }>) {
+    return {
+      ...initial,
+      enabled: true,
+      base_url: isDsh ? AI_BRIDGE_BASE_URL : baseUrl.trim(),
+      model: isDsh ? AI_BRIDGE_MODEL : model.trim(),
+      ...parsed.params,
+    };
+  }
+
+  function effectiveKey(): string | null {
+    if (isDsh) return AI_BRIDGE_API_KEY;
+    return apiKey.trim() || null;
+  }
+
   async function test() {
     if (busy) return;
     setError("");
     setNotice("");
-    if (!/^https?:\/\/\S+$/.test(baseUrl.trim())) {
-      setError("API Base URL 需以 http:// 或 https:// 开头");
-      return;
-    }
-    if (!model.trim()) {
-      setError("请填写模型名称");
-      return;
-    }
-    if (!hasKey && !apiKey.trim()) {
-      setError("请填写 API Key");
-      return;
-    }
-    const parsed = requestParams();
+    if (!validateCustomEndpoint()) return;
+    const parsed = requestParams(isDsh);
     if ("error" in parsed) {
       setError(parsed.error);
       return;
@@ -148,13 +206,8 @@ export function AiApprovalDialog({
     setTesting(true);
     try {
       const message = await api<string>("test_ai_approval", {
-        settings: {
-          enabled: true,
-          base_url: baseUrl.trim(),
-          model: model.trim(),
-          ...parsed.params,
-        },
-        apiKey: apiKey.trim() || null,
+        settings: effectiveSettings(parsed),
+        apiKey: effectiveKey(),
       });
       setNotice(message);
     } catch (e) {
@@ -163,23 +216,13 @@ export function AiApprovalDialog({
       setTesting(false);
     }
   }
+
   async function save() {
     if (busy) return;
     setError("");
     setNotice("");
-    if (!/^https?:\/\/\S+$/.test(baseUrl.trim())) {
-      setError("API Base URL 需以 http:// 或 https:// 开头");
-      return;
-    }
-    if (!model.trim()) {
-      setError("请填写模型名称");
-      return;
-    }
-    if (!hasKey && !apiKey.trim()) {
-      setError("请填写 API Key");
-      return;
-    }
-    const parsed = requestParams();
+    if (!validateCustomEndpoint()) return;
+    const parsed = requestParams(isDsh);
     if ("error" in parsed) {
       setError(parsed.error);
       return;
@@ -188,20 +231,19 @@ export function AiApprovalDialog({
     try {
       const saved = await api<RuntimeSettings>("save_ai_approval", {
         settings: {
+          ...effectiveSettings(parsed),
           enabled: enableOnSave || initial.enabled,
-          base_url: baseUrl.trim(),
-          model: model.trim(),
-          ...parsed.params,
         },
-        apiKey: apiKey.trim() || null,
+        apiKey: effectiveKey(),
       });
-      onSaved(saved);
+      onSaved(saved, isDsh ? true : Boolean(apiKey.trim() || hasKey));
     } catch (e) {
       setError(String(e));
     } finally {
       setSaving(false);
     }
   }
+
   return (
     <ModalFrame
       width={560}
@@ -212,39 +254,66 @@ export function AiApprovalDialog({
     >
       <ModalHeader title="AI 审批模型配置" />
       <ModalBody>
-        <label className="field">
-          <span>API Base URL</span>
-          <Input
-            aria-label="API Base URL"
-            autoFocus
-            value={baseUrl}
-            placeholder="https://api.openai.com/v1"
+        <div className="ai-source-picker" role="group" aria-label="模型来源">
+          <Button
+            variant={isDsh ? "default" : "outline"}
             disabled={busy}
-            onChange={(event) => setBaseUrl(event.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span>API Key</span>
-          <Input
-            aria-label="API Key"
-            type="password"
-            autoComplete="off"
-            value={apiKey}
-            placeholder={hasKey ? "已保存，留空保持不变" : "sk-..."}
+            onClick={() => switchSource("dsh")}
+          >
+            复用 DSH 模型
+          </Button>
+          <Button
+            variant={isDsh ? "outline" : "default"}
             disabled={busy}
-            onChange={(event) => setApiKey(event.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span>Model Name</span>
-          <Input
-            aria-label="Model Name"
-            value={model}
-            placeholder="gpt-4.1-mini"
-            disabled={busy}
-            onChange={(event) => setModel(event.target.value)}
-          />
-        </label>
+            onClick={() => switchSource("custom")}
+          >
+            自定义接口
+          </Button>
+        </div>
+        <p className="field-help ai-source-hint">
+          {isDsh
+            ? "通过本机 OpenAI 兼容桥接复用 Harness 当前默认模型与登录凭据，无需外部接口或密钥。"
+            : "使用独立的 OpenAI 兼容接口与 API Key，不影响 Harness 自身模型。"}
+        </p>
+
+        {!isDsh && (
+          <>
+            <label className="field">
+              <span>API Base URL</span>
+              <Input
+                aria-label="API Base URL"
+                autoFocus
+                value={baseUrl}
+                placeholder="https://api.openai.com/v1"
+                disabled={busy}
+                onChange={(event) => setBaseUrl(event.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>API Key</span>
+              <Input
+                aria-label="API Key"
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                placeholder={hasKey ? "已保存，留空保持不变" : "sk-..."}
+                disabled={busy}
+                onChange={(event) => setApiKey(event.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>Model Name</span>
+              <Input
+                aria-label="Model Name"
+                value={model}
+                placeholder="gpt-4.1-mini"
+                disabled={busy}
+                onChange={(event) => setModel(event.target.value)}
+              />
+            </label>
+          </>
+        )}
+
         <div className="request-params">
           <div className="request-params-title">请求参数</div>
           <div className="field-row">
@@ -288,17 +357,19 @@ export function AiApprovalDialog({
               />
             </label>
           </div>
-          <label className="field">
-            <span>额外请求参数（JSON）</span>
-            <Textarea
-              aria-label="额外请求参数（JSON）"
-              rows={3}
-              value={extraBody}
-              placeholder={'{"thinking": {"type": "disabled"}}'}
-              disabled={busy}
-              onChange={(event) => setExtraBody(event.target.value)}
-            />
-          </label>
+          {!isDsh && (
+            <label className="field">
+              <span>额外请求参数（JSON）</span>
+              <Textarea
+                aria-label="额外请求参数（JSON）"
+                rows={3}
+                value={extraBody}
+                placeholder={'{"thinking": {"type": "disabled"}}'}
+                disabled={busy}
+                onChange={(event) => setExtraBody(event.target.value)}
+              />
+            </label>
+          )}
         </div>
         {notice && (
           <p className="modal-notice success" role="status">

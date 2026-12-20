@@ -4530,6 +4530,15 @@
   overflow-wrap: anywhere;
 }.dsh-remote-ssh-root .ai-approval-modal .modal-body{
   gap: 12px;
+}.dsh-remote-ssh-root .ai-approval-modal .ai-source-picker{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}.dsh-remote-ssh-root .ai-approval-modal .ai-source-picker .btn{
+  width: 100%;
+  justify-content: center;
+}.dsh-remote-ssh-root .ai-approval-modal .ai-source-hint{
+  margin: -4px 0 0;
 }.dsh-remote-ssh-root .ai-approval-modal .field{
   gap: 6px;
 }.dsh-remote-ssh-root .ai-approval-modal .field > span{

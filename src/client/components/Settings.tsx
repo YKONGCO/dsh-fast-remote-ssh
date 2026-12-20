@@ -1,4 +1,5 @@
 import { api, desktop } from "../api";
+import { AI_BRIDGE_API_KEY, AI_BRIDGE_BASE_URL, AI_BRIDGE_MODEL } from "../../bridge-constants";
 import { pickLocalDirectory } from "../path-prompt";
 import type {
   CommandPolicy,
@@ -94,6 +95,8 @@ export function Settings({
     ...defaultAiApprovalSettings,
     ...runtime?.ai_approval,
   };
+  const aiUsesBridge =
+    aiApproval.base_url.trim().replace(/\/+$/, "") === AI_BRIDGE_BASE_URL;
   const disabledBuiltin = new Set(disabledDraft);
   const enabledBuiltinCount = builtinRules.filter(
     (rule) => !disabledBuiltin.has(rule.id),
@@ -179,34 +182,21 @@ export function Settings({
       await updateRuntime("ai_approval", { ...aiApproval, enabled: false });
       return;
     }
-    // The backend rejects an enabled AI approval config without a base URL
-    // and model ("must start with http://"). A stored key is not enough, so
-    // any incomplete configuration goes through the model dialog first;
-    // otherwise the switch used to snap back with an error at the page top.
+    // Both modes are stored as a regular custom endpoint on the backend. The
+    // DSH mode points at the local OpenAI-compatible bridge with a placeholder
+    // key; the custom mode uses the user's own endpoint. Either way an endpoint
+    // and a stored key must exist before the backend accepts "enabled".
     const hasEndpoint =
       /^https?:\/\/\S+$/.test(aiApproval.base_url.trim()) &&
       aiApproval.model.trim().length > 0;
-    if (!hasEndpoint) {
-      let configured = false;
-      try {
-        configured = await api<boolean>("ai_approval_key_configured");
-      } catch {
-        configured = false;
-      }
-      setAiDialogKey(configured);
-      setAiEnableOnSave(true);
-      setAiDialogOpen(true);
-      setError("");
-      return;
-    }
     let configured = false;
     try {
       configured = await api<boolean>("ai_approval_key_configured");
     } catch {
       configured = false;
     }
-    if (!configured) {
-      setAiDialogKey(false);
+    if (!hasEndpoint || !configured) {
+      setAiDialogKey(configured);
       setAiEnableOnSave(true);
       setAiDialogOpen(true);
       setError("");
@@ -564,7 +554,7 @@ export function Settings({
           </Row>
           <Row
             title="AI 自动审批"
-            description="使用大模型自动审核受保护命令，普通命令不会调用模型。"
+            description="复用 Harness 当前模型或自定义接口审核受保护命令，普通命令不会调用模型。"
           >
             <button
               type="button"
@@ -582,9 +572,11 @@ export function Settings({
             <Row
               title="审批模型"
               description={
-                aiApproval.model
-                  ? `当前模型：${aiApproval.model}`
-                  : "尚未配置模型。"
+                aiUsesBridge
+                  ? "当前通过本机桥接复用 Harness 的默认模型与登录凭据。"
+                  : aiApproval.model
+                    ? `当前模型：${aiApproval.model}`
+                    : "尚未配置模型。"
               }
             >
               <Button
@@ -1179,11 +1171,11 @@ export function Settings({
           enableOnSave={aiEnableOnSave}
           hasKey={aiDialogKey}
           onClose={() => setAiDialogOpen(false)}
-          onSaved={(saved) => {
+          onSaved={(saved, keyConfigured) => {
             setRuntime(saved);
             setAiDialogOpen(false);
             setAiEnableOnSave(false);
-            setAiDialogKey(true);
+            setAiDialogKey(keyConfigured);
             setLoadFailed(false);
             setError("");
             window.dispatchEvent(new Event(RUNTIME_SETTINGS_CHANGED));

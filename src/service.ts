@@ -13,6 +13,7 @@ import {
   type HostToolResult,
   type HostToolSpec,
 } from "./host-tools.js";
+import { AiBridgeServer } from "./ai-bridge.js";
 
 export interface RemoteSshConfig {
   dataDir?: string;
@@ -109,6 +110,7 @@ export class RemoteSshService extends TypertRemoteService {
   private toolRegistry: HostToolRegistry | null = null;
   private toolSpecs: HostToolSpec[] | null = null;
   private toolDisposers: (() => void)[] = [];
+  private readonly aiBridge: AiBridgeServer;
 
   constructor(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -116,6 +118,7 @@ export class RemoteSshService extends TypertRemoteService {
     private readonly config: RemoteSshConfig = {},
   ) {
     super(ctx, "remoteSsh");
+    this.aiBridge = new AiBridgeServer(ctx);
   }
 
   async start(): Promise<void> {
@@ -134,8 +137,20 @@ export class RemoteSshService extends TypertRemoteService {
     mkdirSync(dataDir, { recursive: true });
     const port = this.config.adminPort ?? (await freePort());
     this.token = randomBytes(32).toString("hex");
+
+    try {
+      const endpoint = await this.aiBridge.start();
+      log(`DSH OpenAI 兼容桥接已启动：${endpoint.url}`);
+    } catch (error) {
+      log(`DSH OpenAI 兼容桥接启动失败：${String(error)}`);
+    }
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      DSH_REMOTE_SSH_ADMIN_TOKEN: this.token,
+    };
+
     const child = spawn(binary, [dataDir, String(port), "127.0.0.1"], {
-      env: { ...process.env, DSH_REMOTE_SSH_ADMIN_TOKEN: this.token },
+      env,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
     });
@@ -363,17 +378,19 @@ export class RemoteSshService extends TypertRemoteService {
     this.child = null;
     this.baseUrl = null;
     this.mcp = null;
-    if (child === null) return;
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(() => {
-        child.kill("SIGKILL");
-        resolve();
-      }, 5000);
-      child.once("exit", () => {
-        clearTimeout(timer);
-        resolve();
+    if (child !== null) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(() => {
+          child.kill("SIGKILL");
+          resolve();
+        }, 5000);
+        child.once("exit", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        child.kill();
       });
-      child.kill();
-    });
+    }
+    await this.aiBridge.stop();
   }
 }
