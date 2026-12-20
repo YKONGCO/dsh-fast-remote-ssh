@@ -131,7 +131,7 @@ dsh-remote-ssh 作为 DSH 插件运行，会在你授权后代表 Agent 访问�
 
 ## 六、在 Codex 等其他应用中使用
 
-如果希望把远程 SSH 能力用于 Codex、Claude Code、Gemini CLI、Cursor 等支持 MCP 的应用，可以使用配套桌面应用 [Remote SSH Bridge](https://github.com/YKONGCO/Remote-SSH-Brige)：它在本机运行 MCP 服务，将 SSH 服务器接入 AI Agent，可在桌面端统一管理服务器连接、工具权限与操作审批，按仓库内的快速开始配置客户端即可。
+如果希望把远程 SSH 能力用于 Codex、Claude Code、Gemini CLI、Cursor 等支持 MCP 的应用，可以使用同源项目 [Remote SSH Bridge](https://github.com/YKONGCO/Remote-SSH-Brige)：它在本机运行 MCP 服务，将 SSH 服务器接入 AI Agent，可在桌面端统一管理服务器连接、工具权限与操作审批，按仓库内的快速开始配置客户端即可。
 
 ## 七、许可证
 
