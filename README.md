@@ -11,9 +11,15 @@
 
 </div>
 
-**dsh-remote-ssh** 把受权限管控的远程 SSH 能力带进 DeepSeek Harness：Agent 通过原生工具管理多台服务器，用户则在全局侧边栏面板、全局审批浮层、交互式终端与设置页中完成日常运维。
+## 一、核心特色
 
-## 功能特性
+- **Rust 内核，快而稳**：SSH 连接池、命令执行、文件传输、端口转发与终端全部由本地 Rust 后端处理，启动快、资源占用低。
+- **工具简洁克制**：能力以语义清晰的 `remote_ssh_*` 原生工具暴露，参数直观、返回精炼，不把上下文塞满。
+- **标准 / 简洁双模式**：设置页一键切换 Agent 工具模式，简洁模式裁剪工具集，为长会话留出更多上下文。
+- **人工 / AI 双审批**：全局审批浮层随手处理，或交给 AI 复用 Harness 当前模型评估风险并给出理由，也可接入自定义 OpenAI 兼容接口。
+- **工作台一体化**：服务器、终端、文件与端口转发集中在一个侧边栏面板，支持停靠宿主右侧栏与多标签。
+
+## 二、功能特性
 
 ![dsh-remote-ssh 功能特性](assets/features.svg)
 
@@ -26,7 +32,7 @@
 - **权限与安全策略**：按服务器授权操作范围，支持命令策略、只读模式与本地目录限制。
 - **操作审计**：记录每次调用的来源、参数、结果与耗时，可按服务器、时间与来源检索并导出。
 
-## 安装
+## 三、安装
 
 ### 方式一：从 Releases 安装（推荐，无需本机编译）
 
@@ -64,9 +70,19 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 
 安装脚本会自动下载对应版本的预编译后端（与当前版本号匹配，如该 Release 尚未发布或网络不可达则可能需要本机具备 Rust 工具链）。
 
+### 方式三：在 DSH 界面中填入 Git 地址
+
+打开 DSH 的插件管理界面，在安装入口选择从 Git 地址安装，粘贴仓库地址并确认：
+
+```text
+https://github.com/YKONGCO/dsh-remote-ssh
+```
+
+界面安装与命令行 `dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh` 等效，会拉取仓库并准备对应平台的预编译后端。
+
 安装完成后重启 DSH。插件会在 `$DSH_HOME/remote-ssh` 创建数据目录并自动拉起后端，无需手动启动服务。
 
-## 使用
+## 四、使用
 
 ### 界面入口
 
@@ -102,7 +118,7 @@ dsh plugin --profile web add github:YKONGCO/dsh-remote-ssh
 - **凭据保护**：API Key 等敏感信息保存在系统凭据库中。
 - **完整审计**：每次工具调用都会记录来源（Agent / 手动）、参数、结果与耗时，并可在「操作记录」页面筛选、查看详情与导出。
 
-## 安全说明
+## 五、安全说明
 
 dsh-remote-ssh 作为 DSH 插件运行，会在你授权后代表 Agent 访问远程服务器，使用前请了解以下行为：
 
@@ -113,17 +129,10 @@ dsh-remote-ssh 作为 DSH 插件运行，会在你授权后代表 Agent 访问�
 - **兼容性**：插件依赖 DSH 的插件与模型 API，DSH 升级后可能出现不兼容，请使用与当前插件版本匹配的 DSH。
 - **下载来源**：请只从本仓库的 GitHub Releases 或可信的加速节点获取安装包。README 中提到的国内 CDN 为第三方公共代理，仅用于加速下载，安装包内容仍来自本仓库的 Release。
 
-## 配置
+## 六、在 Codex 等其他应用中使用
 
-插件在 `cordis.patch.yml` 中挂载，一般无需修改，可用配置项如下：
+如果希望把远程 SSH 能力用于 Codex、Claude Code、Gemini CLI、Cursor 等支持 MCP 的应用，可以使用配套桌面应用 [Remote SSH Bridge](https://github.com/YKONGCO/Remote-SSH-Brige)：它在本机运行 MCP 服务，将 SSH 服务器接入 AI Agent，可在桌面端统一管理服务器连接、工具权限与操作审批，按仓库内的快速开始配置客户端即可。
 
-| 配置项 | 默认值 | 说明 |
-| --- | --- | --- |
-| `dataDir` | `$DSH_HOME/remote-ssh` | SQLite、凭据与设置的数据目录 |
-| `binaryPath` | 自动探测 `bin/` | 后端可执行文件路径 |
-| `adminPort` | 自动分配空闲端口 | 本机管理接口端口（仅 `127.0.0.1`） |
-| `mcpRegistration` | `native` | 原生工具注册模式；设为 `off` 可关闭 Agent 工具注册 |
-
-## 许可证
+## 七、许可证
 
 [MIT](LICENSE)
